@@ -1,0 +1,353 @@
+{
+  "startedAt": "2026-12-19T11:53:35.754Z",
+  "cluster": "devnet",
+  "programId": "HHWJR3BN8EHdDfPtbGg3SQjxtrWHnqBAfBArMegkiRCQ",
+  "dealerWallet": {
+    "pubkey": "FmqFFC37PS7Uvj8f5Nqrhc1hpxqJ5XJK9zZtGftzV9C1",
+    "sol": 6.674444694
+  },
+  "bots": [
+    {
+      "name": "Alice",
+      "pubkey": "7vo2AeQwxXBaXn2mDceuevnzdbQMUGeZshQZnUbdmYMx"
+    },
+    {
+      "name": "Bob",
+      "pubkey": "F4PTeoDKWkYpMbWSy1vWEXvZ7fBvVJ7WAKUqf7NPETPV"
+    },
+    {
+      "name": "Carol",
+      "pubkey": "EU9DdsBUEcnVGeWV3kERXL6xhkTnHfg886KUVeYC7U1h"
+    },
+    {
+      "name": "Dave",
+      "pubkey": "Ac1GqXFyeoL5MHn7gjVKLyMuYL1BPVhAFzFa28bbnaVt"
+    }
+  ],
+  "table": {
+    "tableId": "1734758224701585897",
+    "address": "CAgotVL5oCKL3R2dsdhqXckGZL153fcxuTiqZ5ttm25o",
+    "createSig": "5AzWx9VXYRWqEA1uvijjK8FmDcCiB9wWgee3ztyLrMTTKPY3L75wYWaUAYkMijAy3tAbtWkB232zb4NXf3a9PAD3"
+  },
+  "join.Bob": "3TfG8hEhwmnjQbhaE8WiFyX1QgGHYdbVVoWs5vPzGJkajKtxPaMiuxiykYhmQ49pjMrgRQfoUa9dMc727Xm7dEPr",
+  "join.Carol": "DBbebozeSRg971Z32UfadXxJ8jxd6Zo41Xn4ffKji3oxBxpYTqZF2QNACmCJaxQLhZTQd4w9wvVX9j5XZV8P4dM",
+  "join.Dave": "2SD81FfuxwZ9zKy4rhuKZ9AwxVSmTEeNsDaoMKm2K4kQXwrnrEZwbVpz5gmz8cDtbVNsyNC4Yd49San8D7YFmTb6",
+  "sessions": [
+    {
+      "name": "Alice",
+      "token": "EGVmHxe6MzP3MVicfg5aYijo313xzvxdBiM3kYCwspmm"
+    },
+    {
+      "name": "Bob",
+      "token": "8e3zpvmo17Tq28Mfhi5yzinEAu4EXR58WoHwBszdcfn8"
+    },
+    {
+      "name": "Carol",
+      "token": "nJtLQLUrqELM6SPeKx4JuK4hU9z5Z4T15LsYNF2SUnS"
+    },
+    {
+      "name": "Dave",
+      "token": "7Dhc3maX6CQRm5MzQB8eijE7mktrgPEqt4Y96VNdiF9x"
+    }
+  ],
+  "startGame": {
+    "sigs": [
+      "3CNskSL9i4buaiRXDwUA3tGGUU6nWkxtcT695AcVHPgFRMCK2zojsPJSvQyLju34jBzTdbTGw72yhsXK6C1ZBGEo",
+      "4vva5mvmBBxT9pmKGxoWxzskwEY3sMDREgLQqJBX2XpkkAoSSgXfwG3MR43XmWCx3buZBh3nKUhkcEb9bVtHA8bL",
+      "55bYAS8F3epAWfefBQNmhwTeUsd9y2CzzLaTVWVkgQYxvQPDhxF7YUQQxyajxZfvjkexDJ7pccedGMziQgbcPbEq"
+    ],
+    "ms": 8798
+  },
+  "checks": [
+    {
+      "name": "Magic Action escrow funded on real DLP (TopUpEphemeralBalance)",
+      "ok": true,
+      "detail": {
+        "escrow": "AhawhDwcNbvvmjuEK41AamZaWWZ9r7wP9vPtFtVdiKDN",
+        "lamports": 2329600
+      }
+    },
+    {
+      "name": "table delegated (owner = DLP)",
+      "ok": true
+    },
+    {
+      "name": "deal tx (4 permission CPIs + VRF request) fits in CU budget",
+      "ok": true,
+      "detail": {
+        "cu": 0
+      }
+    },
+    {
+      "name": "each player reads their own hand via TEE auth token",
+      "ok": true,
+      "detail": [
+        "Alice: SUI RENDER ETH",
+        "Bob: BTC HYPE BONK",
+        "Carol: PENGU DOGE WIF",
+        "Dave: JUP JTO PYTH"
+      ]
+    },
+    {
+      "name": "Alice cannot read Bob's hand on the TEE",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "unauthenticated TEE client cannot read a hand",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "name": "base-layer copy of the hand holds no cards while in play",
+      "ok": true,
+      "detail": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "gum session tokens readable on the TEE",
+      "ok": true,
+      "detail": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "start prices snapshotted from the oracle for all 12 dealt tokens",
+      "ok": true,
+      "detail": [
+        "BTC=47214.7",
+        "ETH=1564.05",
+        "BONK=0.00000205330",
+        "WIF=0.120950",
+        "JUP=0.205118",
+        "JTO=0.159804",
+        "PYTH=0.0442432",
+        "HYPE=66.2775",
+        "SUI=0.617807",
+        "DOGE=0.0502053",
+        "PENGU=0.00341266",
+        "RENDER=1.09160"
+      ]
+    },
+    {
+      "name": "Hydra crank created on the TEE",
+      "ok": true,
+      "detail": "GYT1nQdbsubYpe5sKtbT5y7tGqmqQouRZJerGHK9eYXi"
+    },
+    {
+      "name": "Hydra ticks ran on the TEE while betting",
+      "ok": true,
+      "detail": {
+        "ticks": "46"
+      }
+    },
+    {
+      "name": "Dave's skipped turn was resolved by the Hydra timeout tick",
+      "ok": true,
+      "detail": {
+        "davesActions": 1
+      }
+    },
+    {
+      "name": "session keys signed every bot action (no wallet signatures)",
+      "ok": true,
+      "detail": [
+        "Alice: check,fold",
+        "Bob: check,check,fold",
+        "Carol: check,check,fold",
+        "Dave: bet"
+      ]
+    },
+    {
+      "name": "settle tx fits (legacy tx, ≤1232 bytes) and succeeds",
+      "ok": true,
+      "detail": {
+        "accounts": 20,
+        "cu": 119983
+      }
+    },
+    {
+      "name": "Hydra crank cancelled (account closed on the TEE)",
+      "ok": true,
+      "detail": "GYT1nQdbsubYpe5sKtbT5y7tGqmqQouRZJerGHK9eYXi"
+    },
+    {
+      "name": "table committed + undelegated back to the program",
+      "ok": true
+    },
+    {
+      "name": "vault paid out by the Magic Action (no claim needed)",
+      "ok": true,
+      "detail": {
+        "paidBy": "magic_action"
+      }
+    },
+    {
+      "name": "payouts match scoring.rs exactly",
+      "ok": true,
+      "detail": {
+        "got": [
+          "23000000",
+          "23000000",
+          "23000000",
+          "27000000"
+        ],
+        "expected": [
+          "23000000",
+          "23000000",
+          "23000000",
+          "27000000"
+        ]
+      }
+    },
+    {
+      "name": "all hands revealed on base after showdown",
+      "ok": true
+    },
+    {
+      "name": "claim_payout after payment is an idempotent no-op",
+      "ok": true,
+      "detail": "4nB8ap5w2ebjuRtaYr8AvW6cQYTNXTGytQTLboNubCkFyXXi4cwVqo36yKKa3qYFqee6RzUvJqpBYHgvZoZX35kH"
+    }
+  ],
+  "teeCloneMs": 719,
+  "deal": {
+    "sig": "4XJTFSq5VceazUQwJUSnH1pVdrZ7sH4pw2pR21BwZVCYTBCh5cncHmpNeK8H9EDbfUCMFaCm6E5nsZ487fheeuU2",
+    "cu": 0,
+    "err": null
+  },
+  "vrfFulfilMs": 2385,
+  "openBetting": {
+    "sig": "3JRbQU1p9qqAaKpyrzDepyFo4bf5Lc7VPpTfpK4yXAAizmV9vXkr8pjj4kcdorraE2LqCJNDDF2QemFnXN3X2BvV",
+    "cu": 27093,
+    "ms": 998
+  },
+  "betting": {
+    "ms": 46272,
+    "actions": 10,
+    "ticks": "46",
+    "pot": "6000000",
+    "folded": 7,
+    "totalContrib": [
+      "1000000",
+      "1000000",
+      "1000000",
+      "3000000"
+    ]
+  },
+  "bluffs": [],
+  "settle": {
+    "sig": "2VHyC42TJkzzUnmgCFS1w25cYRLmzDvyXvFmdLehJz8VpuFp59VMg7Y4m4vpSSYR7grg5Y2on1aqScLH6RX9NvaJ",
+    "cu": 119983,
+    "err": null,
+    "accounts": 20
+  },
+  "settledEvent": {
+    "table": "CAgotVL5oCKL3R2dsdhqXckGZL153fcxuTiqZ5ttm25o",
+    "end_prices": [
+      "00",
+      "00",
+      "00",
+      "00",
+      "00",
+      "00",
+      "00",
+      "00",
+      "00",
+      "00",
+      "00",
+      "00",
+      "00",
+      "00",
+      "00",
+      "00"
+    ],
+    "hands": [
+      [
+        12,
+        15,
+        2
+      ],
+      [
+        1,
+        11,
+        3
+      ],
+      [
+        14,
+        13,
+        4
+      ],
+      [
+        5,
+        6,
+        7
+      ]
+    ],
+    "scores": [
+      "00",
+      "00",
+      "00",
+      "00"
+    ],
+    "winners": 8,
+    "pot": "5b8d80"
+  },
+  "undelegateMs": 2268,
+  "payoutMs": 306,
+  "summary": {
+    "winners": [
+      "Dave"
+    ],
+    "hands": [
+      {
+        "bot": "Alice",
+        "tokens": [
+          "SUI",
+          "RENDER",
+          "ETH"
+        ],
+        "scorePct": "folded",
+        "payoutSol": 0.023
+      },
+      {
+        "bot": "Bob",
+        "tokens": [
+          "BTC",
+          "HYPE",
+          "BONK"
+        ],
+        "scorePct": "folded",
+        "payoutSol": 0.023
+      },
+      {
+        "bot": "Carol",
+        "tokens": [
+          "PENGU",
+          "DOGE",
+          "WIF"
+        ],
+        "scorePct": "folded",
+        "payoutSol": 0.023
+      },
+      {
+        "bot": "Dave",
+        "tokens": [
+          "JUP",
+          "JTO",
+          "PYTH"
+        ],
+        "scorePct": 0,
+        "payoutSol": 0.027
+      }
+    ],
+    "potSol": 0.006,
+    "totalMs": 86422
+  }
+}
