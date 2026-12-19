@@ -1,0 +1,29 @@
+[package]
+name = "market_holdem"
+version = "0.1.0"
+description = "Market Hold'em: poker where the cards are tokens and the market is the dealer"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "market_holdem"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang = { version = "=1.0.2", features = ["init-if-needed"] }
+ephemeral-rollups-sdk = { version = "=0.18.2", features = ["anchor", "access-control", "vrf", "crank"] }
+hydra-api = "0.2"
+session-keys = { version = "3.1.1", features = ["no-entrypoint"] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
