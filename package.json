@@ -1,0 +1,23 @@
+{
+  "name": "market-holdem",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "sdk",
+    "bots",
+    "app"
+  ],
+  "scripts": {
+    "e2e": "tsx scripts/e2e.ts",
+    "bots": "npm -w bots run start --",
+    "typecheck": "tsc -p sdk && tsc -p bots && tsc -p scripts && tsc --noEmit -p app",
+    "smoke": "tsx scripts/smoke.ts",
+    "sync-sdk": "tsx scripts/sync-sdk.ts",
+    "app": "npm -w app run dev"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}
