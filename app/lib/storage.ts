@@ -1,0 +1,96 @@
+// Browser persistence. Everything here is devnet-only hot-key material (burner wallet, session
+// keys, bot and dealer keys the player funded); nothing is sent anywhere.
+"use client";
+import { Keypair, PublicKey } from "@solana/web3.js";
+import type { Session, TokenStore } from "@market-holdem/sdk";
+
+const ls = () => (typeof window === "undefined" ? null : window.localStorage);
+const read = <T>(k: string): T | null => {
+  try {
+    const v = ls()?.getItem(k);
+    return v ? (JSON.parse(v) as T) : null;
+  } catch {
+    return null;
+  }
+};
+const write = (k: string, v: unknown) => ls()?.setItem(k, JSON.stringify(v));
+const kp = (secret: number[]) => Keypair.fromSecretKey(Uint8Array.from(secret));
+const secretOf = (k: Keypair) => Array.from(k.secretKey);
+
+// ---------------------------------------------------------------- burner wallet
+export const burner = {
+  load: (): Keypair | null => {
+    const s = read<number[]>("mh:burner");
+    return s ? kp(s) : null;
+  },
+  create: (): Keypair => {
+    const k = Keypair.generate();
+    write("mh:burner", secretOf(k));
+    return k;
+  },
+  enabled: () => read<boolean>("mh:burner:on") ?? false,
+  setEnabled: (on: boolean) => write("mh:burner:on", on),
+};
+
+// ---------------------------------------------------------------- TEE auth tokens
+export const teeTokenStore: TokenStore = {
+  get: (pubkey) => read(`mh:tee:${pubkey}`),
+  set: (pubkey, v) => write(`mh:tee:${pubkey}`, v),
+};
+
+// ---------------------------------------------------------------- session keys
+interface StoredSession {
+  secret: number[];
+  token: string;
+  validUntil: number;
+}
+export const sessions = {
+  load(owner: PublicKey): Session | null {
+    const s = read<StoredSession>(`mh:session:${owner.toBase58()}`);
+    if (!s || s.validUntil < Date.now() / 1000 + 15 * 60) return null;
+    return { signer: kp(s.secret), token: new PublicKey(s.token), validUntil: s.validUntil };
+  },
+  save(owner: PublicKey, s: Session) {
+    write(`mh:session:${owner.toBase58()}`, { secret: secretOf(s.signer), token: s.token.toBase58(), validUntil: s.validUntil });
+  },
+};
+
+// ---------------------------------------------------------------- per-table helpers (bots + dealer)
+export interface TableHelpers {
+  owner: string;
+  /** Pays the permissionless steps (delegation, deal, settle); swept back after the game. */
+  dealer: number[];
+  bots: number[][];
+  swept?: boolean;
+}
+export const helpers = {
+  load(tableId: bigint): { owner: PublicKey; dealer: Keypair; bots: Keypair[]; swept: boolean } | null {
+    const h = read<TableHelpers>(`mh:helpers:${tableId}`);
+    if (!h) return null;
+    return { owner: new PublicKey(h.owner), dealer: kp(h.dealer), bots: h.bots.map(kp), swept: !!h.swept };
+  },
+  save(tableId: bigint, owner: PublicKey, dealer: Keypair, bots: Keypair[]) {
+    write(`mh:helpers:${tableId}`, { owner: owner.toBase58(), dealer: secretOf(dealer), bots: bots.map(secretOf) });
+  },
+  addBots(tableId: bigint, bots: Keypair[]) {
+    const h = read<TableHelpers>(`mh:helpers:${tableId}`);
+    if (!h) return;
+    h.bots.push(...bots.map(secretOf));
+    write(`mh:helpers:${tableId}`, h);
+  },
+  markSwept(tableId: bigint) {
+    const h = read<TableHelpers>(`mh:helpers:${tableId}`);
+    if (h) write(`mh:helpers:${tableId}`, { ...h, swept: true });
+  },
+};
+
+// ---------------------------------------------------------------- my tables (lobby "resume")
+export const myTables = {
+  list(owner: PublicKey): string[] {
+    return read<string[]>(`mh:tables:${owner.toBase58()}`) ?? [];
+  },
+  add(owner: PublicKey, tableId: bigint) {
+    const l = myTables.list(owner).filter((x) => x !== tableId.toString());
+    write(`mh:tables:${owner.toBase58()}`, [tableId.toString(), ...l].slice(0, 20));
+  },
+};
