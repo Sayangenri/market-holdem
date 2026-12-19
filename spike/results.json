@@ -1,0 +1,120 @@
+{
+  "startedAt": "2026-12-19T11:05:46.500Z",
+  "owner": "FmqFFC37PS7Uvj8f5Nqrhc1hpxqJ5XJK9zZtGftzV9C1",
+  "programId": "2x3xdJPqSqzP77wxXfVCpc4jWSAUicPiNLemvNtjyDXe",
+  "probe": "2yJYuLqmRB8oqFGEn1rvQMMeqDjf8iRDyJVZjFCgNWks",
+  "permissionPda": "5dPduqCt7MF88p161MncKqA5kudBxxfHZZ2ruFnsSZUH",
+  "base.initialize": {
+    "sig": "LFVi7pGrKprXsLYfyX1VYQM7FJ3hciTUZAafgoTF9rRDBh5QwPNYBKutjw8u2BhTeVKKnHcoJYAiGCsTHezm2i7",
+    "secret": "12512972226211970019"
+  },
+  "base.delegate": "2uLTyqvGuJ93QLTJWEybi9tbWrSXGmQRmKVMWa5eH8tYuiYRo8RdVcwKAEdvyBGSjscNJ5VYmnQL3fpWEm75wKj7",
+  "tee.cloneVisibleAfterMs": 330,
+  "check1.initPermission": {
+    "sig": "AfBKhR8LMWyW3LY1wbDW4KgNnaKmrR9D2mz7d4Vy8iZgL7hQmrDmj9evXYyihSXqWwUR1RqQ8v1mBtciRcwTSta",
+    "err": null,
+    "logs": [
+      "Program 2x3xdJPqSqzP77wxXfVCpc4jWSAUicPiNLemvNtjyDXe invoke [1]",
+      "Program log: Instruction: InitPermission",
+      "Program ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1 invoke [2]",
+      "Program Magic11111111111111111111111111111111111111 invoke [3]",
+      "Deprecated MagicBlockInstruction::CreateMagicAccount; migrate to MagicAccountInstruction::CreateMagicAccount via program EphSystem1111111111111111111111111111111111",
+      "Created Magic account: 101 bytes, 5152 rent, owner: ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1",
+      "Program Magic11111111111111111111111111111111111111 success",
+      "Program ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1 consumed 3151 of 191748 compute units",
+      "Program ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1 success",
+      "Program 2x3xdJPqSqzP77wxXfVCpc4jWSAUicPiNLemvNtjyDXe consumed 12511 of 200000 compute units",
+      "Program 2x3xdJPqSqzP77wxXfVCpc4jWSAUicPiNLemvNtjyDXe success"
+    ]
+  },
+  "check1.permissionActive": false,
+  "check1.permissionStatus": "Error: Failed to get permission status: Permission status request failed: ",
+  "check1.readAsOwnerMember": {
+    "visible": true,
+    "secret": "12512972226211970019"
+  },
+  "check1.readAsStrangerWithToken": "null (hidden)",
+  "check1.readAsAnonymousNoToken": "null (hidden)",
+  "check2.requestSig": {
+    "sig": "9fysfqFCoSPQcNQ2zWLWLzkRQ7Wrkk3LFLRDWbXyA7rUCoME7WL1y91bzRGtbB9uzhLCxUpPmm8KRNEKVurmSgw",
+    "err": null,
+    "logs": [
+      "Program 2x3xdJPqSqzP77wxXfVCpc4jWSAUicPiNLemvNtjyDXe invoke [1]",
+      "Program log: Instruction: RequestRandomness",
+      "Program Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz invoke [2]",
+      "Program log: Idx: 16",
+      "Program Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz consumed 6677 of 191204 compute units",
+      "Program Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz success",
+      "Program 2x3xdJPqSqzP77wxXfVCpc4jWSAUicPiNLemvNtjyDXe consumed 16590 of 200000 compute units",
+      "Program 2x3xdJPqSqzP77wxXfVCpc4jWSAUicPiNLemvNtjyDXe success"
+    ]
+  },
+  "check2.vrf": {
+    "callbackReceived": true,
+    "latencyMs": 1390,
+    "rnd": "45e3bce49eedd6954fffb333a38c9fea7edcafc7a4a58ce48377ca64fbed47c3",
+    "recentProbeSigs": [
+      "9fysfqFCoSPQcNQ2zWLWLzkRQ7Wrkk3LFLRDWbXyA7rUCoME7WL1y91bzRGtbB9uzhLCxUpPmm8KRNEKVurmSgw",
+      "AfBKhR8LMWyW3LY1wbDW4KgNnaKmrR9D2mz7d4Vy8iZgL7hQmrDmj9evXYyihSXqWwUR1RqQ8v1mBtciRcwTSta"
+    ]
+  },
+  "check3.oracle": {
+    "sig": "5Hev3JNwNchtqWCopVTeGB5xfGeHv3Q1i5UM2XRfsiFr34h5GdpTEsMfRhDfAvBehj9rydu4xzVmcqNWfp8hGt9Q",
+    "price": "5988602800",
+    "humanPrice": 59.886028,
+    "publishTime": "1797678384",
+    "ageSecsInsideIx": "0",
+    "readSlot": "1092031740",
+    "logs": [
+      "Program log: oracle: price=5988602800 exp=-8 publish_time=1797678384 clock_ts=1797678384 age=0s posted_slot=1092031740 clock_slot=1092031740"
+    ]
+  },
+  "check4.teeSlotTimeMs": 9.986301369863014,
+  "check4.schedule": {
+    "sig": "2sPvwSXaG3DoetLaFYY4y9JQn4QEGst2WvB1YvbddGmhttcYfQLtNw19ZFdDWozx5VKGSkvtV6gPPE49XZ7FLioz",
+    "crank": "4SMQ3JMa2nkSAXkbSnbZvagFgHzYRZ2x7wDMS6idSEsB",
+    "intervalSlots": 100,
+    "err": null,
+    "logs": [
+      "Program 2x3xdJPqSqzP77wxXfVCpc4jWSAUicPiNLemvNtjyDXe invoke [1]",
+      "Program log: Instruction: ScheduleTick",
+      "Program eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf invoke [2]",
+      "Program Magic11111111111111111111111111111111111111 invoke [3]",
+      "Deprecated MagicBlockInstruction::CreateMagicAccount; migrate to MagicAccountInstruction::CreateMagicAccount via program EphSystem1111111111111111111111111111111111",
+      "Created Magic account: 230 bytes, 9280 rent, owner: eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf",
+      "Program Magic11111111111111111111111111111111111111 success",
+      "Program eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf consumed 3532 of 191573 compute units",
+      "Program eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf success",
+      "Program 2x3xdJPqSqzP77wxXfVCpc4jWSAUicPiNLemvNtjyDXe consumed 13260 of 200000 compute units",
+      "Program 2x3xdJPqSqzP77wxXfVCpc4jWSAUicPiNLemvNtjyDXe success"
+    ]
+  },
+  "check4.crank": {
+    "ticks": 3,
+    "waitedMs": 3125,
+    "crankStartSlot": "1092032362",
+    "lastTickSlot": "1092032663",
+    "triggerSigs": [
+      "2sPvwSXaG3DoetLaFYY4y9JQn4QEGst2WvB1YvbddGmhttcYfQLtNw19ZFdDWozx5VKGSkvtV6gPPE49XZ7FLioz",
+      "5bzGKmJNVzvg5nbRBNDgmZqiJHUm5o9Tq8mG2rfq46NFymd1e6Y3sLLdfminUYa5rSwmdgKnreW7V5AtRpDSXFM1"
+    ]
+  },
+  "check4.directCallRejected": "Error: Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: Incorrect authority provided. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.",
+  "reveal.setPublic": {
+    "sig": "21Ac14GC6bDgQZ5Wz62eKktVkmFxsbRrEBgD3ddRGSGp72F5EXkVoBbbfEPddRsgc8i9DiptBoyqLGHLsFrw7k3U",
+    "strangerReadAfter": "visible",
+    "permissionStatus": "Error: Failed to get permission status: Permission status request failed: "
+  },
+  "undelegate": {
+    "sig": "w6mkZS9hq9pora6jWt5gg68dTNiv1Rc3bEBMsxVLAwZXu6QjrXK15mDxRHGKLjWw2vBEvtX12AZVDANnisUAKsH",
+    "backOnBase": true,
+    "afterMs": 2346,
+    "committed": {
+      "ticks": "3",
+      "rndCount": 1,
+      "price": "5988602800",
+      "isPublic": true
+    }
+  },
+  "finishedAt": "2026-12-19T11:06:40.796Z"
+}

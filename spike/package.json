@@ -1,0 +1,21 @@
+{
+  "name": "market-holdem-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "feeds": "tsx scripts/probe-feeds.ts",
+    "spike": "tsx scripts/run-spike.ts"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.32.1",
+    "@magicblock-labs/ephemeral-rollups-sdk": "^0.18.2",
+    "@solana/web3.js": "^1.99.0",
+    "bs58": "^6.0.0",
+    "tweetnacl": "^1.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}
