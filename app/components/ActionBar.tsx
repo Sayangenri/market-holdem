@@ -1,0 +1,81 @@
+"use client";
+import { ActionName, betSize, legalActions, owed } from "@market-holdem/sdk";
+import type { LiveTable } from "@/lib/hooks";
+
+const LABEL: Record<ActionName, string> = { check: "Check", bet: "Bet", call: "Call", raise: "Raise", fold: "Fold" };
+
+export function ActionBar({
+  table,
+  mySeat,
+  busy,
+  hasSession,
+  onAct,
+  error,
+}: {
+  table: LiveTable;
+  mySeat: number;
+  busy: ActionName | null;
+  hasSession: boolean;
+  onAct: (a: ActionName) => void;
+  error: string | null;
+}) {
+  const myTurn = table.phaseName === "Betting" && table.toAct === mySeat;
+  const legal = myTurn ? legalActions(table) : [];
+  const u = (l: bigint) => Number(l) / Number(table.unit || 1n);
+  const amount = (a: ActionName) => {
+    if (a === "bet") return `${u(betSize(table))}u`;
+    if (a === "call") return `${u(owed(table, mySeat))}u`;
+    if (a === "raise") return `+${u(owed(table, mySeat) + betSize(table))}u`;
+    return "";
+  };
+  const order: ActionName[] = ["fold", "check", "call", "bet", "raise"];
+  return (
+    <div className="rounded-2xl border border-ink-700 bg-ink-900/90 p-3">
+      <div className="flex items-center justify-between mb-2 px-1">
+        <span className="text-xs text-ink-300">
+          {myTurn ? (
+            <span className="text-gold font-medium">Your turn</span>
+          ) : table.phaseName === "Betting" ? (
+            "Waiting for the other players"
+          ) : table.phaseName === "MarketRun" ? (
+            "Betting closed — the market decides the rest"
+          ) : table.phaseName === "Showdown" || table.phaseName === "Settled" ? (
+            "Hand over"
+          ) : (
+            "Betting opens after the deal"
+          )}
+          {myTurn && table.raises > 0 && <span className="text-ink-400"> · {table.raises}/3 raises</span>}
+        </span>
+        <span className="text-[10px] text-ink-400">
+          {hasSession ? "⚡ signed by your session key — no popups" : "no session key: actions need a wallet signature"}
+        </span>
+      </div>
+      <div className="grid grid-cols-5 gap-2">
+        {order.map((a) => {
+          const ok = legal.includes(a);
+          const primary = a === "raise" || a === "bet";
+          return (
+            <button
+              key={a}
+              disabled={!ok || !!busy}
+              onClick={() => onAct(a)}
+              className={`rounded-xl py-3 text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
+                !ok
+                  ? "border border-ink-700 text-ink-400"
+                  : primary
+                  ? "bg-gold text-ink-950 hover:brightness-110"
+                  : a === "fold"
+                    ? "border border-down/40 text-down hover:bg-down/10"
+                    : "border border-ink-600 text-ink-50 hover:bg-ink-800"
+              } ${busy === a ? "animate-pulse" : ""}`}
+            >
+              {LABEL[a]}
+              {ok && amount(a) && <span className="num ml-1 font-normal opacity-80">{amount(a)}</span>}
+            </button>
+          );
+        })}
+      </div>
+      {error && <div className="mt-2 text-[11px] text-down px-1 break-words">{error}</div>}
+    </div>
+  );
+}
