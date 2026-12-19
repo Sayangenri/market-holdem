@@ -1,0 +1,17 @@
+{
+  "name": "@market-holdem/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@coral-xyz/anchor": "0.32.1",
+    "@magicblock-labs/ephemeral-rollups-sdk": "0.18.2",
+    "@magicblock-labs/gum-sdk": "^3.0.10",
+    "@solana/web3.js": "^1.98.4",
+    "bs58": "^6.0.0",
+    "tweetnacl": "^1.0.3",
+    "buffer": "^6.0.3"
+  }
+}
