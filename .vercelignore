@@ -1,0 +1,11 @@
+# Allow-list: upload only what the Next.js app needs to build. Never upload keys/, target/, spike/ or tests.
+/*
+!/package.json
+!/package-lock.json
+!/tsconfig.base.json
+!/sdk
+!/bots
+!/app
+**/node_modules
+**/.next
+bots/keys
