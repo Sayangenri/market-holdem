@@ -1,7 +1,8 @@
 "use client";
 import "./polyfills";
 import { ConnectionProvider, useWallet, WalletProvider } from "@solana/wallet-adapter-react";
-import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
+import { WalletError } from "@solana/wallet-adapter-base";
+import { ConnectProvider } from "@/components/ConnectWallet";
 import { Keypair, PublicKey, Transaction, VersionedTransaction } from "@solana/web3.js";
 import { DEVNET, keypairWallet, MarketHoldemClient, WalletSigner } from "@market-holdem/sdk";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -20,6 +21,10 @@ interface Ctx {
   reader: MarketHoldemClient;
   setBurner(on: boolean): void;
   burnerOn: boolean;
+  /** Disconnect the wallet, or switch the test wallet off. */
+  disconnect(): void;
+  /** The connected wallet's icon (data URI), if any. */
+  walletIcon: string | null;
 }
 
 const PlayerCtx = createContext<Ctx | null>(null);
@@ -77,24 +82,44 @@ function PlayerProvider({ children }: { children: ReactNode }) {
       return { pubkey: wallet.publicKey, kind: "wallet", label: wallet.wallet?.adapter.name ?? "Wallet", client: makeClient(signer) };
     }
     if (burnerOn && burnerKp) {
-      return { pubkey: burnerKp.publicKey, kind: "burner", label: "Burner (devnet)", client: makeClient(keypairWallet(burnerKp)) };
+      return { pubkey: burnerKp.publicKey, kind: "burner", label: "Test wallet", client: makeClient(keypairWallet(burnerKp)) };
     }
     return null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wallet.connected, wallet.publicKey?.toBase58(), burnerOn, burnerKp?.publicKey.toBase58()]);
 
-  return <PlayerCtx.Provider value={{ player, reader, setBurner, burnerOn }}>{children}</PlayerCtx.Provider>;
+  const disconnect = useCallback(() => {
+    if (wallet.connected) void wallet.disconnect();
+    if (burnerOn) setBurner(false);
+  }, [wallet, burnerOn, setBurner]);
+  const walletIcon = player?.kind === "wallet" ? (wallet.wallet?.adapter.icon ?? null) : null;
+
+  return <PlayerCtx.Provider value={{ player, reader, setBurner, burnerOn, disconnect, walletIcon }}>{children}</PlayerCtx.Provider>;
+}
+
+/** Wallet errors in plain words: the connect sheet shows them. */
+function explain(e: WalletError) {
+  const m = `${e.name} ${e.message}`;
+  if (/reject|denied|cancel/i.test(m)) return "You declined the request in your wallet. Try again when you're ready.";
+  if (/NotReady|not installed/i.test(m)) return "That wallet isn't available in this browser. Install it, then reload.";
+  if (/timeout/i.test(m)) return "The wallet didn't answer in time. Unlock it and try again.";
+  return `The wallet reported: ${e.message || e.name}`;
 }
 
 export function Providers({ children }: { children: ReactNode }) {
-  // Standard wallets (Phantom, Backpack, Solflare) register themselves via Wallet Standard.
+  // Every installed Wallet Standard wallet (Phantom, Backpack, Solflare, OKX, Glow, Coinbase, …)
+  // registers itself; no per-wallet adapters needed.
   const wallets = useMemo(() => [], []);
+  const [walletError, setWalletError] = useState<string | null>(null);
+  const onError = useCallback((e: WalletError) => setWalletError(explain(e)), []);
   return (
     <ConnectionProvider endpoint={DEVNET.baseRpc}>
-      <WalletProvider wallets={wallets} autoConnect>
-        <WalletModalProvider>
-          <PlayerProvider>{children}</PlayerProvider>
-        </WalletModalProvider>
+      <WalletProvider wallets={wallets} autoConnect onError={onError}>
+        <PlayerProvider>
+          <ConnectProvider walletError={walletError} clearError={() => setWalletError(null)}>
+            {children}
+          </ConnectProvider>
+        </PlayerProvider>
       </WalletProvider>
     </ConnectionProvider>
   );
