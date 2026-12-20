@@ -580,3 +580,20 @@ fixed-limit kept (24 units, ≤ 21 contributed, no all-in, no side pots); commis
   - With commission > 0, the winner gets the whole CHIP pot and the rake comes off their USDC.
   - A permanently dead TEE can't be recovered on chain: the void needs `settle` to run on the TEE.
   - Phantom / Backpack / Solflare have not been driven end to end (burner wallet only).
+
+## Milestone 9 — server-managed AI opponents for USDC tables (devnet only)
+
+Full design and mainnet prerequisites: `docs/AI_PLAYERS.md`.
+- **Game modes:** Practice and Play for USDC. "Play for SOL" was removed from the lobby, and SOL tables are hidden from it. The program still supports them, and nothing on-chain changed.
+- **Wallets:** three AIs (shown as Marcus, Priya and Leo; keystore names `sentinel`, `blaze`, `mirage`) plus an AI treasury, created by `scripts/ai-setup.ts`.
+- **UI:** AI seats look like every other seat (same avatar style, human-style names, no badge or strategy tag). For the devnet demo the UI has no AI marker at all; disclosure must return before any real-money table (see `docs/AI_PLAYERS.md`). Styles are server-only (`app/lib/server/ai-strategy.ts`, keyed by wallet address) and appear in no API response or browser bundle.
+  - The AI keys are an AES-256-GCM keystore in two server env vars.
+  - The treasury key is in the macOS Keychain.
+  - The public roster is `app/lib/ai-roster.json`.
+- **Server:** `app/lib/server/ai.ts` (imports `server-only`), exposed as `POST /api/ai/tick` and `GET /api/ai/profiles`.
+  - It signs only if the RPC genesis hash equals the configured cluster's. Both hashes were read live on 2026-12-20: devnet `EtWTRABZ…ZBG`, mainnet `5eykt4Us…2N9d`.
+- **Waiting time:** measured from the table's latest base-layer signature (`getSignaturesForAddress(table, 1).blockTime`). It is 5 + (tableId mod 6) s, so every server instance agrees.
+- **Deposit proof:** the AI's USDC owner balance goes down by exactly the buy-in in the join transaction (parsed pre/post token balances), and its stack ATA holds 24 CHIP.
+- **What an AI can see:** its own hand, read on the TEE with its own token (the permission has one member), plus public table data. It never sees other players' hands.
+- **Concurrency:** a per-table in-process lock, plus the program refusing a second seat for the same wallet. There's no cross-instance lock: on Vercel, two instances could race, and the loser's join fails on-chain.
+- **Tests:** `npm run e2e:ai`, results in `scripts/e2e-ai-results.json`. Ledger: `scripts/ai-ledger.ts` writes `scripts/ai-ledger.json`.
