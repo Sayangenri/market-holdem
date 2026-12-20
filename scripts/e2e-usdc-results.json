@@ -1,12 +1,12 @@
 {
-  "startedAt": "2026-12-19T20:59:30.192Z",
+  "startedAt": "2026-12-20T16:46:19.175Z",
   "cluster": "devnet",
   "programId": "HHWJR3BN8EHdDfPtbGg3SQjxtrWHnqBAfBArMegkiRCQ",
   "games": [
     {
       "game": 1,
-      "tableId": "3573334099110645030",
-      "table": "2i1Y2pUEhpxrKZWXMcec6AKMaz4YGYeC8ByDHoGLvEpo",
+      "tableId": "4724354761936641132",
+      "table": "9zRAwBgxDJwYbSy1YL2ZRkHMRn9uagALS37WdF7iGaaF",
       "scenario": "bettor puts in 2 units and folds to a raise; two fold on the ante",
       "roles": {
         "Bob": "bettor",
@@ -50,53 +50,46 @@
         "Carol"
       ],
       "midState": "Showdown",
-      "settledPhase": "Settled",
-      "amountsBaseUnits": [
-        "479167",
-        "458334",
-        "583332",
-        "479167"
-      ],
-      "claimed": 15
+      "settledPhase": "Settled"
     },
     {
       "game": 2,
-      "tableId": "6459018849301854172",
-      "table": "DcocWapL1CLrPRZe59KJFsb1WAiLVLpyoVthmSoAG7GF",
+      "tableId": "1339479831544570696",
+      "table": "C87pQgfpLHezBnnmEcJ9TsCwewFH73VXGNNvhV8B98FW",
       "scenario": "strategy bots aggressive, conservative, bluffing, default; Carol sits out one turn (Hydra timeout)",
       "live": [
         "Alice",
-        "Bob"
+        "Dave"
       ],
       "showdown": true,
-      "actions": 10,
-      "pot": "8",
+      "actions": 16,
+      "pot": "30",
       "contrib": [
-        "3",
+        "13",
         "3",
         "1",
-        "1"
+        "13"
       ],
       "chips": [
+        "41",
         "21",
-        "29",
         "23",
-        "23"
+        "11"
       ],
       "amounts": [
+        "0.8542",
         "0.4375",
-        "0.6042",
         "0.4792",
-        "0.4792"
+        "0.2292"
       ],
       "deltas": [
+        "+0.3542",
         "-0.0625",
-        "+0.1042",
         "-0.0208",
-        "-0.0208"
+        "-0.2708"
       ],
       "winners": [
-        "Bob"
+        "Alice"
       ],
       "voided": false,
       "solCostPerPlayer": [
@@ -110,76 +103,74 @@
         {
           "bot": "Alice (aggressive)",
           "actions": [
-            "check",
-            "call",
-            "check"
+            "raise",
+            "bet",
+            "raise",
+            "raise"
           ]
         },
         {
           "bot": "Bob (conservative)",
           "actions": [
-            "check",
             "bet",
-            "check"
+            "call",
+            "check",
+            "fold"
           ]
         },
         {
           "bot": "Carol (bluffing)",
-          "actions": [
-            "fold"
-          ]
+          "actions": []
         },
         {
           "bot": "Dave",
           "actions": [
+            "call",
+            "call",
             "check",
-            "fold"
+            "call",
+            "bet*",
+            "raise",
+            "call"
           ]
         }
-      ],
-      "amountsBaseUnits": [
-        "437501",
-        "604165",
-        "479167",
-        "479167"
-      ],
-      "claimed": 15
+      ]
     },
     {
       "game": 3,
-      "tableId": "8114845598543572246",
-      "table": "8FgNZFAkpomwFFNuMQfw6uktC918RqU5QmVANpo7HicL",
+      "tableId": "1516075057365243264",
+      "table": "42xuHfHkSY3bCELe3VCBHg5Aa4VCJxTfHA7XttrUDnKA",
       "scenario": "strategy bots bluffing, aggressive, default, conservative; Alice sits out one turn (Hydra timeout)",
       "live": [
         "Bob",
         "Dave"
       ],
       "showdown": true,
-      "actions": 9,
-      "pot": "10",
+      "actions": 8,
+      "pot": "14",
       "contrib": [
         "1",
-        "4",
+        "6",
         "1",
-        "4"
+        "6"
       ],
       "chips": [
         "23",
-        "30",
+        "32",
         "23",
-        "20"
+        "18"
       ],
       "amounts": [
         "0.4792",
-        "0.625",
+        "0.6667",
         "0.4792",
-        "0.4167"
+        "0.375"
       ],
       "deltas": [
         "-0.0208",
-        "+0.125",
+        "+0.1667",
         "-0.0208",
-        "-0.0833"
+        "-0.125"
       ],
       "winners": [
         "Bob"
@@ -201,9 +192,8 @@
           "bot": "Bob (aggressive)",
           "actions": [
             "bet",
-            "check",
-            "check",
-            "call"
+            "bet",
+            "bet"
           ]
         },
         {
@@ -216,18 +206,11 @@
           "bot": "Dave (conservative)",
           "actions": [
             "call",
-            "check",
-            "bet"
+            "call",
+            "call"
           ]
         }
-      ],
-      "amountsBaseUnits": [
-        "479167",
-        "624998",
-        "479167",
-        "416668"
-      ],
-      "claimed": 15
+      ]
     }
   ],
   "checks": [
@@ -239,18 +222,18 @@
         "chipMint": "9TsJcEBW75c2aZAtYQuTYj6wjEVExRJoHeikwBUUjFki",
         "validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo"
       },
-      "at": "2026-12-19T20:59:30.671Z"
+      "at": "2026-12-20T16:46:19.672Z"
     },
     {
       "name": "players funded with devnet USDC",
       "ok": true,
       "detail": [
-        "1",
-        "1.6",
-        "1.6",
-        "1.6"
+        "1.9583",
+        "1.9208",
+        "1.8958",
+        "2"
       ],
-      "at": "2026-12-19T20:59:36.090Z"
+      "at": "2026-12-20T16:46:22.657Z"
     },
     {
       "name": "game 1: every player paid exactly 0.5 USDC",
@@ -261,7 +244,7 @@
         "0.5",
         "0.5"
       ],
-      "at": "2026-12-19T21:00:16.183Z"
+      "at": "2026-12-20T16:47:04.398Z"
     },
     {
       "name": "game 1: every seat got exactly 24 CHIP",
@@ -272,30 +255,30 @@
         "24",
         "24"
       ],
-      "at": "2026-12-19T21:00:16.466Z"
+      "at": "2026-12-20T16:47:04.682Z"
     },
     {
       "name": "game 1: the escrow holds 2 USDC",
       "ok": true,
-      "at": "2026-12-19T21:00:16.737Z"
+      "at": "2026-12-20T16:47:04.958Z"
     },
     {
       "name": "a wallet can't deposit twice into one table",
       "ok": true,
       "detail": "Simulation failed. \nMessage: solana rpc request error: RPC response error -32002: Transaction simulation failed: Error p",
-      "at": "2026-12-19T21:00:17.738Z"
+      "at": "2026-12-20T16:47:05.903Z"
     },
     {
       "name": "acting out of turn is refused",
       "ok": true,
       "detail": "Simulation failed. \nMessage: transaction verification error: Error processing Instruction 0: custom ",
-      "at": "2026-12-19T21:00:48.848Z"
+      "at": "2026-12-20T16:47:38.820Z"
     },
     {
       "name": "no claim before settlement",
       "ok": true,
       "detail": "nothing to claim yet ",
-      "at": "2026-12-19T21:00:58.940Z"
+      "at": "2026-12-20T16:47:49.137Z"
     },
     {
       "name": "game 1: the seat that bet 2 units and folded has exactly 22 units (+ dust) refundable",
@@ -305,7 +288,7 @@
         "usdc": "0.4583",
         "chips": "22"
       },
-      "at": "2026-12-19T21:01:08.201Z"
+      "at": "2026-12-20T16:47:58.653Z"
     },
     {
       "name": "game 1: the winner gets the whole pot (0% commission)",
@@ -315,24 +298,24 @@
         "pot": "7",
         "usdc": "0.5833"
       },
-      "at": "2026-12-19T21:01:08.202Z"
+      "at": "2026-12-20T16:47:58.654Z"
     },
     {
       "name": "a second claim is refused (AlreadyClaimed)",
       "ok": true,
       "detail": "Simulation failed. \nMessage: solana rpc request error: RPC response error -32002: Transaction simulation failed: Error p",
-      "at": "2026-12-19T21:01:15.531Z"
+      "at": "2026-12-20T16:48:06.901Z"
     },
     {
       "name": "claiming another seat's USDC to your own wallet is refused",
       "ok": true,
       "detail": "Simulation failed. \nMessage: solana rpc request error: RPC response error -32002: Transaction simulation failed: Error p",
-      "at": "2026-12-19T21:01:16.519Z"
+      "at": "2026-12-20T16:48:07.840Z"
     },
     {
       "name": "pay_chips can't run twice",
       "ok": true,
-      "at": "2026-12-19T21:01:16.792Z"
+      "at": "2026-12-20T16:48:08.121Z"
     },
     {
       "name": "game 1: each wallet changed by exactly (claimed − 0.5 USDC)",
@@ -351,7 +334,7 @@
           "-20833"
         ]
       },
-      "at": "2026-12-19T21:01:17.782Z"
+      "at": "2026-12-20T16:48:09.137Z"
     },
     {
       "name": "game 1: escrow empty, nothing created or lost",
@@ -360,7 +343,7 @@
         "escrow": "0",
         "sum": "2000000"
       },
-      "at": "2026-12-19T21:01:17.783Z"
+      "at": "2026-12-20T16:48:09.139Z"
     },
     {
       "name": "game 1: CHIP stacks add up to 96",
@@ -371,54 +354,54 @@
         "28",
         "23"
       ],
-      "at": "2026-12-19T21:01:17.784Z"
+      "at": "2026-12-20T16:48:09.139Z"
     },
     {
       "name": "game 2: winners share the whole pot, losers get their unused balance",
       "ok": true,
       "detail": {
         "winners": [
-          "Bob"
+          "Alice"
         ],
-        "pot": "8",
+        "pot": "30",
         "contrib": [
-          "3",
+          "13",
           "3",
           "1",
-          "1"
+          "13"
         ]
       },
-      "at": "2026-12-19T21:05:06.649Z"
+      "at": "2026-12-20T16:51:58.854Z"
     },
     {
       "name": "game 2: nobody put in more than 21 units",
       "ok": true,
       "detail": [
-        "3",
+        "13",
         "3",
         "1",
-        "1"
+        "13"
       ],
-      "at": "2026-12-19T21:05:06.651Z"
+      "at": "2026-12-20T16:51:58.856Z"
     },
     {
       "name": "game 2: each wallet changed by exactly (claimed − 0.5 USDC)",
       "ok": true,
       "detail": {
         "deltas": [
+          "354161",
           "-62499",
-          "104165",
           "-20833",
-          "-20833"
+          "-270829"
         ],
         "expected": [
+          "354161",
           "-62499",
-          "104165",
           "-20833",
-          "-20833"
+          "-270829"
         ]
       },
-      "at": "2026-12-19T21:05:13.814Z"
+      "at": "2026-12-20T16:52:06.422Z"
     },
     {
       "name": "game 2: escrow empty, nothing created or lost",
@@ -427,18 +410,18 @@
         "escrow": "0",
         "sum": "2000000"
       },
-      "at": "2026-12-19T21:05:13.815Z"
+      "at": "2026-12-20T16:52:06.423Z"
     },
     {
       "name": "game 2: CHIP stacks add up to 96",
       "ok": true,
       "detail": [
+        "41",
         "21",
-        "29",
         "23",
-        "23"
+        "11"
       ],
-      "at": "2026-12-19T21:05:13.816Z"
+      "at": "2026-12-20T16:52:06.423Z"
     },
     {
       "name": "game 3: winners share the whole pot, losers get their unused balance",
@@ -447,26 +430,26 @@
         "winners": [
           "Bob"
         ],
-        "pot": "10",
+        "pot": "14",
         "contrib": [
           "1",
-          "4",
+          "6",
           "1",
-          "4"
+          "6"
         ]
       },
-      "at": "2026-12-19T21:09:01.836Z"
+      "at": "2026-12-20T16:55:58.640Z"
     },
     {
       "name": "game 3: nobody put in more than 21 units",
       "ok": true,
       "detail": [
         "1",
-        "4",
+        "6",
         "1",
-        "4"
+        "6"
       ],
-      "at": "2026-12-19T21:09:01.837Z"
+      "at": "2026-12-20T16:55:58.642Z"
     },
     {
       "name": "game 3: each wallet changed by exactly (claimed − 0.5 USDC)",
@@ -474,18 +457,18 @@
       "detail": {
         "deltas": [
           "-20833",
-          "124998",
+          "166664",
           "-20833",
-          "-83332"
+          "-124998"
         ],
         "expected": [
           "-20833",
-          "124998",
+          "166664",
           "-20833",
-          "-83332"
+          "-124998"
         ]
       },
-      "at": "2026-12-19T21:09:09.367Z"
+      "at": "2026-12-20T16:56:06.731Z"
     },
     {
       "name": "game 3: escrow empty, nothing created or lost",
@@ -494,30 +477,35 @@
         "escrow": "0",
         "sum": "2000000"
       },
-      "at": "2026-12-19T21:09:09.368Z"
+      "at": "2026-12-20T16:56:06.732Z"
     },
     {
       "name": "game 3: CHIP stacks add up to 96",
       "ok": true,
       "detail": [
         "23",
-        "30",
+        "32",
         "23",
-        "20"
+        "18"
       ],
-      "at": "2026-12-19T21:09:09.368Z"
+      "at": "2026-12-20T16:56:06.733Z"
     },
     {
       "name": "a seated non-host can't cancel before the 10-minute timeout",
       "ok": true,
       "detail": "Simulation failed. \nMessage: solana rpc request error: RPC response error -32002",
-      "at": "2026-12-19T21:09:16.090Z"
+      "at": "2026-12-20T16:56:13.770Z"
     },
     {
       "name": "cancel: both depositors refunded to the base unit",
       "ok": true,
-      "detail": "(display fixed; see balances)",
-      "at": "2026-12-19T21:09:18.327Z"
+      "detail": [
+        "1.7708",
+        "1.4833",
+        "1.4375",
+        "1.0833"
+      ],
+      "at": "2026-12-20T16:56:16.067Z"
     },
     {
       "name": "cancel: their CHIP was burned",
@@ -526,35 +514,18 @@
         "0",
         "0"
       ],
-      "at": "2026-12-19T21:09:18.329Z"
+      "at": "2026-12-20T16:56:16.069Z"
     },
     {
       "name": "cancel: escrow empty",
       "ok": true,
-      "at": "2026-12-19T21:09:18.599Z"
+      "at": "2026-12-20T16:56:16.343Z"
     },
     {
       "name": "a wallet without USDC can't open or join a table",
       "ok": true,
       "detail": "Simulation failed. \nMessage: solana rpc request error: RPC response error -32002: Transaction simula",
-      "at": "2026-12-19T21:09:22.713Z"
-    },
-    {
-      "name": "paused: new tables are refused",
-      "ok": true,
-      "detail": "Simulation failed. \nMessage: solana rpc request error: RPC response error -32002",
-      "at": "2026-12-19T21:09:30.721Z"
-    },
-    {
-      "name": "paused: anyone can cancel a waiting table and the depositor is refunded",
-      "ok": true,
-      "at": "2026-12-19T21:09:33.282Z"
-    },
-    {
-      "name": "only the admin can pause",
-      "ok": true,
-      "detail": "Simulation failed. \nMessage: solana rpc request error: RPC response error -32002",
-      "at": "2026-12-19T21:09:35.271Z"
+      "at": "2026-12-20T16:56:20.762Z"
     },
     {
       "name": "void: a game stuck in Dealing for an hour is voided",
@@ -567,7 +538,7 @@
           "0.5"
         ]
       },
-      "at": "2026-12-19T22:07:54.548Z"
+      "at": "2026-12-20T17:48:15.839Z"
     },
     {
       "name": "void: every seat got its whole 0.5 USDC back",
@@ -578,82 +549,78 @@
         "0.5",
         "0.5"
       ],
-      "at": "2026-12-19T22:08:01.965Z"
+      "at": "2026-12-20T17:48:23.434Z"
     }
   ],
   "txs": {
-    "fund players with devnet USDC": "5qRNcZCRGekzrgUB5rA5VjF8QFZSVSEQRB8GdM647WwFFrAAshxGg3CjmpVNUaw3hBzaBJ3ynRqWMFp8onyvwiKq",
-    "create 8246645658199083218": "3Fr8WTZZSAdsakLkU2o21BjSdniAskNzNzgSpUzkZGjpUmt5pzBK8Cdc8H3KXE9MamSz3tfbnWdmbRNQ41tJXcqT",
-    "join 8246645658199083218 F4PT": "39m5mmi5jUAcEzKEyEg8Nan3V58tYyjEjthR9Sa48uNo6td4SLYvgjHTWxBT3ZwG8JY8d1xfuNy8okpjLxBkxRNX",
-    "join 8246645658199083218 EU9D": "2MZQRD1cfAf18LrPZnioEb166vzfAprfgyvYZDC7fLDeUfnieDVNynGzpX1ktdZUq6eVC3TopFW2qLwY51aispG7",
-    "join 8246645658199083218 Ac1G": "61sfP3Px6AoStJBYhaG6ecpmgW1As99k9iD4rgiru3JLcwFPQLvUjo9WJJVecEtsVLDqnHb4vNRkUXgrRtxdza1X",
-    "start 8246645658199083218 #0": "4WrgTs258kZ7qweXbgwQyJsTik8adyybzaLAwuaVWFfdLwfUmsuaESaosJSDaZp4hJsWrwTr8yhyGh4sdok77ePj",
-    "start 8246645658199083218 #1": "5SWRXRzAGRVQ692QTh9i5vVAEuttYy8pFuKoHmFy4yZ2rBEFX4PAH67TufHg1ZfQ9BeSvgdaf3UWbmPpcDZCyr1y",
-    "start 8246645658199083218 #2": "38Cm3ea3p253hPcJzuy1c5JpEEarfsauhQSRvyBzu2viJaZb6vbD45zCwNbE6ej7HEP6wRVyW9kkau8QvTpiVSdA",
-    "start 8246645658199083218 #3": "34fZpmMEUyCKsvHnHZwKuvJwnWmVJsEgrdzuNKvspXTzjaWgaAfmgbZtDGLbZJAofXsquM1uSjBdeTdVpPk7ieve",
-    "start 8246645658199083218 #4": "4gFXi2abZq22jCgzq5mnVLUwEcrdzgWMzC8tCNQv2MkdGi2QYMQPtLXnUtMRai89fMSw1wKA44JPtFNoXoUTTA8Q",
-    "start 8246645658199083218 #5": "2SeQrSTg2Mr3Bt1i1bpELGxd8AS5zZnbmVpoVtq37vi9KdCxXtUEMJzaVJgJbRfhyxeeMFCHmfjWtkWT73vVbUM4",
-    "start 8246645658199083218 #6": "32EtPZxrtgWdwPY4ndW5XNv9MKsgbBZYnQwaERiEyJNT5NJ1dVErHpfLSjTmjZ9hY7xeWaXVDa6FfmHyQ9xhpQTk",
-    "start 8246645658199083218 #7": "4WQNGg3iME6WbYcTsDNbARG7ek8MkhR5raEvqSFzWbH1mUDRD1G1MT6p3kZTFSfKv62k7FwNB5ApFEeG4VX4EiDU",
-    "create 3573334099110645030": "5PS5xp1VyBCwbZG4M7R9oqFMewrngMM1wkNu7iM4vaTj7i1vCt23WXwfENhKMvenEtv4Sz3jSgDFDkkX3Kw4nXwZ",
-    "join 3573334099110645030 F4PT": "2hNtNdQvAVqzK4anJqbqkLUbuDoXghDmC1pn3rmjK6YBqARn6tvVkgnkbUnjUG8Y3QE3JVbKDyZzTCnYQrBCyEDJ",
-    "join 3573334099110645030 EU9D": "2KypnXnZfnVoCRVuSRjjQr2tRWJuuDZHFPBxwWKDwsm3cRGW3a9zJGG7FENiaEZFE4x1CHYvzsznGoQ8UEtzv9R5",
-    "join 3573334099110645030 Ac1G": "hotRJwLSJxZt7W4qNweNZNMKfbuk5TmEUEZCFCbyPT6AU5sJmUUmeDT1Hj4FdwqPsSBGYJhpbDjZBiD8tvRaGz1",
-    "start 3573334099110645030": "68ZWNcyGiXchuLK74JqwUk75iLTT8cHVrDHKEESsHoCYH9PfiSnaQ8cdo1MaH28yCRQBvdYFe5vJZk4PBmv7L5q",
-    "deal 3573334099110645030": "4J9b85mBai76ZGeWAyGvuCnWUQfS9vvtPAWQEymEqAcGLP9XLWFX799Wf4Lq7X3BhXaWm28x4kdAco2X6ZbC8Mjp",
-    "open_betting 3573334099110645030": "XpDtKpbmnfev5CRouqxhMF8Z61X1B1UuejWTikXaknFKAA15axcuvScWc657aJbeiWtEnruZ824PzXRGEmR3jqq",
-    "act 3573334099110645030 seat1 bet": "424CVif6i1MZrhCbHeJ3R9fEAZX4ewRX84Qdbm3ZqQzhJiTf3tamtiUHsMBq3p6sTeTbYWaRFMDzm11U3yjQYTbZ",
-    "act 3573334099110645030 seat2 raise": "8byWeL9B1JhD7AXrwRmJXfD9dnCmG5Sc4D9uKEnH8XcAnrd8oJPnjvRdoa1fJ25sU9NQrFDMKR5EW8BX2XHzvta",
-    "act 3573334099110645030 seat3 fold": "hpcb2Y4XJSYH87hpDm5uWvvD368jXn8BzSYgJGa43pBHRaB46CmaU6V5XgcCq8zhRjzf5j1Xsziy2EA3hpZ4Mno",
-    "act 3573334099110645030 seat0 fold": "4jBfpWp1LJpvi74uMokeUAiYoEsRrCSJNwJYZmMUjVZgHizoMoXWkRaB4zo1kvazWQiwM7wNbiig8NKQPy64BAbs",
-    "act 3573334099110645030 seat1 fold": "28yuEBNAtiCFEYiT3Uj8pgiksLcBWuSSpksqGEmCcLujSi7R6H4CF7kw7z9zipX91VfL5k5wnEVMvK84McLQnPpk",
-    "settle 3573334099110645030": "4Y3rEm3vNqLZpjp5KBhXFERqg3ssbNScqCcM9jfVzrxuhUeh3KXV74fAaHSAhWVmeMuRmebPLm8W4J3Su1bZrFd5",
-    "pay_chips 3573334099110645030": "22jAKALbo7fNVg9d339Dv2yxfPPzx9JtYRTZ91hGGYCYHVSihr9paQK8nviEaYQaQ9cso29Asdfn9XfkosXA6Cbs",
-    "claim 3573334099110645030 7vo2": "2twhJqev9cjRMHuoN9FTBkwhjyXr4nTQPUig1eH88TkLCkZN18XHoUy3fjGTKnvhtTbJJvHpSXEmCzzYYD2kLGYa",
-    "claim 3573334099110645030 F4PT": "4i6NzYkpBECk7XpXdrLsj7nJSG2E1MjFP7Exz8iF1GFc6kbkJojwy8gSfAuBrdkBLuKPxzeneYGHevDSvrBtnmCe",
-    "claim 3573334099110645030 EU9D": "3W9EXaMTUJhMH7zp853Km4vpEYBkZ99U5BZ6byDAuHLbEq3X8wEo18e2Y5uxMxe2GBn4sRyArDvYp1AC7HwnRpK6",
-    "claim 3573334099110645030 Ac1G": "2n9FRweNxQWgbPnYzsurAxjSzTUZcM16CGP5pHAFtR8pzWyfMV8kPRCqVny68gWfY9h8jaQtEHNFi5ap2VEXP5Vv",
-    "create 6459018849301854172": "46oBJW44zQRQtecMbYKqV1wRb1UKChJWSNJJw49J87Uax4JWPgWykjoSJ4koeFxARYgafLER8winbhBuoEiePc3G",
-    "join 6459018849301854172 F4PT": "58WNrMpszXeiPfdjw5prdgUiYUZ7bcAiTBbFPoejdVehgZ5AMkEfZwuETNyCYdaUkwTGtn9jtwxhKwSRLjTWeG1S",
-    "join 6459018849301854172 EU9D": "2hjTHNxsB2r5XvRahXbBkbsV3q4F3GMjXasoANWy6doTEPBewvqLAqad8MfaqxEdF8UJV7CbKQ6tr6Msa4tqNwA2",
-    "join 6459018849301854172 Ac1G": "2XqwVM91rbrAbFTJic6AToiS6yfGZxkLCNc5Y2KwSAyRUSzDypXW5DqorybjqZF6tHV5nV85d566JyGTxS23Tdnr",
-    "start 6459018849301854172": "54cg2kbd76R2E3fQVSZVPuCTCbJqFC1uHNra89hg8Yp3tiXjsSCn3DUFfof95GfAR3VfX26yrL3iMWYb8ijHQ9QP",
-    "deal 6459018849301854172": "4dowyE8iYcCTreri1vzaMpUSkFt3HqD29M9jjpj2PjqKbWAyXeqqNVuvv62ENV56KHSfVUEsxsyXhUcT4pAGpihF",
-    "open_betting 6459018849301854172": "BXg54aDsrS3xRn7LdpRhKpRV7jsABy7pihBnDcxYkudUBkkaNXbsiSZQWxJ8LXH6dhRdNZKUgBK1MFnG6H856Vt",
-    "settle 6459018849301854172": "4viFhdxSTQnBP9r1FFTjjTW3B4URyPQrdUwmfDiqfD46cBhngb3QK7PKPcGk662bCmEjwZdWCPpCMJTTkmLPe3UQ",
-    "pay_chips 6459018849301854172": "27r4phb723xotCfHu4ZeuVD7j3PcJpS1ZErgzNLvTGS1qtfH664opJTTJw5dsiAnfTdUuKjh6u5fbhmmx6HSSf7a",
-    "claim 6459018849301854172 7vo2": "3h8YbvkbtBLmGf7oWh8HaSQ6ehoMaXLjq4bXEFcQdE1AUWRvRWNYzhZULjpSF6nVGhT9JiDRpDPvdUWY8iL92BBN",
-    "claim 6459018849301854172 F4PT": "34UgiZ2sx9sLmCxoNrnef9ZBTxtQ1yPXs3F5gUW1WoR9rwiFCiuZYEqUBztqzBzHYT5SDwYpktApdUrHngN6iKBf",
-    "claim 6459018849301854172 EU9D": "CTJDfttRTevD4vMQd5tsaAD8JTsqrMkQVEqutdb2Ae63ax5eW8YpMF5RjMgi1xDgaMxN1dZx6Z4r2xnENkAJVnH",
-    "claim 6459018849301854172 Ac1G": "4Y9Ej8MRM1zVe49dfW1nYcNwNgHCPAH1EVyFoMQLyNb7zPXnRgSMZhD8FXArPRXDJF79RssxCMy2k581euk7WdWb",
-    "create 8114845598543572246": "CFWbw3sESCdZ5C7MGjKzUDePDrGKajWe2TpRMMHNGeJKVtDuk3Y97kT3hBLWzWfTukatGPyoWfyaanainqMeSWg",
-    "join 8114845598543572246 F4PT": "UvcHhYR4S826euwbAYRt1hSs9JWNhJMRihq7iuPqx8mERrvmFyAPUA1LLAWAyWLmpYrc7NmcgPS2jAPmM9Xdvzf",
-    "join 8114845598543572246 EU9D": "2vCqgTaXDauUCS9kCe9Y5CyUE8nWQG6Xo4HyYHTJDR5HCCPK2xrJS4P7hneusWVf9ZfkBpvAaSdpzmWSUTyeaakn",
-    "join 8114845598543572246 Ac1G": "3eLaAWeuDyDM2C6PxpcryoMVwpZbpWyM9HaapV81WmdrLzCuRXmVU8Mi21uMiCyAwF2kiwErvqeg2DkeXPhafYhR",
-    "start 8114845598543572246": "2QGoGrX6zJbZhErhDP28cMGss2FivosFcxsTNUh2C1eLo3PXkMs8gM9eXEzrasoMoMe8zC314AeJysjh2gk9v6LZ",
-    "deal 8114845598543572246": "2PwcbAovkk8MFrVk3cTB8uQN39ueuCWdULeK5BonCB4QaCTb2PERxrjPiNuPLRsRR2e5KRFJePwfgMksRGbdewQm",
-    "open_betting 8114845598543572246": "29u5eMAG7gKjv1mvkQzAYP2c9GcHb41m18wYTgdkA2nbC5TchxbsKKzXs4xmo9Rjc3jG9BYM9WkRqE5miEiwWTTm",
-    "settle 8114845598543572246": "52v154Dzo6dtdsgvdaGeLh2BEcZFLMgkRtk3useMm1UTJpLmJcTrDHjFAKTvw7jRtQqexEkWhgXEQcHAtEDYRKj6",
-    "pay_chips 8114845598543572246": "39b3t3bSDWKpJjFRJCvWfKH7BrvNecR9kJH9diAY1HTniTAaxm7BppG2Yk4FwFbXWaeWsgD1GgD22k5F4XARmrhP",
-    "claim 8114845598543572246 7vo2": "5CMunBH9q5gNGVaD82YXBP8vyvLRM2dtDKAb4WKFZD88inveW5wyd67ciNZ5hQf7xSSakGWAqszwE8ihMDdT9D5P",
-    "claim 8114845598543572246 F4PT": "4XArstT15bogNnFj8UJma7FDHbq6UikjbAfQb1a155gnjZc1nwFn2izGSHW5238an5EiT4QbSkgmbyRZBZU9h8sY",
-    "claim 8114845598543572246 EU9D": "oX6yfNo96kuSzT8ePjhLDiKFKt7gBSC2n6awcbSj9sBf2yr3uT6hUS3APFTRo6qkZAksQKut1q8NxrByuSbVsXT",
-    "claim 8114845598543572246 Ac1G": "3tJ1najfFHC2Vnhp5JGGKWsdSeUbnUyr2EgxBDCaLyT6tNMZbB7qhHpeqkpCRQpQndiqga1vNbY2WFVPECMNUKQ4",
-    "join 1958978036538445562 (cancel test)": "A46YgRuH8fANkZNWyYpSiZ5LtpjY9Fw7CipD7Kwi5cnpEjUTW65C3iQZvMT5yuzQ4kiWRAtyRtfUfdevYoaP1RR",
-    "cancel 1958978036538445562": "taWVYHY8d9eJ6xJC5U5Ajii8Y6EYrruJJ9vedJSnbyQxXEZAPo1U3PCJ7TCXrrmbffrSWfnwkWfE5DHA5LusYdG",
-    "pause": "4sXuCoaGAQeZQSJoyuWVgGkuAd5xkiprrR9bpAZTNoW13UapSyQzXQ8Dkq2HLgh3mD2z7s1sbgzyeeJrMps8i7dt",
-    "cancel while paused 3233971758602388697": "3m8PZaNa4bskigZWg5z2gdFT1AEymsZJB5dz1gm8pDYcTVWu1HivpwzLTyVVXdQitYoMAj82Kn8ur716sNo6bRcP",
-    "unpause": "64K5agXuKMP927QS9RKBLoVvVzncoJozLVrF1eT6XSYM23XwbZkz2THpsaEobAG6M9QYmNSAVRZsk36RJgjXEagZ",
-    "settle (void) 8246645658199083218": "41fp43rXV37TvkH2fdQGWEgfqDvx4aP8eYXttoK3dW4g4jTrbMjw4oWJTnXtMJPjuRbSc48MZiHPFzShLtDD1urd",
-    "pay_chips 8246645658199083218": "3AMff2jtZ1MdWiJ6maHhTf4HqzKmvKGRQmG4RSdBq1HXjxB9UvkGyMmdVEog8fr5yTxvkcUCdGYpfPiHFDnuZt7T",
-    "claim 8246645658199083218 7vo2": "4tPhMHXyWF66Ke6WaoHee1tV2JncyrPrAbktsYJN1NfvmkZohu4EBXdvTpVzxTCweQKqgmennPyM2v1vKCuCHPa4",
-    "claim 8246645658199083218 F4PT": "5GntTDHfPfzF5y9RH6j1kT6UHKBrXyLMe46WF9xfuAtQa269SGXUy6jsJCZFpdFCzBsdn8gmU5TSHLvtaBumWeY3",
-    "claim 8246645658199083218 EU9D": "3v75s9TLqY8vQWA1Cwr9mMj3wGrEa3FM59gHASp9foDkoFVmKQ3ZGLRCvJs5iTeE6T1i3MD4STQ7HvmdZUf5PCBE",
-    "claim 8246645658199083218 Ac1G": "5xixsgeh4kcvEtGaiz7GrubJKpWeDRySY8XtGNeUPNJM6c37j4JEjs6tpfPFmjfsgXbzNuKBKqEPorFpdRE1urkc"
+    "create 6357354321945352680": "37KjAP5HkY4L4rRSxtRsL3ewQp6ZXKuGzWu6ifzHmpfchgjGZrbsNGLvTmSpQ9ito9NKjNeTArMiuenU68sJN91A",
+    "join 6357354321945352680 F4PT": "2tyRRrCro2bsMcuavT8kEqf6cgoNKkYP2TpL73ABijM8ipTK89Sn2dAPRcgnZLJYCTXf1MR18zaZX8aC8JzcQosN",
+    "join 6357354321945352680 EU9D": "64ZVmCDqfizniPhtstiegjn4myUYbzTJdWT5d886a9buizzxVCpwkfhguFeRMfSoRsYR1edamSoQ2drxspbcNtsP",
+    "join 6357354321945352680 Ac1G": "4ueAD3AaweErEWaLV2Z7eCS13L7FhiuwzUkKAAGje6tVUPDAsodDfi39Y18LaQbixotDa7naHyeBC8BzRAfsBFnn",
+    "start 6357354321945352680 #0": "5txqbBmYtdzgCF4e4Jy64WD3x6bkvQuPmjz9w9yxvLVT4izGy572YfuBKGxMimPGqGVQqVYJDh2cFhWssEAi2xD4",
+    "start 6357354321945352680 #1": "38R377JH97o5j3iVCT7wgVTwpqS4wb3AiQCmqrK4xi3HXdXohdhXpFSsZrRcEaHBLSdDXCrVBh4voXgeg71zEfAC",
+    "start 6357354321945352680 #2": "3ZfStkQ1ahtP3CCEp2RruErfDMJkmFV6MDVEai28DqMNCgevBY2UHXpB3WVbdhrGZ9MJjP6UMGXrRcUNANFuuaee",
+    "start 6357354321945352680 #3": "4f1MJPciXL1nvDBzaCBzBArh5S1ZEDE26wk6rpqK9Bx3oDro8qZMFVDWFzyNLDwywSNeryFiPqAyvTa44Rufyyqm",
+    "start 6357354321945352680 #4": "2wy2XVjN3KfhEd2iR8rs1FhLvdMkhB1Qw2muBNMqTHyspjaqodLkwj48tdvJjQX8AXvQDd2JMB1BjXFk7J36dj8Q",
+    "start 6357354321945352680 #5": "5Grbani7U23ugCgs3oVLXeW8p4D1Sr4ypewZxePHjdjRgtMkWr3iErgFN3fw6HjXgEj6UkkqqBa1P73yE8qrTfrs",
+    "start 6357354321945352680 #6": "Sw3R7phxmKaCJyjMnmHNV3pVgXdEWwqv72afAJCj4YQmVwCb8D3dJHkcZvSkKPmT8uq8ZairfJcPBRwTaPtJjKt",
+    "start 6357354321945352680 #7": "4nBCY8qvdj3nZoG9JczMdMUWYL1RmaRAVBrrEhk8bXTutCKEwE5Dwe79bcEWxbcdcU5LEMFgHNDL2M47AkAQLYwg",
+    "create 4724354761936641132": "eRPuzejUvnrpKEqNVrwvRhLfrwGysWMLFSWov5tTcgd9fxYWpoTaLWKaTtBvs4RFW868g6LXx49j6TVT8bBwpZX",
+    "join 4724354761936641132 F4PT": "35A6Yhr7HAuqzCfYKBgLAdSptuDjkeS8MFU2zz6hWQPuNWouBpbk1heSbEUEczzqppJHBtcFdbugGdgwvbD9K3qK",
+    "join 4724354761936641132 EU9D": "3bcoFQVbzvWj4XxQCHv51cHf1Rzb26JGcaNi9tWhmJPBrGJV3oJS4unrjs7on5aopFVxc2ZL8NXsxRpRqQAb6sax",
+    "join 4724354761936641132 Ac1G": "2BRcdaaQTvYBs6YH5EMmw9N4ttbuUaS7TDjFEiiWGvUKrv4bvp1CKndRWLN9NSLDuWfPUdqcUHDMAvRaqtLrJuwV",
+    "start 4724354761936641132": "dHAnHTwASfoexcJrk1mmccsFGGFvpnK5ZBJumMLXa7J2FsDaazVvxxxHckBSJXtt7G5tT3S1xPp5h6YzdykoQo6",
+    "deal 4724354761936641132": "QByQJuQUqRQru5Tk6DzeSLSZnxwWtNRC8VNUeFkyWXY3Z8BShDDvZSFmDbUNnRKoJdxxK4dBAtn5xCNEDvUWGvS",
+    "open_betting 4724354761936641132": "4Mc8cBo4MCGNuP8C6BcayQahoYTXmHX4F3f7tzFvG86Kond34uoHkjvLELWe78Qce2pLZehvJv1Sq9dgmRxWCeXd",
+    "act 4724354761936641132 seat1 bet": "5gKB36KChBcfSBa31rEnqgoMheHRa5zFs7pg7xu4B6Jae9xRHDNk2KFa7Ld4AcJZvDPiBtpKuETmje7bhvLnJRAB",
+    "act 4724354761936641132 seat2 raise": "gPDH7SAT3iFE6vHvXwtSXFbMCgark3Ax1YbGWRaaADVrh1PHmUFRdw8D39dRZkQxKuwUj5wVZARuuRRD1ibFRpB",
+    "act 4724354761936641132 seat3 fold": "5y5ewoh3dEL6e4zZjm4RCvHPPEbDxDuobg1QsBj7HkDbx861opMwDUwHQAaS5rbqqh3VV3Qt8tufctTHWeVFMBiR",
+    "act 4724354761936641132 seat0 fold": "2N3FBDmq6EAC7fDsAx4SYm4AbhZ19hK12QG86iKsCxwNPrQfkL3m36MiWcUMe4shxantwrpjAgF3D4pj5fqv5Y6T",
+    "act 4724354761936641132 seat1 fold": "4tMBUwidKg3fEzDnhmiV39mZbpMWCb8uekf5nJeQ2LnMhkDkugzF9dd7p4F2BQRZoAwELMtHtshC4CVQ5u5UrWYS",
+    "settle 4724354761936641132": "3kobCe4rRQqmVfwdeqxSP4eLat4YgTAaheM5Ex37a4ztYEzVoiDk3ysU3rMGNt7NCmR6hKsXMAHHkiMTK2JsDtXi",
+    "pay_chips 4724354761936641132": "4cwe9Jyb34A3PU2a6bLVv34JJ2uLvpz94Eww4ef8PpDSXnrFb2j5Xv7BK7sZX3uPFooKtTDxwwYnCT7A9w8dHy3D",
+    "claim 4724354761936641132 7vo2": "awvz1Eo8bs4rt38RpuPztefYR3FsWMMzbMUJCprjJZKK6iptwGXC3VJyNatCaKmSVrLfDRrJNiJxz4Va51uKEMU",
+    "claim 4724354761936641132 F4PT": "3EK1jWEqqhoy598YH4D9jYB4hWJmiyY12yE7cmpPUnkh9kVmTbRAuqPxdfSKRVbpzCqv88qDL9pyxVC1CSoE4KWb",
+    "claim 4724354761936641132 EU9D": "2VvLZaDbybvxB2Uy959pMpxeQd2BpwHNyR96Z8S2JZj4zyg1pbYJNqC2yd9m87R5LfD5nkq6eaf9Bs9GfoxRyvio",
+    "claim 4724354761936641132 Ac1G": "5Ma9i2PqzBCBVyGto4nFSZ6fEgcsZKtCaeXHfgdcWEvcTj1h8kWBFJFJrR8x1QE49Wn9ss2uhkSWfygsHYa7bFP9",
+    "create 1339479831544570696": "3mWqG1cfoQejs1MgH9SGoWi4PrzNzH8WPUoXrzKByX1nLhxpPV38sVTpv8vZ4L5XD8XnTctiAkcNMnNQZQTuPBzA",
+    "join 1339479831544570696 F4PT": "4yz5w6v9QwmAgQeWpceV4NsXkwwZi8iBnEze2gKL8pHp8mGbWpF61hJdNymH9JinYc8UgeUsZ5X7Sqr4L8tNBmuL",
+    "join 1339479831544570696 EU9D": "5txGkodZ3DsfhuKzW5x7BHPii2QKCtknnvKT7Qfnyc5kfofyrzotLyv8yQr6by5hvQKLsAHrgJkMM2GGSZJrKb6P",
+    "join 1339479831544570696 Ac1G": "5wb8Z3qbGwy4qZ8BXFRie3wexY7tTfDVGLukGscojY7YM8Wq2JR8c7QUVS2zD2WEFN5xk3tY7z3YbYGdiL9gM5ah",
+    "start 1339479831544570696": "27dmhPgmhwqtdGNYJRpozuMuEKro3tGS2oXvPyAwzvobg7JCyEXUtGmcieVWCXJQw69RL8hggWxDeNZNeMyLtQ1Z",
+    "deal 1339479831544570696": "p7Bo8bKypdXi8fRyRNiESS4ZoFP3ku3Fa5QNgYCxhLtppFwwHXonnMHxFYBP45aeTfzm29bAExHK3FE8kBtNMrk",
+    "open_betting 1339479831544570696": "5DkWpTaF3oBg6ZHQtUSeW6QcfGvHkMbid7qCcQnMLabP71tJYkidEt2tKZ7tVqArr8W2ef8zbkS4YdBxNxSxeSLW",
+    "settle 1339479831544570696": "67X95H4KcMvCrbx4dFyxHQALf6PdMR9y3qakp2i8d9rZACkHHXXNeUmcBig33fpobVfzfhXQvgEBRi4YHVvjx8fQ",
+    "pay_chips 1339479831544570696": "4UJDhTZjz48H7bLmaBHm811NVRgVAq1s4fHuND4ye9BkMtdYoCgFjXpFfUtiV2Xfr2jKbB2vyarmmWKwQdBNFUqZ",
+    "claim 1339479831544570696 7vo2": "3kzvNLf1zcHfgbjw6QZtPSf6rYFwofgiAnGQYmoUHLzNGx1s2MMPm3gd2Q9JizuEsNN2ds85U8DWC25Eg1K2ZSaw",
+    "claim 1339479831544570696 F4PT": "5q6TaQtUkaWze1ZMqpaanKjuYsgzGkSs1iPHqZ9qpWkbz21VG9SmsSWPhw4LRWsttwS8pEGfVSryuBJpLaCk1igW",
+    "claim 1339479831544570696 EU9D": "A39YJisdX3LE61goBjTYE8j2EfikceNf89oFBA6ZEgewPkpUV74d2oJh1dTvKm4YjdHPHvjfGY6KzZREoauUXjm",
+    "claim 1339479831544570696 Ac1G": "5gRmWA5dgYf4rZqPHHkvHBjHZBAcCx8Hgi9ZmNocphfuFdnQnB1QJzHxbwn8MigYcTc7Fcvtn3SJMrmKgYJwG5Sz",
+    "create 1516075057365243264": "2bPArcuZNpjCuZ6Pata243erEe8y4D5yvcj6PKqJp1iGjYsfVDtrqTdLyA3CNfpYTpoRizUqYMF3xgBsKdy3nQWQ",
+    "join 1516075057365243264 F4PT": "3Qx2X5GczYKvpmH4BPvrAtmwc6oUrExMFJsMMn2SSihR2LrTP1rFhH1egJoAupXdBFA4ohMHMztN1jjsKEKh9RZa",
+    "join 1516075057365243264 EU9D": "p61b5dvFPEChnP7EveArkAC6F75hmZT7maUCSBq39LKgA7ekew29pEppX299KpHsGyBi2QgKAcShzV14R3WRp1Z",
+    "join 1516075057365243264 Ac1G": "6VZnk28NHbq8DxUcsQhr3iyhqnJQqqi454aPnThHsFUiiykyvoP3rey13YAu1kfqUYBCRQ6VJ354Gogoye7tTbu",
+    "start 1516075057365243264": "5BbMoJ4cd7tuxreSgvtBCZ8kgRaoWBsaxs4Bep2zC249BitVwLN29d5ijScbgZQUsTLzx9JNBoS7714e5t2bLuQG",
+    "deal 1516075057365243264": "3cotLDCwYYTh9nUS55EpG5PnFh6xtuqmjPb8Ci2cj8JQV1KZdDBjJTNuYde3vSC2mXbr5ZaK6aBUZkqtdir6QfT6",
+    "open_betting 1516075057365243264": "2Khy4GwYyQA8w2NnKDz4k1sq1pjMS9fk3791jM3MZ5hp1qrX6TmSjDXtAi5EyFdLDW13NT2EbNWhqUxE1vyPnYmC",
+    "settle 1516075057365243264": "4HpFUKnzb1bsahuFpUMfMAi6oxQS5CUAG9g6Qum6ThRrj2VYbaVYLBXev1Wsxh1sKBQNFmfw5iWdbimtsFxmJpPf",
+    "pay_chips 1516075057365243264": "XF7DE5VQoXVuNUVb6Q7DkCMBB8PkMjqXvMGDgxoWC2C3StKpf2BcwHxZiUUgwpFd5EwjANaNMUerYC86kuGoUs3",
+    "claim 1516075057365243264 7vo2": "UQQmaQ8nRF2LY48xSA1U2HePRnPnpSUMr1tqRE7a6D2FSnGEjSHCLVp5Lnf4MrryMv1EjMiyTTB4YnJijBsj11M",
+    "claim 1516075057365243264 F4PT": "5QViDb4B3NeDqbVKXqs677k6hSkRZLZJwBahspaat5yyF6hWafwzoMkzkwGAWwdfC9UVkxcYGhUZ9ZE6ZQcCm7TU",
+    "claim 1516075057365243264 EU9D": "3d7dEUc78nSmn5JgyFg4qywQthvBPLB1g4es2dSF5wLayABpAtAnWuKXgKukscmCMPEuwiYb7NAYAqdVHmg7Chc8",
+    "claim 1516075057365243264 Ac1G": "6rve7wsVQEZ2CaT3MFupSPpwARC6d8pSCFtEgsZb1JzZfMHPnfcb94jMXNmTYHBoLQ2rC8Zq3UCK79PvqruHbZV",
+    "join 5660634993692558890 (cancel test)": "3JThXZx1Shy7XVvCa685BEAxcLmxJ4mhMV9Twku3Lj7FDy8m1Nz8TYRTYxJNPbRQ4eE9pjSNbEJnWpa6LHZAc5E2",
+    "cancel 5660634993692558890": "4zLMoi4ASiC1rd1huGP1uet3YFRMBSpFp6Touhqo1gYB1PqF2QYwXBdPmoT1ch3aSmqxqwiGbEsjfU6zMfvog6fU",
+    "settle (void) 6357354321945352680": "ktvKiM8trqoeRt9UMg7dPmDR4Vd99PPk4kUNcQiSDStvqLUgYMqxPi6gszbudXyvUNWWP1PoiMxT7EVweVNmQ9B",
+    "pay_chips 6357354321945352680": "3v5oHr2eTYGNYWmGyCbJHMapmnDze4rVw6g5QAiGzZDwHv5Y8fW8a8HKKQSAQL4Q2rZhzW7mUeu3R9W1UPNBomNj",
+    "claim 6357354321945352680 7vo2": "zgUyqSfg4empP7rfZzkyXEKrkHnb9VcbmJkbkxLWHyPS6MPBNgdmNeqA5d8QYdp96918jAupNfUsqVgpAWE5FHZ",
+    "claim 6357354321945352680 F4PT": "4adPD3oGHxJoJWnPt2Y9inAoQoDuVpVXRpPqthYW2P5YsBupiaMCgDfzcvoj8k9T3RjvaoMJsEL4yNErXCiUrgDV",
+    "claim 6357354321945352680 EU9D": "xvK1kwf9s5rs5377g9boGV2CRZByeJCbQHPtABXADZC9TiwGYK6cd2DAWjdynJDVAU2E3DxPEosZvJQ8C8qM77K",
+    "claim 6357354321945352680 Ac1G": "PznPDwUncdNAV9CBBRBCYGrEUZ7FuWRSCfAeWvAATucEMUjuSGfrLKqbFyznLPobuEFK1Q9iectHQ9y23Rxpo4Q"
   },
   "config": {
     "address": "CTcXFPPPWHSJRrGGYV4hUVMR8cuYcM8i1KPzp6A9XZFb",
-    "admin": "FmqFFC37PS7Uvj8f5Nqrhc1hpxqJ5XJK9zZtGftzV9C1",
+    "admin": "9a1SYqWGY1bBSFf58CpvgAygXXVSXRhiwcUJKM9mPHkt",
     "paused": false,
     "tokenMint": "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",
     "chipMint": "9TsJcEBW75c2aZAtYQuTYj6wjEVExRJoHeikwBUUjFki",
@@ -664,13 +631,14 @@
     "treasury": "11111111111111111111111111111111",
     "validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo"
   },
-  "funderUsdc": "20",
+  "funderUsdc": "0.0542",
   "voidTable": {
-    "tableId": "8246645658199083218",
-    "table": "7sBUwFco7DoRZSRKwe3iq33FCaidVrV8NEXKuXp9oRex",
-    "startedAt": "2026-12-19T21:00:05.276Z",
-    "settledAt": "2026-12-19T22:08:01.966Z"
+    "tableId": "6357354321945352680",
+    "table": "6cDrVxYPy3ft8mMC5tbekmsHkWnXwXQgB83udfS2YaSM",
+    "startedAt": "2026-12-20T16:46:53.272Z",
+    "settledAt": "2026-12-20T17:48:23.435Z"
   },
-  "finishedAt": "2026-12-19T22:08:01.967Z",
+  "error": "Simulation failed. \nMessage: solana rpc request error: RPC response error -32002: Transaction simulation failed: Error processing Instruction 0: custom program error: 0x1795; 9 log messages:\n  Program HHWJR3BN8EHdDfPtbGg3SQjxtrWHnqBAfBArMegkiRCQ invoke [1]\n  Program log: Instruction: SetPaused\n  Program log: AnchorError caused by account: config. Error Code: NotAdmin. Error Number: 6037. Error Message: Only the config admin may do this.\n  Program log: Left:\n  Program log: 9a1SYqWGY1bBSFf58CpvgAygXXVSXRhiwcUJKM9mPHkt\n  Program log: Right:\n  Program log: FmqFFC37PS7Uvj8f5Nqrhc1hpxqJ5XJK9zZtGftzV9C1\n  Program HHWJR3BN8EHdDfPtbGg3SQjxtrWHnqBAfBArMegkiRCQ consumed 5470 of 200000 compute units\n  Program HHWJR3BN8EHdDfPtbGg3SQjxtrWHnqBAfBArMegkiRCQ failed: custom program error: 0x1795\n. \n\nCatch the `SendTransactionError` and call `getLogs()` on it for full details.",
+  "finishedAt": "2026-12-20T17:48:23.435Z",
   "failed": 0
 }
