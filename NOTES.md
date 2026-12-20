@@ -597,3 +597,25 @@ Full design and mainnet prerequisites: `docs/AI_PLAYERS.md`.
 - **What an AI can see:** its own hand, read on the TEE with its own token (the permission has one member), plus public table data. It never sees other players' hands.
 - **Concurrency:** a per-table in-process lock, plus the program refusing a second seat for the same wallet. There's no cross-instance lock: on Vercel, two instances could race, and the loser's join fails on-chain.
 - **Tests:** `npm run e2e:ai`, results in `scripts/e2e-ai-results.json`. Ledger: `scripts/ai-ledger.ts` writes `scripts/ai-ledger.json`.
+
+## Mainnet cost estimate (2026-12-20, calculation only — nothing deployed)
+
+Scope asked for: practice stays on devnet; USDC tables, the program and everything they need go to mainnet.
+SOL ≈ $60 (exchange quotes $59.4–$60.4 on 2026-12-20). Lamport fees are the same on every cluster.
+
+| Item | SOL | Source |
+|---|---|---|
+| Program rent (859,408-byte .so + 45) | 2.2134 (locked, recoverable by closing) | `solana rent` on mainnet; equals the devnet program's balance |
+| Deploy buffer | 2.2134 (temporary, refunded after deploy) | same size as the program |
+| Deploy write transactions | ~0.01–0.02 | ~860 writes × 5,000 lamports + priority fees (estimate) |
+| Config + treasury USDC ATA + Squads 2-of-3 multisig | ~0.01 | ATA rent 0.00204; Squads `multisigCreationFee` read from mainnet ProgramConfig = 0 lamports (docs quote 0.1 SOL via their UI) |
+| 3 AI players + AI treasury: SOL float | ~0.46 | devnet funding log used 0.12 each + treasury |
+| **Per USDC game** | **~0.049** (≈ $2.9) | e2e-usdc measured: dealer 0.0380, host 0.0071, each other seat 0.0013 |
+
+USDC: 0.5 per seat per game. AI float of 2 USDC each covers ~4 worst-case hands (max loss 21/24 chips = 0.4375);
+5 each (15 total) is more comfortable.
+
+**Problem to solve before mainnet:** the ~0.049 SOL (~$2.9) per game is mostly paid by the human host
+(0.05 SOL dealer fund), about 6× a 0.5 USDC buy-in. Unconfirmed: mainnet priority-fee levels and whether the
+MagicBlock mainnet ERs charge the same per-session fees as devnet (`fees-and-commit-economics` says the protocol is
+the same; not measured on mainnet). Practice-on-devnet + USDC-on-mainnet needs the app to talk to two clusters.
