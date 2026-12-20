@@ -94,24 +94,24 @@ function ConnectSheet({ onClose, walletError }: { onClose(): void; walletError: 
   const ref = typeof window !== "undefined" ? window.location.origin : "";
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-end sm:place-items-center bg-black/70 backdrop-blur-sm" onClick={onClose} role="dialog" aria-modal="true" aria-label="Connect a wallet">
+    <div className="fixed inset-0 z-50 grid place-items-end sm:place-items-center bg-black/70 backdrop-blur-md" onClick={onClose} role="dialog" aria-modal="true" aria-label="Connect a wallet">
       <div
-        className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border border-ink-700 bg-ink-900 p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto"
+        className="rise surface-glow w-full sm:max-w-md rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold text-ink-50">Connect a wallet</h2>
+            <h2 className="text-xl font-bold text-ink-50">Connect a <span className="text-grad">wallet</span></h2>
             <p className="text-xs text-ink-300 mt-1">Market Hold&apos;em runs on Solana devnet. Nothing here uses real money.</p>
           </div>
-          <button onClick={onClose} className="rounded-lg px-2 py-1 text-ink-400 hover:text-ink-50 hover:bg-ink-800" aria-label="Close">
+          <button onClick={onClose} className="btn-ghost rounded-full w-8 h-8 grid place-items-center text-ink-300" aria-label="Close">
             ✕
           </button>
         </div>
 
         {detected.length > 0 && (
           <div className="mt-5">
-            <div className="text-[11px] uppercase tracking-[0.18em] text-ink-400 mb-2">In this browser</div>
+            <div className="eyebrow mb-2">In this browser</div>
             <div className="space-y-2">
               {detected.map((w) => {
                 const busy = pending === w.adapter.name && connecting;
@@ -120,12 +120,12 @@ function ConnectSheet({ onClose, walletError }: { onClose(): void; walletError: 
                     key={w.adapter.name}
                     onClick={() => choose(w)}
                     disabled={connecting}
-                    className="w-full flex items-center gap-3 rounded-2xl border border-ink-700 bg-ink-850 px-4 py-3 text-left hover:border-accent/60 hover:bg-ink-800 disabled:opacity-60 transition-colors"
+                    className="w-full flex items-center gap-3 rounded-2xl btn-ghost px-4 py-3 text-left hover:!border-accent/60 disabled:opacity-60"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={w.adapter.icon} alt="" width={32} height={32} className="rounded-lg" />
                     <span className="flex-1 font-medium text-ink-50">{w.adapter.name}</span>
-                    <span className="text-xs text-accent">{busy ? "Approve in your wallet…" : "Connect"}</span>
+                    <span className="chip chip-brand !py-0.5 text-xs">{busy ? "Approve in your wallet…" : "Connect"}</span>
                   </button>
                 );
               })}
@@ -137,7 +137,7 @@ function ConnectSheet({ onClose, walletError }: { onClose(): void; walletError: 
 
         {missing.length > 0 && (
           <div className="mt-5">
-            <div className="text-[11px] uppercase tracking-[0.18em] text-ink-400 mb-2">
+            <div className="eyebrow mb-2">
               {detected.length ? "Other wallets" : mobile ? "Open in a wallet app" : "Get a wallet"}
             </div>
             <div className="space-y-2">
@@ -149,9 +149,9 @@ function ConnectSheet({ onClose, walletError }: { onClose(): void; walletError: 
                     href={deep ?? p.install}
                     target={deep ? undefined : "_blank"}
                     rel="noreferrer"
-                    className="flex items-center gap-3 rounded-2xl border border-ink-800 px-4 py-3 hover:border-ink-600 hover:bg-ink-850 transition-colors"
+                    className="flex items-center gap-3 rounded-2xl border border-white/[0.06] px-4 py-3 hover:border-white/20 hover:bg-white/[0.04] transition-colors"
                   >
-                    <span className="grid place-items-center w-8 h-8 rounded-lg bg-ink-800 text-sm font-semibold text-ink-100">{p.name[0]}</span>
+                    <span className="grid place-items-center w-8 h-8 rounded-xl bg-white/[0.06] text-sm font-bold text-ink-100">{p.name[0]}</span>
                     <span className="flex-1">
                       <span className="block text-sm text-ink-100">{p.name}</span>
                       <span className="block text-[11px] text-ink-400">{p.blurb}</span>
@@ -165,8 +165,8 @@ function ConnectSheet({ onClose, walletError }: { onClose(): void; walletError: 
           </div>
         )}
 
-        <div className="mt-5 rounded-2xl border border-accent/30 bg-accent/[0.06] p-4">
-          <div className="text-sm font-medium text-ink-50">Just want to try it?</div>
+        <div className="mt-5 rounded-3xl p-4 text-white relative overflow-hidden" style={{ background: "linear-gradient(140deg, rgba(91,140,255,0.28), rgba(138,107,255,0.22) 55%, rgba(193,107,255,0.18))", boxShadow: "inset 0 0 0 1px rgba(160,160,255,0.3), inset 0 1px 0 rgba(255,255,255,0.15)" }}>
+          <div className="text-sm font-bold text-ink-50">Just want to try it?</div>
           <p className="text-xs text-ink-300 mt-1 leading-relaxed">
             Play instantly with a test wallet kept in this browser. No install, no popups. Fine for devnet; don&apos;t keep anything valuable in it.
           </p>
@@ -175,7 +175,7 @@ function ConnectSheet({ onClose, walletError }: { onClose(): void; walletError: 
               setBurner(true);
               onClose();
             }}
-            className="mt-3 w-full rounded-xl bg-accent py-2.5 text-sm font-semibold text-ink-950 hover:brightness-110"
+            className="btn-primary mt-3 w-full rounded-full py-3 text-sm"
           >
             {player?.kind === "burner" ? "Keep using the test wallet" : "Use a test wallet"}
           </button>

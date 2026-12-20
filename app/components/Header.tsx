@@ -104,55 +104,62 @@ export function Header() {
   const lowSol = bal !== null && bal < 0.05 * LAMPORTS_PER_SOL;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-800 bg-ink-950/85 backdrop-blur">
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-5 h-14 flex items-center gap-3">
+    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-ink-950/70 backdrop-blur-xl">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 h-16 flex items-center gap-3">
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <div className="w-7 h-7 rounded-lg bg-accent grid place-items-center text-ink-950 font-black text-sm">M</div>
-          <span className="font-semibold tracking-tight text-ink-50 hidden sm:inline">Market Hold&apos;em</span>
+          <div className="btn-primary w-8 h-8 rounded-xl grid place-items-center text-white font-extrabold text-sm">M</div>
+          <span className="font-bold tracking-tight text-ink-50 hidden sm:inline">Market Hold&apos;em</span>
         </Link>
-        <span className="text-[10px] uppercase tracking-[0.2em] rounded-full border border-ink-600 px-2 py-0.5 text-ink-300">devnet</span>
-        <nav className="hidden md:flex items-center gap-4 ml-4 text-sm text-ink-300">
-          <Link href="/#play" className="hover:text-ink-50">Play</Link>
-          <Link href="/#tables" className="hover:text-ink-50">Open tables</Link>
-          <Link href="/#how" className="hover:text-ink-50">How it works</Link>
+        <span className="chip text-[10px] uppercase tracking-[0.2em] text-ink-300 !py-0.5">devnet</span>
+        <nav className="hidden md:flex items-center gap-1 ml-4 text-sm text-ink-300 rounded-full border border-white/[0.07] bg-white/[0.03] p-1">
+          <Link href="/#play" className="rounded-full px-3.5 py-1.5 hover:text-ink-50 hover:bg-white/[0.06] transition-colors">Play</Link>
+          <Link href="/#tables" className="rounded-full px-3.5 py-1.5 hover:text-ink-50 hover:bg-white/[0.06] transition-colors">Open tables</Link>
+          <Link href="/#how" className="rounded-full px-3.5 py-1.5 hover:text-ink-50 hover:bg-white/[0.06] transition-colors">How it works</Link>
         </nav>
         <div className="flex-1" />
-        {msg && <span className={`text-[11px] hidden md:block ${msg.bad ? "text-down" : "text-up"}`}>{msg.text}</span>}
+        {msg && (
+          <div role="status" className={`rise fixed bottom-5 left-1/2 -translate-x-1/2 z-50 surface rounded-full px-4 py-2.5 text-sm shadow-2xl ${msg.bad ? "text-down" : "text-up"}`}>
+            {msg.text}
+          </div>
+        )}
         {player ? (
           <div className="relative" ref={ref}>
             <button
               onClick={() => setMenu((m) => !m)}
-              className="flex items-center gap-2 rounded-xl border border-ink-700 bg-ink-900 pl-2 pr-3 py-1.5 hover:border-ink-500"
+              className="flex items-center gap-2 rounded-full btn-ghost pl-1.5 pr-3 py-1.5"
               aria-haspopup="menu"
               aria-expanded={menu}
             >
               {walletIcon ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={walletIcon} alt="" width={20} height={20} className="rounded" />
+                <img src={walletIcon} alt="" width={24} height={24} className="rounded-full" />
               ) : (
-                <span className="grid place-items-center w-5 h-5 rounded bg-accent/20 text-[11px]">🧪</span>
+                <span className="grid place-items-center w-6 h-6 rounded-full bg-white/10 text-[11px]">🧪</span>
               )}
               <span className="num text-xs text-ink-50">{short(player.pubkey)}</span>
-              <span className="hidden lg:flex items-center gap-2 border-l border-ink-700 pl-2 ml-1">
-                <span className={`num text-xs ${lowSol ? "text-down" : "text-ink-300"}`}>{bal === null ? "…" : (bal / LAMPORTS_PER_SOL).toFixed(2)} SOL</span>
-                <span className="num text-xs text-ink-300">{usdc === null ? "…" : formatUsdc(usdc)} USDC</span>
+              <span className="hidden lg:flex items-center gap-1.5 ml-1">
+                <span className={`chip !py-0.5 num text-xs ${lowSol ? "text-down" : "text-ink-300"}`}>{bal === null ? "…" : (bal / LAMPORTS_PER_SOL).toFixed(2)} SOL</span>
+                <span className="chip chip-brand !py-0.5 num text-xs">
+                  <span className="w-3.5 h-3.5 rounded-full bg-[#2775ca] grid place-items-center text-[8px] font-bold text-white">$</span>
+                  {usdc === null ? "…" : formatUsdc(usdc)}
+                </span>
               </span>
               <span className="text-ink-400 text-[10px]">▾</span>
             </button>
             {menu && (
-              <div role="menu" className="absolute right-0 mt-2 w-72 rounded-2xl border border-ink-700 bg-ink-900 p-2 shadow-2xl">
+              <div role="menu" className="rise absolute right-0 mt-2 w-[min(19rem,calc(100vw-2rem))] rounded-3xl surface-glow p-2 shadow-2xl">
                 <div className="px-3 py-2">
                   <div className="text-[11px] text-ink-400">{player.kind === "burner" ? "Test wallet (kept in this browser)" : player.label}</div>
                   <div className="num text-xs text-ink-100 break-all mt-0.5">{player.pubkey.toBase58()}</div>
                 </div>
                 <div className="grid grid-cols-2 gap-2 px-3 py-2">
-                  <div className="rounded-xl bg-ink-850 p-2.5">
+                  <div className="rounded-2xl bg-white/[0.04] border border-white/[0.06] p-2.5">
                     <div className="text-[10px] text-ink-400">devnet SOL · fees</div>
                     <div className={`num text-sm ${lowSol ? "text-down" : "text-ink-50"}`}>{bal === null ? "…" : (bal / LAMPORTS_PER_SOL).toFixed(3)}</div>
                   </div>
-                  <div className="rounded-xl bg-ink-850 p-2.5">
-                    <div className="text-[10px] text-ink-400">devnet USDC · buy-ins</div>
-                    <div className="num text-sm text-ink-50">{usdc === null ? "…" : formatUsdc(usdc)}</div>
+                  <div className="rounded-2xl p-2.5 text-white" style={{ background: "linear-gradient(140deg,#2775ca,#5b8cff 60%,#8a6bff)" }}>
+                    <div className="text-[10px] text-white/75">devnet USDC · buy-ins</div>
+                    <div className="num text-sm font-semibold">{usdc === null ? "…" : formatUsdc(usdc)}</div>
                   </div>
                 </div>
                 <MenuItem onClick={airdrop} disabled={dropping}>{dropping ? "Requesting devnet SOL…" : "Get 1 devnet SOL (free)"}</MenuItem>
@@ -166,7 +173,7 @@ export function Header() {
             )}
           </div>
         ) : (
-          <button onClick={open} className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-ink-950 hover:brightness-110">
+          <button onClick={open} className="btn-primary rounded-full px-5 py-2 text-sm">
             Connect wallet
           </button>
         )}
@@ -184,7 +191,7 @@ export function Header() {
 }
 
 function MenuItem({ children, onClick, href, disabled, danger }: { children: React.ReactNode; onClick?: () => void; href?: string; disabled?: boolean; danger?: boolean }) {
-  const cls = `block w-full text-left rounded-lg px-3 py-2 text-sm ${danger ? "text-down" : "text-ink-100"} hover:bg-ink-800 disabled:opacity-50`;
+  const cls = `block w-full text-left rounded-xl px-3 py-2 text-sm ${danger ? "text-down" : "text-ink-100"} hover:bg-white/[0.06] transition-colors disabled:opacity-50`;
   return href ? (
     <a href={href} target="_blank" rel="noreferrer" className={cls} role="menuitem">
       {children}
