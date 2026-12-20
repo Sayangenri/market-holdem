@@ -1,0 +1,135 @@
+[
+  {
+    "at": "2026-12-20T04:21:36.121Z",
+    "label": "dev wallet → AI treasury: 6.5 USDC, 0.5 SOL",
+    "from": "FmqFFC37PS7Uvj8f5Nqrhc1hpxqJ5XJK9zZtGftzV9C1",
+    "sig": "5aqGWCQKxCbfTzS9oJNDMmebdWZZMUxTgoqSJzWU6CWNGm35EecpQoidmoXXBQ9zBKYaANqMfavBDFjQWynRDYtP",
+    "slot": 535019935,
+    "verified": true,
+    "checks": [
+      {
+        "owner": "EWAyBxeCfJeTzSdyzGhyRX3SvnnUEbRZzZVpSTbQzzMx",
+        "usdcDelta": "6500000",
+        "ok": true,
+        "lamportsDelta": 500000000
+      }
+    ]
+  },
+  {
+    "at": "2026-12-20T04:21:38.013Z",
+    "label": "AI treasury → Sentinel: 2 USDC, 0.12 SOL",
+    "from": "EWAyBxeCfJeTzSdyzGhyRX3SvnnUEbRZzZVpSTbQzzMx",
+    "sig": "5ieYiyiJbYynLWwfpmEPxTE6NNxaUu6MJECB9TY2JUuprCdF7YSm5FYE8mWiZknV8eFao8i3spXZ5bgoUGYFqcYL",
+    "slot": 535019942,
+    "verified": true,
+    "checks": [
+      {
+        "owner": "3DwGMhBiG92tEBK41rJR8reExxvinbZjB4RAbqyWUrFF",
+        "usdcDelta": "2000000",
+        "ok": true,
+        "lamportsDelta": 120000000
+      }
+    ]
+  },
+  {
+    "at": "2026-12-20T04:21:39.667Z",
+    "label": "AI treasury → Blaze: 2 USDC, 0.12 SOL",
+    "from": "EWAyBxeCfJeTzSdyzGhyRX3SvnnUEbRZzZVpSTbQzzMx",
+    "sig": "2RHuxfyRRNHJgr6UZWaXR5yauEihc8TUGo9UFAeZPZ4he9b9U3mUnbsNDj55QzJs5jypYexAyFZz5XsVkFkiGfSx",
+    "slot": 535019949,
+    "verified": true,
+    "checks": [
+      {
+        "owner": "6tf8MbFM92TqEP3mfKVsx5tCfJJPX3BohDmJCc9AnXdM",
+        "usdcDelta": "2000000",
+        "ok": true,
+        "lamportsDelta": 120000000
+      }
+    ]
+  },
+  {
+    "at": "2026-12-20T04:21:41.398Z",
+    "label": "AI treasury → Mirage: 2 USDC, 0.12 SOL",
+    "from": "EWAyBxeCfJeTzSdyzGhyRX3SvnnUEbRZzZVpSTbQzzMx",
+    "sig": "4aimUbDgLnwSaEq8DNdGmJmwraA4ygyRJESQr9H33F4inzwwbspg27YaF6dDVPBy8zBomKDqmij321HvWNYeaVGN",
+    "slot": 535019956,
+    "verified": true,
+    "checks": [
+      {
+        "owner": "EQrS9s9KXgjdNxmAonngYePzvGKx5DKodbWNsvfa6wVC",
+        "usdcDelta": "2000000",
+        "ok": true,
+        "lamportsDelta": 120000000
+      }
+    ]
+  },
+  {
+    "at": "2026-12-20T04:52:01.731Z",
+    "label": "AI treasury → Marcus: 0 USDC, 0.008575387 SOL",
+    "from": "EWAyBxeCfJeTzSdyzGhyRX3SvnnUEbRZzZVpSTbQzzMx",
+    "sig": "3ro9M2qGLY9xqdAevgTo5AJ4nPY5otwfbh1fy9XRhmLE25H2acxsJAwGhEKJ1KbBfQ41JyokGZcjKwjmLRyUv4Ew",
+    "slot": 535027556,
+    "verified": true,
+    "checks": [
+      {
+        "owner": "3DwGMhBiG92tEBK41rJR8reExxvinbZjB4RAbqyWUrFF",
+        "usdcDelta": "0",
+        "ok": true,
+        "lamportsDelta": 8575387
+      }
+    ]
+  },
+  {
+    "at": "2026-12-20T04:52:03.705Z",
+    "label": "AI treasury → Priya: 0 USDC, 0.007272735 SOL",
+    "from": "EWAyBxeCfJeTzSdyzGhyRX3SvnnUEbRZzZVpSTbQzzMx",
+    "sig": "3wmXvXFaoFzRGyJWP4e8SdPCjPp3ZrKnTeFkZHEsdyKiVyH67SSLyS1rNRAu4CfNedbG1B6XLrek1CasW5qtFRX3",
+    "slot": 535027565,
+    "verified": true,
+    "checks": [
+      {
+        "owner": "6tf8MbFM92TqEP3mfKVsx5tCfJJPX3BohDmJCc9AnXdM",
+        "usdcDelta": "0",
+        "ok": true,
+        "lamportsDelta": 7272735
+      }
+    ]
+  },
+  {
+    "at": "2026-12-20T04:52:04.619Z",
+    "label": "AI treasury → Leo: REFUSED",
+    "reason": "treasury has 0.5 USDC, needs 1.8"
+  },
+  {
+    "at": "2026-12-20T04:52:08.507Z",
+    "label": "dev wallet → AI treasury: 6 USDC, 0.378136547 SOL",
+    "from": "FmqFFC37PS7Uvj8f5Nqrhc1hpxqJ5XJK9zZtGftzV9C1",
+    "sig": "UDVutU18cn7zxMd1F1GTy3ZgkQNQnt6tT6H2tHYfbt9aan9bDysefwQGJRFdY8hguxtx4mdUY9pXp9LaWdwDH6i",
+    "slot": 535027584,
+    "verified": true,
+    "checks": [
+      {
+        "owner": "EWAyBxeCfJeTzSdyzGhyRX3SvnnUEbRZzZVpSTbQzzMx",
+        "usdcDelta": "6000000",
+        "ok": true,
+        "lamportsDelta": 378136547
+      }
+    ]
+  },
+  {
+    "at": "2026-12-20T04:52:12.400Z",
+    "label": "AI treasury → Leo: 1.8 USDC, 0.003912956 SOL",
+    "from": "EWAyBxeCfJeTzSdyzGhyRX3SvnnUEbRZzZVpSTbQzzMx",
+    "sig": "3K4uXerepozn5Y4bHw7RLpwNkF4fkBsinubrpL1f9WxtBcL25QxahXWRivAiqUG9raCrXJX9PvTBQG3aPoLB2SFr",
+    "slot": 535027601,
+    "verified": true,
+    "checks": [
+      {
+        "owner": "EQrS9s9KXgjdNxmAonngYePzvGKx5DKodbWNsvfa6wVC",
+        "usdcDelta": "1800000",
+        "ok": true,
+        "lamportsDelta": 3912956
+      }
+    ]
+  }
+]

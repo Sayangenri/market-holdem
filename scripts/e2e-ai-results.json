@@ -1,0 +1,1039 @@
+{
+  "startedAt": "2026-12-20T04:42:42.572Z",
+  "cluster": "devnet",
+  "programId": "HHWJR3BN8EHdDfPtbGg3SQjxtrWHnqBAfBArMegkiRCQ",
+  "api": "http://localhost:3000",
+  "scenarios": [
+    {
+      "label": "2 humans + 2 AI",
+      "tableId": "4450382948771413945",
+      "table": "5XbRtB5i56WgdabJermBYTZcE3j3RJFgMnPL1MXvNk8H",
+      "waitedSecs": 11.8,
+      "fillDelaySecs": 6,
+      "voided": false,
+      "winners": [
+        "Marcus"
+      ],
+      "pot": "12u",
+      "seats": [
+        {
+          "seat": 0,
+          "player": "Alice",
+          "kind": "human",
+          "deposit": "0.5",
+          "contributed": "1u",
+          "chipsEnd": "23",
+          "claimed": "0.4792",
+          "net": "0.0208",
+          "netSign": "\u2212",
+          "walletDelta": "-20833"
+        },
+        {
+          "seat": 1,
+          "player": "Bob",
+          "kind": "human",
+          "deposit": "0.5",
+          "contributed": "1u",
+          "chipsEnd": "23",
+          "claimed": "0.4792",
+          "net": "0.0208",
+          "netSign": "\u2212",
+          "walletDelta": "-20833"
+        },
+        {
+          "seat": 2,
+          "player": "Marcus",
+          "kind": "AI",
+          "deposit": "0.5",
+          "contributed": "5u",
+          "chipsEnd": "31",
+          "claimed": "0.6458",
+          "net": "0.1458",
+          "netSign": "+",
+          "walletDelta": "-354169"
+        },
+        {
+          "seat": 3,
+          "player": "Priya",
+          "kind": "AI",
+          "deposit": "0.5",
+          "contributed": "5u",
+          "chipsEnd": "19",
+          "claimed": "0.3958",
+          "net": "0.1042",
+          "netSign": "\u2212",
+          "walletDelta": "-604165"
+        }
+      ],
+      "aiActions": [
+        {
+          "ai": "Marcus",
+          "action": "bet",
+          "sig": "nCmqT7aePzS8hR9T99aFhaHrpkWVfYT4KRjFbuSBuKxUpfBSM9qqjMvo2PEP1meZrBDbpHhds5miwKXM1h9TYmb"
+        },
+        {
+          "ai": "Priya",
+          "action": "raise",
+          "sig": "3oqVHSkQsEiA2UuyFSyFC1NstD1TgjGTiH2kMQF3uZ1XVNJ5iuah12bmJrrZSn1JTSVfzbsiYpBVWPjVpBeQtL4k"
+        },
+        {
+          "ai": "Marcus",
+          "action": "call",
+          "sig": "4HDhNYnqs6gKwUJHXHV46NAeu37L2DeD2YcwVcXUCRCWeMvdRFhTGUdeCoDZLDkn9X3w1c3LLMrDyN4U2qgqkca3"
+        },
+        {
+          "ai": "Marcus",
+          "action": "check",
+          "sig": "3AgQyBx1uCky4ac59Cw7mu4coWKcW79PjtGcVQgp9hFSNnNnknrfiKMXxnKBEh66JhsgigKKgwx31LxF7Zv8ismM"
+        },
+        {
+          "ai": "Priya",
+          "action": "check",
+          "sig": "UEsCWeHnBTH7uPgehqDvBw6dr8WMiUvGGX864F6rvQBzkamVffpt4vPXDf1d7TGRKfcT5xZRaXsDUJ9C5LiQdQx"
+        },
+        {
+          "ai": "Marcus",
+          "action": "bet",
+          "sig": "5B8iVCneoLNN8M6DoFh7AMUqVBMFikY4ppyW5ShaqD6uBPcL5uGSvzwsPVjS7anGrMAUMdZZParELQ8odJ4ExC56"
+        },
+        {
+          "ai": "Priya",
+          "action": "call",
+          "sig": "2phmbgEdcwnceuGLKM3YbufCsHqSfr1avzKnbj8pbKBaY5A2GeYXyzYZD4F4W3fx3F8qEJWU5vCSMhCPG9AUJzoV"
+        }
+      ],
+      "aiStyles": [
+        "Marcus",
+        "Priya"
+      ]
+    },
+    {
+      "label": "3 humans + 1 AI",
+      "tableId": "1271653857731309380",
+      "table": "3SzaNyT8GNFjFNVQNwRqT9fapadydCd9Hi65XXn2whRV",
+      "waitedSecs": 11.2,
+      "fillDelaySecs": 9,
+      "voided": false,
+      "winners": [
+        "Bob"
+      ],
+      "pot": "28u",
+      "seats": [
+        {
+          "seat": 0,
+          "player": "Alice",
+          "kind": "human",
+          "deposit": "0.5",
+          "contributed": "1u",
+          "chipsEnd": "23",
+          "claimed": "0.4792",
+          "net": "0.0208",
+          "netSign": "\u2212",
+          "walletDelta": "-20833"
+        },
+        {
+          "seat": 1,
+          "player": "Bob",
+          "kind": "human",
+          "deposit": "0.5",
+          "contributed": "11u",
+          "chipsEnd": "41",
+          "claimed": "0.8542",
+          "net": "0.3542",
+          "netSign": "+",
+          "walletDelta": "354161"
+        },
+        {
+          "seat": 2,
+          "player": "Carol",
+          "kind": "human",
+          "deposit": "0.5",
+          "contributed": "5u",
+          "chipsEnd": "19",
+          "claimed": "0.3958",
+          "net": "0.1042",
+          "netSign": "\u2212",
+          "walletDelta": "-104165"
+        },
+        {
+          "seat": 3,
+          "player": "Marcus",
+          "kind": "AI",
+          "deposit": "0.5",
+          "contributed": "11u",
+          "chipsEnd": "13",
+          "claimed": "0.2708",
+          "net": "0.2292",
+          "netSign": "\u2212",
+          "walletDelta": "8"
+        }
+      ],
+      "aiActions": [
+        {
+          "ai": "Marcus",
+          "action": "bet",
+          "sig": "MgR4jWv6ZUhkXomHFuV3Vs9948JBTzf3i9JRtFj9q1eAK84zT94Eup722xkQE2WQNDiyCS9GfKQpj22V8v8XaVK"
+        },
+        {
+          "ai": "Marcus",
+          "action": "call",
+          "sig": "3UvF5TS8LNqDotHvEF8ESrJAKt2YQadWaKhEafvEw8PRyfGjeWMQew2zw5EDipvCRmvBGrvvxJu9BP5Y1VEd31V7"
+        },
+        {
+          "ai": "Marcus",
+          "action": "raise",
+          "sig": "5tWWnUSDihvnr8dA4kAqC81j4mv6JdihfKVFakBqH23MDDcmrthmX2RvxhUfC4FXa1STRHcLFP58JFUHuU2CYByB"
+        },
+        {
+          "ai": "Marcus",
+          "action": "call",
+          "sig": "QsQcZx7kXLRNHrzfxHcLpTL7xSMn8X4Y9f3mpcfdPseGuBRhCW16R2UdsBXGk3E2u1qyhbaA4moqTE3apz8TpPD"
+        },
+        {
+          "ai": "Marcus",
+          "action": "bet",
+          "sig": "5Xyvz5tnuFxmcATNnP1RKH4VanNVD21P5YU8WhG4iwEsimWfr2oqwkDMU5bsNZxoi39Dj9ecYfM2WCENrxYKHfoB"
+        }
+      ],
+      "aiStyles": [
+        "Marcus"
+      ]
+    },
+    {
+      "label": "4 humans + 0 AI",
+      "tableId": "8288390510674232650",
+      "result": "no AI joined; cancelled and refunded"
+    }
+  ],
+  "checks": [
+    {
+      "name": "cluster is devnet (genesis hash)",
+      "ok": true,
+      "detail": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+      "at": "2026-12-20T04:42:42.910Z"
+    },
+    {
+      "name": "config: 0.5 USDC entry, 0% commission",
+      "ok": true,
+      "at": "2026-12-20T04:42:43.195Z"
+    },
+    {
+      "name": "AI profiles served with live balances, no keys, no strategies",
+      "ok": true,
+      "detail": [
+        "Marcus 2.6458 USDC",
+        "Priya 1.3333 USDC",
+        "Leo 2.0208 USDC"
+      ],
+      "at": "2026-12-20T04:42:48.098Z"
+    },
+    {
+      "name": "2 humans + 2 AI: the server waits for more humans first",
+      "ok": true,
+      "detail": {
+        "status": "waiting",
+        "fillInSecs": 4,
+        "vacant": 2
+      },
+      "at": "2026-12-20T04:43:08.232Z"
+    },
+    {
+      "name": "2 humans + 2 AI: AIs fill only after the 5\u201310 s wait",
+      "ok": true,
+      "detail": {
+        "waited": "11.8",
+        "delay": 6
+      },
+      "at": "2026-12-20T04:43:08.233Z"
+    },
+    {
+      "name": "2 humans + 2 AI: exactly 2 AI seat(s), table full",
+      "ok": true,
+      "detail": [
+        "Alice",
+        "Bob",
+        "Marcus",
+        "Priya"
+      ],
+      "at": "2026-12-20T04:43:08.506Z"
+    },
+    {
+      "name": "2 humans + 2 AI: no AI seated twice",
+      "ok": true,
+      "at": "2026-12-20T04:43:08.507Z"
+    },
+    {
+      "name": "2 humans + 2 AI: every AI deposit verified on-chain (0.5 USDC out, 24 CHIP in)",
+      "ok": true,
+      "detail": [
+        {
+          "ai": "Marcus",
+          "usdcPaid": "500000",
+          "chips": "24",
+          "ok": true
+        },
+        {
+          "ai": "Priya",
+          "usdcPaid": "500000",
+          "chips": "24",
+          "ok": true
+        }
+      ],
+      "at": "2026-12-20T04:43:08.509Z"
+    },
+    {
+      "name": "2 humans + 2 AI: a second AI claim is a no-op",
+      "ok": true,
+      "detail": {
+        "status": "done"
+      },
+      "at": "2026-12-20T04:47:01.101Z"
+    },
+    {
+      "name": "2 humans + 2 AI: every wallet (human and AI) changed by exactly claimed \u2212 0.5 USDC",
+      "ok": false,
+      "detail": [
+        "Alice: -20833",
+        "Bob: -20833",
+        "Marcus: -354169",
+        "Priya: -604165"
+      ],
+      "at": "2026-12-20T04:47:01.858Z"
+    },
+    {
+      "name": "2 humans + 2 AI: escrow empty, claims sum to 2 USDC",
+      "ok": true,
+      "detail": {
+        "escrow": "0",
+        "sum": "2000000"
+      },
+      "at": "2026-12-20T04:47:02.132Z"
+    },
+    {
+      "name": "2 humans + 2 AI: nobody contributed more than 21 units",
+      "ok": true,
+      "at": "2026-12-20T04:47:02.133Z"
+    },
+    {
+      "name": "2 humans + 2 AI: the AIs played their own turns via the server",
+      "ok": true,
+      "detail": {
+        "actions": [
+          "Marcus:bet",
+          "Priya:raise",
+          "Marcus:call",
+          "Marcus:check",
+          "Priya:check",
+          "Marcus:bet",
+          "Priya:call"
+        ]
+      },
+      "at": "2026-12-20T04:47:02.134Z"
+    },
+    {
+      "name": "3 humans + 1 AI: the server waits for more humans first",
+      "ok": true,
+      "detail": {
+        "status": "waiting",
+        "fillInSecs": 7,
+        "vacant": 1
+      },
+      "at": "2026-12-20T04:47:20.829Z"
+    },
+    {
+      "name": "3 humans + 1 AI: AIs fill only after the 5\u201310 s wait",
+      "ok": true,
+      "detail": {
+        "waited": "11.2",
+        "delay": 9
+      },
+      "at": "2026-12-20T04:47:20.830Z"
+    },
+    {
+      "name": "3 humans + 1 AI: exactly 1 AI seat(s), table full",
+      "ok": true,
+      "detail": [
+        "Alice",
+        "Bob",
+        "Carol",
+        "Marcus"
+      ],
+      "at": "2026-12-20T04:47:21.109Z"
+    },
+    {
+      "name": "3 humans + 1 AI: no AI seated twice",
+      "ok": true,
+      "at": "2026-12-20T04:47:21.110Z"
+    },
+    {
+      "name": "3 humans + 1 AI: every AI deposit verified on-chain (0.5 USDC out, 24 CHIP in)",
+      "ok": true,
+      "detail": [
+        {
+          "ai": "Marcus",
+          "usdcPaid": "500000",
+          "chips": "24",
+          "ok": true
+        }
+      ],
+      "at": "2026-12-20T04:47:21.112Z"
+    },
+    {
+      "name": "3 humans + 1 AI: a second AI claim is a no-op",
+      "ok": true,
+      "detail": {
+        "status": "done"
+      },
+      "at": "2026-12-20T04:51:09.578Z"
+    },
+    {
+      "name": "3 humans + 1 AI: every wallet (human and AI) changed by exactly claimed \u2212 0.5 USDC",
+      "ok": false,
+      "detail": [
+        "Alice: -20833",
+        "Bob: 354161",
+        "Carol: -104165",
+        "Marcus: 8"
+      ],
+      "at": "2026-12-20T04:51:10.313Z"
+    },
+    {
+      "name": "3 humans + 1 AI: escrow empty, claims sum to 2 USDC",
+      "ok": true,
+      "detail": {
+        "escrow": "0",
+        "sum": "2000000"
+      },
+      "at": "2026-12-20T04:51:10.590Z"
+    },
+    {
+      "name": "3 humans + 1 AI: nobody contributed more than 21 units",
+      "ok": true,
+      "at": "2026-12-20T04:51:10.591Z"
+    },
+    {
+      "name": "3 humans + 1 AI: the AIs played their own turns via the server",
+      "ok": true,
+      "detail": {
+        "actions": [
+          "Marcus:bet",
+          "Marcus:call",
+          "Marcus:raise",
+          "Marcus:call",
+          "Marcus:bet"
+        ]
+      },
+      "at": "2026-12-20T04:51:10.592Z"
+    },
+    {
+      "name": "4 humans + 0 AI: no AI added to a table humans filled",
+      "ok": true,
+      "detail": {
+        "status": "full"
+      },
+      "at": "2026-12-20T04:51:32.130Z"
+    },
+    {
+      "name": "4 humans + 0 AI: AI balances untouched",
+      "ok": true,
+      "at": "2026-12-20T04:51:32.618Z"
+    },
+    {
+      "name": "4 humans + 0 AI: cancel refunded every human in full",
+      "ok": true,
+      "at": "2026-12-20T04:51:35.070Z"
+    },
+    {
+      "name": "an AI with < 0.5 USDC is skipped, the others still join",
+      "ok": true,
+      "detail": [
+        {
+          "ai": "Marcus",
+          "pubkey": "3DwGMhBiG92tEBK41rJR8reExxvinbZjB4RAbqyWUrFF",
+          "joined": true,
+          "sig": "XTTRWyUC7vhJEKU23MpQQaVG541MtdADQwQXt2guoShkaBRvfmsTppxTKTtyUkj8PR2eXZvuYQoHPNNBfS2ch8f",
+          "deposit": {
+            "usdcPaid": "500000",
+            "chips": "24",
+            "ok": true
+          }
+        },
+        {
+          "ai": "Priya",
+          "pubkey": "6tf8MbFM92TqEP3mfKVsx5tCfJJPX3BohDmJCc9AnXdM",
+          "joined": true,
+          "sig": "yAe5f8C1k9WSJo74vX4QXbMicjodYNsJbbhFTHcsMXK2GUGSMkmRNf37J2Hbd83YHzswEeFUcWAku7WCaZTXnxu",
+          "deposit": {
+            "usdcPaid": "500000",
+            "chips": "24",
+            "ok": true
+          }
+        },
+        {
+          "ai": "Leo",
+          "pubkey": "EQrS9s9KXgjdNxmAonngYePzvGKx5DKodbWNsvfa6wVC",
+          "joined": false,
+          "reason": "insufficient USDC (0.2)"
+        }
+      ],
+      "at": "2026-12-20T04:51:51.130Z"
+    },
+    {
+      "name": "the underfunded AI's balance is untouched",
+      "ok": true,
+      "at": "2026-12-20T04:51:51.678Z"
+    },
+    {
+      "name": "an AI can't take a second seat at the same table (refused on-chain)",
+      "ok": true,
+      "detail": "Simulation failed. \nMessage: solana rpc request error: RPC response error -32002: Transaction simulation failed: Error processing Instructio",
+      "at": "2026-12-20T04:51:52.598Z"
+    },
+    {
+      "name": "a repeat fill request adds nobody",
+      "ok": true,
+      "detail": {
+        "status": "filled",
+        "seats": [
+          {
+            "ai": "Marcus",
+            "pubkey": "3DwGMhBiG92tEBK41rJR8reExxvinbZjB4RAbqyWUrFF",
+            "joined": false,
+            "reason": "already seated"
+          },
+          {
+            "ai": "Priya",
+            "pubkey": "6tf8MbFM92TqEP3mfKVsx5tCfJJPX3BohDmJCc9AnXdM",
+            "joined": false,
+            "reason": "already seated"
+          },
+          {
+            "ai": "Leo",
+            "pubkey": "EQrS9s9KXgjdNxmAonngYePzvGKx5DKodbWNsvfa6wVC",
+            "joined": false,
+            "reason": "insufficient USDC (0.2)"
+          }
+        ],
+        "seatCount": 3
+      },
+      "at": "2026-12-20T04:51:54.798Z"
+    },
+    {
+      "name": "malformed tableId rejected",
+      "ok": true,
+      "detail": {
+        "error": "tableId must be a u64 decimal string"
+      },
+      "at": "2026-12-20T04:51:54.807Z"
+    },
+    {
+      "name": "unknown table: nothing signed",
+      "ok": true,
+      "detail": {
+        "status": "missing"
+      },
+      "at": "2026-12-20T04:51:55.173Z"
+    },
+    {
+      "name": "cancel refunds the AIs' and the human's deposits in full",
+      "ok": true,
+      "detail": [
+        "7vo2:0",
+        "F4PT:0",
+        "EU9D:0",
+        "Ac1G:0",
+        "Marcus:0",
+        "Priya:0",
+        "Leo:0"
+      ],
+      "at": "2026-12-20T04:51:57.759Z"
+    },
+    {
+      "name": "a top-up larger than the treasury balance is refused before signing",
+      "ok": true,
+      "detail": "Error: insufficient treasury balance: 0.5 USDC, Leo needs 1.8",
+      "at": "2026-12-20T04:52:04.651Z"
+    },
+    {
+      "name": "Mirage still underfunded after the refused top-up",
+      "ok": true,
+      "at": "2026-12-20T04:52:04.940Z"
+    },
+    {
+      "name": "after a funded top-up Mirage can play again",
+      "ok": true,
+      "detail": "2",
+      "at": "2026-12-20T04:52:15.343Z"
+    }
+  ],
+  "txs": {
+    "dev wallet \u2192 human test wallets (USDC)": "4UJvCxUeb35MxNTbt5tAyn3Go9vKB3GPQbfNsQGzZRwPb9The9tbWTfzPd4VX4S6sW3p6fdwitL5Pd7ekUZUmBSg",
+    "2 humans + 2 AI: create 4450382948771413945": "aPPsrSPLaJ9WGvsK9edjo5h8pDGC8Vu1FuQqghJ1YWGkf7mRiDXr2JjL8ucYxGDRqGvA75qv6YeUUknRc5NCykh",
+    "2 humans + 2 AI: join 4450382948771413945 Bob": "5LgpfhtbR4mZSwXiEd7nL2XoBkNCzmeTYSNQZVkN5KJw7LfjiVZQCATS7hoW5zd6MBtXEmjdUhAGjpPyyY4Sjuky",
+    "2 humans + 2 AI: Marcus deposit": "4Bh4e2pxHsrVX3B7316shhGRjRpnAs2j1zcxujxE91mjhTVPpfXWemEwMYzy3XiaAp4cLwP5iSXwuoabGmHNgqFr",
+    "2 humans + 2 AI: Priya deposit": "Ugi5zuRBd2ounPydjm12FshLdCUSSV1FJVYTmxs4aBrb2JHNG16G6wtASinRPTk6aGnJ3dH7zeEApvqRTJ2T7JR",
+    "2 humans + 2 AI: start 4450382948771413945": "4dMiW1dTDWoo7gghfM1c313QFVX3oJJBLXC2yZwgfmQXCzCTbsyQCSKBrSRDPwj2XN1VuvbnPxXjpb2Wz39GeKpV",
+    "2 humans + 2 AI: deal 4450382948771413945": "4mhpFrHGyUpC5pDQHWStFDwswQHBNDG6fTBQbzHKoGMR36RH9eUyb9mvgHna5LdhXjhaiLsFh86TesCPSc6D32VQ",
+    "2 humans + 2 AI: open_betting 4450382948771413945": "5pTXeXBC1CNqWSqUFQ2hakAmh263atiAeSyNGpf8LByVRuhH9L1Ey6cRR3NF2Eo5q2z8Yy3G2oALsLhGoQGcxu4Z",
+    "2 humans + 2 AI: Marcus bet #1": "nCmqT7aePzS8hR9T99aFhaHrpkWVfYT4KRjFbuSBuKxUpfBSM9qqjMvo2PEP1meZrBDbpHhds5miwKXM1h9TYmb",
+    "2 humans + 2 AI: Priya raise #2": "3oqVHSkQsEiA2UuyFSyFC1NstD1TgjGTiH2kMQF3uZ1XVNJ5iuah12bmJrrZSn1JTSVfzbsiYpBVWPjVpBeQtL4k",
+    "2 humans + 2 AI: Marcus call #3": "4HDhNYnqs6gKwUJHXHV46NAeu37L2DeD2YcwVcXUCRCWeMvdRFhTGUdeCoDZLDkn9X3w1c3LLMrDyN4U2qgqkca3",
+    "2 humans + 2 AI: Marcus check #4": "3AgQyBx1uCky4ac59Cw7mu4coWKcW79PjtGcVQgp9hFSNnNnknrfiKMXxnKBEh66JhsgigKKgwx31LxF7Zv8ismM",
+    "2 humans + 2 AI: Priya check #5": "UEsCWeHnBTH7uPgehqDvBw6dr8WMiUvGGX864F6rvQBzkamVffpt4vPXDf1d7TGRKfcT5xZRaXsDUJ9C5LiQdQx",
+    "2 humans + 2 AI: Marcus bet #6": "5B8iVCneoLNN8M6DoFh7AMUqVBMFikY4ppyW5ShaqD6uBPcL5uGSvzwsPVjS7anGrMAUMdZZParELQ8odJ4ExC56",
+    "2 humans + 2 AI: Priya call #7": "2phmbgEdcwnceuGLKM3YbufCsHqSfr1avzKnbj8pbKBaY5A2GeYXyzYZD4F4W3fx3F8qEJWU5vCSMhCPG9AUJzoV",
+    "2 humans + 2 AI: settle 4450382948771413945": "3uUzGvPcKJ53mE5fNwStSw9UFaYFMhoPh6tDP6Yf3ac37HguVBh6DH9atc67DtFVfrxcfg19mEHfYYkArp7M27DB",
+    "pay_chips 4450382948771413945": "5YodnGXaMYuLnr371q2Rp997WgTvuyBnw93zQ1vFVV3La4eP3wLhCDYJqdxq4raGVbeyPp9AjsXFdnBatEKSSzVx",
+    "2 humans + 2 AI: Marcus claim": "vSti9X4sNTrySRbBQ6ewjUDqoYTsxvSkAnbXnP6fm5HhTr3DrxmEoveBb4zn1eTRdqMsmt4PC8WNgvcbVX8agYv",
+    "2 humans + 2 AI: Priya claim": "5f9AXDxJSvSG4cs5xEmhFQiWQTZW75J6sdc3X3dzv23fET8ntThDNqaus6jG932JG4iDGUKCo6UShHMoNco6ZoAy",
+    "2 humans + 2 AI: claim Alice": "4eoY1kSffEE6pnb449nQ3ni8DQrB6rtXGX4Wp627Eoqn4QyF4oNVDJXaYezVUi1guDxtYoPpaQBKTtX8EP8hGsbU",
+    "2 humans + 2 AI: claim Bob": "2heCqcLggim14JKGLUNvSzRADYxa5o4oKJ4dAYzvBYKJ6Nf51QcJFTMUCi9pYNjgn4BvFU4fUDjzN8udD2TaGxiV",
+    "3 humans + 1 AI: create 1271653857731309380": "3sU8PwHdfJXxSWWC4x1CDwDAvdbtACN8ikU41K5hMyCpTd9ksNqeeoZaCsmAY8rSMY76sRAZ76CuvUSGKau6gMzk",
+    "3 humans + 1 AI: join 1271653857731309380 Bob": "3Dhvyuu2XMUJkGdL6BsyCW73majdCnPH1ALUTVBP8s65Ac5WN7PRfq2LLbUVWti4awSYYXNgaPyU3DyqCeUKAoLZ",
+    "3 humans + 1 AI: join 1271653857731309380 Carol": "3ybvDVGLZxLa9uyECFXHVhut2Qqexs9jDCQsWhqdi2r7rgWTgQ4knQLHJWbECys5EyDqzrMzrS5DoKvwDgpqAh4j",
+    "3 humans + 1 AI: Marcus deposit": "AFmmn8H2Gz2zhB33HFMyMpETgbjEJSTYCHgGnZLBN6Zq4XG3gFxX2Mq2JEWjwf3vaK7gicfvvqbBiXc8CsHou16",
+    "3 humans + 1 AI: start 1271653857731309380": "4ZeiHxtD5ukp7ThKMHiQGF2HXsDNw82vNirYzdrHhbmbxWqrtevk7CF73iMFokLvMUaYu8kb1ZzJdKNNfAkLjjAy",
+    "3 humans + 1 AI: deal 1271653857731309380": "5sHT4svbqH128kftmvg6kCsXaXiL2D9rK5dbrwTLwGZCZ3mcxUL66iuY83aa4PEQYC9DUesfZcJ71wJXE3C2PjMu",
+    "3 humans + 1 AI: open_betting 1271653857731309380": "5yDA3ZzSX6HqUSiyfbcMAuKGSnDHV9aaoKGyCxTdqbxWeAAiHJJ9AjRK76EbktP19N8dS6jaexz64WhgngPuJYN1",
+    "3 humans + 1 AI: Marcus bet #1": "MgR4jWv6ZUhkXomHFuV3Vs9948JBTzf3i9JRtFj9q1eAK84zT94Eup722xkQE2WQNDiyCS9GfKQpj22V8v8XaVK",
+    "3 humans + 1 AI: Marcus call #2": "3UvF5TS8LNqDotHvEF8ESrJAKt2YQadWaKhEafvEw8PRyfGjeWMQew2zw5EDipvCRmvBGrvvxJu9BP5Y1VEd31V7",
+    "3 humans + 1 AI: Marcus raise #3": "5tWWnUSDihvnr8dA4kAqC81j4mv6JdihfKVFakBqH23MDDcmrthmX2RvxhUfC4FXa1STRHcLFP58JFUHuU2CYByB",
+    "3 humans + 1 AI: Marcus call #4": "QsQcZx7kXLRNHrzfxHcLpTL7xSMn8X4Y9f3mpcfdPseGuBRhCW16R2UdsBXGk3E2u1qyhbaA4moqTE3apz8TpPD",
+    "3 humans + 1 AI: Marcus bet #5": "5Xyvz5tnuFxmcATNnP1RKH4VanNVD21P5YU8WhG4iwEsimWfr2oqwkDMU5bsNZxoi39Dj9ecYfM2WCENrxYKHfoB",
+    "3 humans + 1 AI: settle 1271653857731309380": "55a4JKVQJZ3jtUghecP6Ppfofu6WtGV4BVvo8Ud5wzenjxxK8s8GE45i7vfHkNmq8DyFbW4UuDUpHeFvD7fjWtig",
+    "pay_chips 1271653857731309380": "4PPeNrrJyGaEMqv5tqeDonNZE9mPw8nhRa1qruVC1oLxnYsNgiDxsuwRB62EPYYuEeffE3EiTNUDGReTNf6JdEsP",
+    "3 humans + 1 AI: Marcus claim": "33dwPy59ZhUZRR9w23R3du7uzwPAqzQ7JaUT2sXvu1jveAhcxcU46nH3wWJ9WuDJLznDYp49i6CvEVFeBRRW42os",
+    "3 humans + 1 AI: claim Alice": "3JhHgxpRZgQh6om7U3t73Dt6xJBP3mYhqNYrjYoZJCqTY1DNhotLXyBcc1xW1hwBXx1RHhm6GXKBT1qRRB12bgxy",
+    "3 humans + 1 AI: claim Bob": "5P3Sc1HQrbqXaasTruX3n4498JbwHPc6KLY3AQhNXkYfGdc33rcSCWMe28ZaVgFQxEmBoMrEB1dqaNZ8gR7rFqWx",
+    "3 humans + 1 AI: claim Carol": "rbh3zQUL1oaJouyCsYxtvw3gmB3AMbts5FVcWg5cqkEuSExzT2r6gNNCz2g6iqqvjVt5MEaKwRLkvZzTvUw88R9",
+    "4 humans + 0 AI: create 8288390510674232650": "5qbn88w1AKT8aAFr8CsdXxNx3hfDMajNgAU4JmCe2KP4tGXXynsZ2NvBr8APZRHtke6YT7urLPJyLrLCYqBxDxw2",
+    "4 humans + 0 AI: join 8288390510674232650 Bob": "3pfy5eK513j7GMcoxyE9iQw5D7ACTNUjTMX8PuDqQvQG63gH3wWUfFj2k49foKNbeAREh9tBZX3tsFvpcbCvBF2H",
+    "4 humans + 0 AI: join 8288390510674232650 Carol": "3PxsEjuSPgfKuRHzkqjDqLLRFHX6AG1qQRzHhJyhcYWHe9F7Zu4szGbug66mjy3GBQbSsG8LyZ5NfesG2adFtV9v",
+    "4 humans + 0 AI: join 8288390510674232650 Dave": "FkcELEbU59KWskkd4eRoBZDQRqJewkvypdfbqE1sEFuTETE59koRxmubwZCcMu59g2wDCGb2vyDZTjbrwQZgRUE",
+    "4 humans + 0 AI: cancel 8288390510674232650": "8AZnEGtJwMBYJhpqLXSg6g6JrFqXPYQHiUMZkW4e3Ca8GfLKJSvZhDEN57GcX8UJD1ZzgBWVLY16u3pqzFs3pTT",
+    "negative: Mirage returns USDC (leaves 0.2) to test an underfunded AI": "5uHde2FSxMH4TiZzVWqNd4vGZLmxH3sAK1wYRyh2aRTBy7VY72qbJN9f3rPsGx626pi36C6oUsJfJouMUvfJ7xDS",
+    "underfunded AI: create 8508452550660281718": "4n15fQ1Zz6LL9EemkCyoRB9td6KJAf5CaNv8jZufyMNZQGUZ7cdHkWpzTwQWabBaQ8cY5uEXieQx1xTjCL8E3Yq8",
+    "underfunded AI: cancel": "3oLcESeGKG2S3qoP9gHSmmfme7bG443YPBoLPMwAfDsTgipgWt89AhhDys3uY9ayhiQ6zhHjkfcVPXWVXZKGar8p"
+  },
+  "aiProfilesBefore": {
+    "cluster": "devnet",
+    "enabled": true,
+    "treasury": {
+      "pubkey": "EWAyBxeCfJeTzSdyzGhyRX3SvnnUEbRZzZVpSTbQzzMx",
+      "usdc": "0.5",
+      "sol": 0.137721575,
+      "canPlay": true,
+      "history": [
+        {
+          "sig": "4aimUbDgLnwSaEq8DNdGmJmwraA4ygyRJESQr9H33F4inzwwbspg27YaF6dDVPBy8zBomKDqmij321HvWNYeaVGN",
+          "at": 1797740500,
+          "ok": true
+        },
+        {
+          "sig": "2RHuxfyRRNHJgr6UZWaXR5yauEihc8TUGo9UFAeZPZ4he9b9U3mUnbsNDj55QzJs5jypYexAyFZz5XsVkFkiGfSx",
+          "at": 1797740498,
+          "ok": true
+        },
+        {
+          "sig": "5ieYiyiJbYynLWwfpmEPxTE6NNxaUu6MJECB9TY2JUuprCdF7YSm5FYE8mWiZknV8eFao8i3spXZ5bgoUGYFqcYL",
+          "at": 1797740497,
+          "ok": true
+        },
+        {
+          "sig": "5aqGWCQKxCbfTzS9oJNDMmebdWZZMUxTgoqSJzWU6CWNGm35EecpQoidmoXXBQ9zBKYaANqMfavBDFjQWynRDYtP",
+          "at": 1797740495,
+          "ok": true
+        }
+      ]
+    },
+    "ais": [
+      {
+        "id": "p1",
+        "name": "Marcus",
+        "username": "marcus_k",
+        "pubkey": "3DwGMhBiG92tEBK41rJR8reExxvinbZjB4RAbqyWUrFF",
+        "usdc": "2.6458",
+        "sol": 0.116092044,
+        "canPlay": true,
+        "history": [
+          {
+            "sig": "5doqC2fKT1fiKEtq4iage8KKCoe96Lft7xuGBqHH51XnE8VcprriLQB1Bk6uofLH2kh13UYf2cBBmajFXaKSxAPU",
+            "at": 1797741669,
+            "ok": true
+          },
+          {
+            "sig": "2h9K9pduTQdTsnzdj7j8NuV82ufv59ezs8U1wWqDaDifJ8DSHt1xXo6DwXKv5w8Bze2ovxPGwH4FdYbXiFwG9GzF",
+            "at": 1797741438,
+            "ok": true
+          },
+          {
+            "sig": "2fgQi6ziuLc6ggEJ76Qp1UjCnhDxjXLqkDtQd4CZ8c5vtAib1DhxLvGeQkdto4pRA9aoeSBxqWph6hq6YSEmqi1V",
+            "at": 1797741286,
+            "ok": true
+          },
+          {
+            "sig": "4ShwfXrb3K8UkhXK9AfkimVcrpPuufmCArNQqBNdXEFurDBg1cBGsWzQ7gxDyGKi3p6wErCTLdfcHn7fa7r9fVXv",
+            "at": 1797740977,
+            "ok": true
+          },
+          {
+            "sig": "4NWmWtC5EJoXYjMNqj2xMb8fyLwYnDD5STBwXqvfSkKiyrFrjNXyujPxw3oK37mwZdk31gHDaL2RTaYiUyBbqD9c",
+            "at": 1797740957,
+            "ok": true
+          },
+          {
+            "sig": "42ikx4T9ChWtTN3ZUPFUQp4UjH7ceG8jySoVWww3RfpSNZKFXKfUn9ydL49HTDCrUabGDRQnchiyTca8GuSGadbJ",
+            "at": 1797740727,
+            "ok": true
+          },
+          {
+            "sig": "5ieYiyiJbYynLWwfpmEPxTE6NNxaUu6MJECB9TY2JUuprCdF7YSm5FYE8mWiZknV8eFao8i3spXZ5bgoUGYFqcYL",
+            "at": 1797740497,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "name": "Priya",
+        "username": "priya.v",
+        "pubkey": "6tf8MbFM92TqEP3mfKVsx5tCfJJPX3BohDmJCc9AnXdM",
+        "usdc": "1.3333",
+        "sol": 0.116092044,
+        "canPlay": true,
+        "history": [
+          {
+            "sig": "5wfji5ACp4pcoyump8P8Ak3BmuHtbY6FPxrfXdRHSuyhwyFpBx1zWQYM6mzxtxcChv7idnAE5XsiB83qASKiGwVt",
+            "at": 1797741671,
+            "ok": true
+          },
+          {
+            "sig": "3HScuv1cy4vb5Gx9kepBpXA8jDQU2ZuxAPj1g5GNv8TjjSfTyoeRb1w2KuaxiwBiNMexJZ2rBU7JC3gP2WdKwiLZ",
+            "at": 1797741441,
+            "ok": true
+          },
+          {
+            "sig": "2bB9jdVufMmnxUQcXbxHtde3bJsVVQeyynMaULUTwmn5hqpW2H3YCL1AcNRTe2p2WFxHUyy63rfLU9ZTmGugsHZ9",
+            "at": 1797741288,
+            "ok": true
+          },
+          {
+            "sig": "5HcXT69WY6UGfPTFjg7gJiDejfvhFqHbSH3kFp14rprAbjZVvxNzaV8Bnp96vaoFiXnr5BePQbx5fkBA16twKCvd",
+            "at": 1797740979,
+            "ok": true
+          },
+          {
+            "sig": "2y7ZsvwsaobWxXw5v6Z3UJ2pAcKrtnwHfZfJrvRM6igSn6dz7S2e8Vx9Py7URVD9U7EXuvZk7SeeHqUaRxhPyyQS",
+            "at": 1797740959,
+            "ok": true
+          },
+          {
+            "sig": "4pNNvDo5STpGV1vYM7SNW8SqSEqwsXUELJAXBTy5ecevFd9UUhqGc1iA2xEx2eFzPk3euzE7QjFomsHNQk8qr8N3",
+            "at": 1797740730,
+            "ok": true
+          },
+          {
+            "sig": "2RHuxfyRRNHJgr6UZWaXR5yauEihc8TUGo9UFAeZPZ4he9b9U3mUnbsNDj55QzJs5jypYexAyFZz5XsVkFkiGfSx",
+            "at": 1797740498,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "id": "p3",
+        "name": "Leo",
+        "username": "leo_ash",
+        "pubkey": "EQrS9s9KXgjdNxmAonngYePzvGKx5DKodbWNsvfa6wVC",
+        "usdc": "2.0208",
+        "sol": 0.117394696,
+        "canPlay": true,
+        "history": [
+          {
+            "sig": "4YbwujRgm5CWKrNV4mPSoB6YQzkasFSTjR71VAMVQuisePXEDa4Je3TDMiQCsCBSg7yfYWALPQNXEJHAccnQ6Ams",
+            "at": 1797741673,
+            "ok": true
+          },
+          {
+            "sig": "T3d75GGbK8Zvz6tK8tJhWvZMjZH3aWoxBNRgCssSgF8CiqQvfw3rvcYWMXApXJ4nEuTRMsEhMSGC17CEV3N3qXT",
+            "at": 1797741444,
+            "ok": true
+          },
+          {
+            "sig": "5J9YiU8GrZZoYggCZnP3vcMxM8yVX89zonkKyA6Bn3WNUFGmzeKecpZ4ft4opfq5U8xyHysj3ktJjg9He77UkDAi",
+            "at": 1797740961,
+            "ok": true
+          },
+          {
+            "sig": "d6zyhiJea4E6FANEzuj3x2EGd9kZjfRU9Q5ebDv5oz6bevud2S1eSHhyNk6fkGqQ2QBngMmizQTakQiXQ2ScRFQ",
+            "at": 1797740734,
+            "ok": true
+          },
+          {
+            "sig": "4aimUbDgLnwSaEq8DNdGmJmwraA4ygyRJESQr9H33F4inzwwbspg27YaF6dDVPBy8zBomKDqmij321HvWNYeaVGN",
+            "at": 1797740500,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "limits": {
+      "stakePerTable": "500000",
+      "minUsdc": "500000",
+      "minLamports": 20000000,
+      "maxUsdcPerAi": "2000000",
+      "maxTopUpPerRun": "6500000",
+      "lamportsPerAi": 120000000,
+      "fillDelaySecs": [
+        5,
+        10
+      ]
+    }
+  },
+  "aiProfilesAfter": {
+    "cluster": "devnet",
+    "enabled": true,
+    "treasury": {
+      "pubkey": "EWAyBxeCfJeTzSdyzGhyRX3SvnnUEbRZzZVpSTbQzzMx",
+      "usdc": "4.7",
+      "sol": 0.496082044,
+      "canPlay": true,
+      "history": [
+        {
+          "sig": "3K4uXerepozn5Y4bHw7RLpwNkF4fkBsinubrpL1f9WxtBcL25QxahXWRivAiqUG9raCrXJX9PvTBQG3aPoLB2SFr",
+          "at": 1797742331,
+          "ok": true
+        },
+        {
+          "sig": "UDVutU18cn7zxMd1F1GTy3ZgkQNQnt6tT6H2tHYfbt9aan9bDysefwQGJRFdY8hguxtx4mdUY9pXp9LaWdwDH6i",
+          "at": 1797742327,
+          "ok": true
+        },
+        {
+          "sig": "3wmXvXFaoFzRGyJWP4e8SdPCjPp3ZrKnTeFkZHEsdyKiVyH67SSLyS1rNRAu4CfNedbG1B6XLrek1CasW5qtFRX3",
+          "at": 1797742322,
+          "ok": true
+        },
+        {
+          "sig": "3ro9M2qGLY9xqdAevgTo5AJ4nPY5otwfbh1fy9XRhmLE25H2acxsJAwGhEKJ1KbBfQ41JyokGZcjKwjmLRyUv4Ew",
+          "at": 1797742320,
+          "ok": true
+        },
+        {
+          "sig": "4aimUbDgLnwSaEq8DNdGmJmwraA4ygyRJESQr9H33F4inzwwbspg27YaF6dDVPBy8zBomKDqmij321HvWNYeaVGN",
+          "at": 1797740500,
+          "ok": true
+        },
+        {
+          "sig": "2RHuxfyRRNHJgr6UZWaXR5yauEihc8TUGo9UFAeZPZ4he9b9U3mUnbsNDj55QzJs5jypYexAyFZz5XsVkFkiGfSx",
+          "at": 1797740498,
+          "ok": true
+        },
+        {
+          "sig": "5ieYiyiJbYynLWwfpmEPxTE6NNxaUu6MJECB9TY2JUuprCdF7YSm5FYE8mWiZknV8eFao8i3spXZ5bgoUGYFqcYL",
+          "at": 1797740497,
+          "ok": true
+        },
+        {
+          "sig": "5aqGWCQKxCbfTzS9oJNDMmebdWZZMUxTgoqSJzWU6CWNGm35EecpQoidmoXXBQ9zBKYaANqMfavBDFjQWynRDYtP",
+          "at": 1797740495,
+          "ok": true
+        }
+      ]
+    },
+    "ais": [
+      {
+        "id": "p1",
+        "name": "Marcus",
+        "username": "marcus_k",
+        "pubkey": "3DwGMhBiG92tEBK41rJR8reExxvinbZjB4RAbqyWUrFF",
+        "usdc": "2.2917",
+        "sol": 0.12,
+        "canPlay": true,
+        "history": [
+          {
+            "sig": "3ro9M2qGLY9xqdAevgTo5AJ4nPY5otwfbh1fy9XRhmLE25H2acxsJAwGhEKJ1KbBfQ41JyokGZcjKwjmLRyUv4Ew",
+            "at": 1797742320,
+            "ok": true
+          },
+          {
+            "sig": "3oLcESeGKG2S3qoP9gHSmmfme7bG443YPBoLPMwAfDsTgipgWt89AhhDys3uY9ayhiQ6zhHjkfcVPXWVXZKGar8p",
+            "at": 1797742316,
+            "ok": true
+          },
+          {
+            "sig": "XTTRWyUC7vhJEKU23MpQQaVG541MtdADQwQXt2guoShkaBRvfmsTppxTKTtyUkj8PR2eXZvuYQoHPNNBfS2ch8f",
+            "at": 1797742305,
+            "ok": true
+          },
+          {
+            "sig": "33dwPy59ZhUZRR9w23R3du7uzwPAqzQ7JaUT2sXvu1jveAhcxcU46nH3wWJ9WuDJLznDYp49i6CvEVFeBRRW42os",
+            "at": 1797742260,
+            "ok": true
+          },
+          {
+            "sig": "3vvuqWk1uScCgQEPkLeccbkJdpXvaMQRk9gCLWunxMwxCD6TULpCcFUkSrfoxcHy37EuXSPWY7qFL1KjAbHSHcqd",
+            "at": 1797742076,
+            "ok": true
+          },
+          {
+            "sig": "AFmmn8H2Gz2zhB33HFMyMpETgbjEJSTYCHgGnZLBN6Zq4XG3gFxX2Mq2JEWjwf3vaK7gicfvvqbBiXc8CsHou16",
+            "at": 1797742039,
+            "ok": true
+          },
+          {
+            "sig": "vSti9X4sNTrySRbBQ6ewjUDqoYTsxvSkAnbXnP6fm5HhTr3DrxmEoveBb4zn1eTRdqMsmt4PC8WNgvcbVX8agYv",
+            "at": 1797742009,
+            "ok": true
+          },
+          {
+            "sig": "htB4HF2wP8bCp1ca7LXWz1KFVYpe7mwtugAmzNCg1m3ky8jxbosZkcAjr5GxU8TMded8QDBHdMPxv13udMRe9co",
+            "at": 1797741856,
+            "ok": true
+          },
+          {
+            "sig": "4Bh4e2pxHsrVX3B7316shhGRjRpnAs2j1zcxujxE91mjhTVPpfXWemEwMYzy3XiaAp4cLwP5iSXwuoabGmHNgqFr",
+            "at": 1797741783,
+            "ok": true
+          },
+          {
+            "sig": "5doqC2fKT1fiKEtq4iage8KKCoe96Lft7xuGBqHH51XnE8VcprriLQB1Bk6uofLH2kh13UYf2cBBmajFXaKSxAPU",
+            "at": 1797741669,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "name": "Priya",
+        "username": "priya.v",
+        "pubkey": "6tf8MbFM92TqEP3mfKVsx5tCfJJPX3BohDmJCc9AnXdM",
+        "usdc": "2.125",
+        "sol": 0.12,
+        "canPlay": true,
+        "history": [
+          {
+            "sig": "3wmXvXFaoFzRGyJWP4e8SdPCjPp3ZrKnTeFkZHEsdyKiVyH67SSLyS1rNRAu4CfNedbG1B6XLrek1CasW5qtFRX3",
+            "at": 1797742322,
+            "ok": true
+          },
+          {
+            "sig": "3oLcESeGKG2S3qoP9gHSmmfme7bG443YPBoLPMwAfDsTgipgWt89AhhDys3uY9ayhiQ6zhHjkfcVPXWVXZKGar8p",
+            "at": 1797742316,
+            "ok": true
+          },
+          {
+            "sig": "yAe5f8C1k9WSJo74vX4QXbMicjodYNsJbbhFTHcsMXK2GUGSMkmRNf37J2Hbd83YHzswEeFUcWAku7WCaZTXnxu",
+            "at": 1797742308,
+            "ok": true
+          },
+          {
+            "sig": "4AXrp7YkpQDiZ6W8tjRmBwg2TdF77GGKhNj9suNApQsy4bcYUTKKCiK5kc46kQGm9qhUvtXtJrPWeSFC6qWa7RXv",
+            "at": 1797742077,
+            "ok": true
+          },
+          {
+            "sig": "5f9AXDxJSvSG4cs5xEmhFQiWQTZW75J6sdc3X3dzv23fET8ntThDNqaus6jG932JG4iDGUKCo6UShHMoNco6ZoAy",
+            "at": 1797742010,
+            "ok": true
+          },
+          {
+            "sig": "E22ESzvqgufXiivHR5TPEUGSARhaUaP6F4j9Ty26mYtCMyq4Cfo1ReDGJgiWk9HW8sVtGDvohB7epXWuEyyFgW9",
+            "at": 1797741858,
+            "ok": true
+          },
+          {
+            "sig": "Ugi5zuRBd2ounPydjm12FshLdCUSSV1FJVYTmxs4aBrb2JHNG16G6wtASinRPTk6aGnJ3dH7zeEApvqRTJ2T7JR",
+            "at": 1797741786,
+            "ok": true
+          },
+          {
+            "sig": "5wfji5ACp4pcoyump8P8Ak3BmuHtbY6FPxrfXdRHSuyhwyFpBx1zWQYM6mzxtxcChv7idnAE5XsiB83qASKiGwVt",
+            "at": 1797741671,
+            "ok": true
+          },
+          {
+            "sig": "3HScuv1cy4vb5Gx9kepBpXA8jDQU2ZuxAPj1g5GNv8TjjSfTyoeRb1w2KuaxiwBiNMexJZ2rBU7JC3gP2WdKwiLZ",
+            "at": 1797741441,
+            "ok": true
+          },
+          {
+            "sig": "2bB9jdVufMmnxUQcXbxHtde3bJsVVQeyynMaULUTwmn5hqpW2H3YCL1AcNRTe2p2WFxHUyy63rfLU9ZTmGugsHZ9",
+            "at": 1797741288,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "id": "p3",
+        "name": "Leo",
+        "username": "leo_ash",
+        "pubkey": "EQrS9s9KXgjdNxmAonngYePzvGKx5DKodbWNsvfa6wVC",
+        "usdc": "2",
+        "sol": 0.12,
+        "canPlay": true,
+        "history": [
+          {
+            "sig": "3K4uXerepozn5Y4bHw7RLpwNkF4fkBsinubrpL1f9WxtBcL25QxahXWRivAiqUG9raCrXJX9PvTBQG3aPoLB2SFr",
+            "at": 1797742331,
+            "ok": true
+          },
+          {
+            "sig": "5uHde2FSxMH4TiZzVWqNd4vGZLmxH3sAK1wYRyh2aRTBy7VY72qbJN9f3rPsGx626pi36C6oUsJfJouMUvfJ7xDS",
+            "at": 1797742296,
+            "ok": true
+          },
+          {
+            "sig": "4YSP9TcMKEByMGUWQLpxRRVZj9APSLhhwhF1ug356h12NQWhJFfrZKDTfWugNpA2aTervJFtRc9GidDtW8VFPTiB",
+            "at": 1797742079,
+            "ok": true
+          },
+          {
+            "sig": "4QryoeWWv6HYMTdoCjMPGwxV2hTYY21xDrFbXJrrWGajAsSy41JQ89DAffCB7DBAjFRARxHX3x9PyFsFUET2ZEPi",
+            "at": 1797741861,
+            "ok": true
+          },
+          {
+            "sig": "4YbwujRgm5CWKrNV4mPSoB6YQzkasFSTjR71VAMVQuisePXEDa4Je3TDMiQCsCBSg7yfYWALPQNXEJHAccnQ6Ams",
+            "at": 1797741673,
+            "ok": true
+          },
+          {
+            "sig": "T3d75GGbK8Zvz6tK8tJhWvZMjZH3aWoxBNRgCssSgF8CiqQvfw3rvcYWMXApXJ4nEuTRMsEhMSGC17CEV3N3qXT",
+            "at": 1797741444,
+            "ok": true
+          },
+          {
+            "sig": "5J9YiU8GrZZoYggCZnP3vcMxM8yVX89zonkKyA6Bn3WNUFGmzeKecpZ4ft4opfq5U8xyHysj3ktJjg9He77UkDAi",
+            "at": 1797740961,
+            "ok": true
+          },
+          {
+            "sig": "d6zyhiJea4E6FANEzuj3x2EGd9kZjfRU9Q5ebDv5oz6bevud2S1eSHhyNk6fkGqQ2QBngMmizQTakQiXQ2ScRFQ",
+            "at": 1797740734,
+            "ok": true
+          },
+          {
+            "sig": "4aimUbDgLnwSaEq8DNdGmJmwraA4ygyRJESQr9H33F4inzwwbspg27YaF6dDVPBy8zBomKDqmij321HvWNYeaVGN",
+            "at": 1797740500,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "limits": {
+      "stakePerTable": "500000",
+      "minUsdc": "500000",
+      "minLamports": 20000000,
+      "maxUsdcPerAi": "2000000",
+      "maxTopUpPerRun": "6500000",
+      "lamportsPerAi": 120000000,
+      "fillDelaySecs": [
+        5,
+        10
+      ]
+    }
+  },
+  "finishedAt": "2026-12-20T04:52:17.132Z",
+  "failed": 2,
+  "reconciliationNote": "The two 'every wallet changed by exactly claimed - 0.5' failures are explained by a concurrent manual game: table 1669916351287750030 (host 6qfzctfJCdgqGtBMKaSAE91tBmhA7bRPGRKpCDMjGFi9, 1 human + 3 AI) ran from 04:44 UTC, so AI wallets moved for two tables inside the scenario windows. Per-table claims match each payout record exactly: scenario 2 Marcus -0.5+0.645831 and -0.5 (other table) = -0.354169; Priya -0.5+0.395835-0.5 = -0.604165; scenario 3 Marcus -0.5+0.270837+0.229171 (other table claim) = +0.000008. Verified from each AI's parsed transactions."
+}

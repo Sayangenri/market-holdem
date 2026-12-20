@@ -1,0 +1,512 @@
+{
+  "startedAt": "2026-12-20T04:25:08.241Z",
+  "cluster": "devnet",
+  "programId": "HHWJR3BN8EHdDfPtbGg3SQjxtrWHnqBAfBArMegkiRCQ",
+  "api": "http://localhost:3000",
+  "scenarios": [
+    {
+      "label": "1 human + 3 AI",
+      "tableId": "9072788267275077621",
+      "table": "Bd9M47sYmk31Ama7iqFi68rMsmDA661XE1zJ2u88kcZY",
+      "waitedSecs": 18.2,
+      "fillDelaySecs": 8,
+      "voided": false,
+      "winners": [
+        "Mirage"
+      ],
+      "pot": "22u",
+      "seats": [
+        {
+          "seat": 0,
+          "player": "Alice",
+          "kind": "human",
+          "deposit": "0.5",
+          "contributed": "7u",
+          "chipsEnd": "17",
+          "claimed": "0.3542",
+          "net": "0.1458",
+          "netSign": "−",
+          "walletDelta": "-145831"
+        },
+        {
+          "seat": 1,
+          "player": "Sentinel",
+          "kind": "AI",
+          "deposit": "0.5",
+          "contributed": "1u",
+          "chipsEnd": "23",
+          "claimed": "0.4792",
+          "net": "0.0208",
+          "netSign": "−",
+          "walletDelta": "-20833"
+        },
+        {
+          "seat": 2,
+          "player": "Blaze",
+          "kind": "AI",
+          "deposit": "0.5",
+          "contributed": "7u",
+          "chipsEnd": "17",
+          "claimed": "0.3542",
+          "net": "0.1458",
+          "netSign": "−",
+          "walletDelta": "-145831"
+        },
+        {
+          "seat": 3,
+          "player": "Mirage",
+          "kind": "AI",
+          "deposit": "0.5",
+          "contributed": "7u",
+          "chipsEnd": "39",
+          "claimed": "0.8125",
+          "net": "0.3125",
+          "netSign": "+",
+          "walletDelta": "312495"
+        }
+      ],
+      "aiActions": [
+        {
+          "ai": "Sentinel",
+          "action": "check",
+          "bluff": false,
+          "reason": "weak (15%)",
+          "sig": "wqZ4DDDnjN9gANHc8CBdfJ8mY3bbKk7qJKrjW74hCNJZEvXesEFVqdLyL7qkQ6BbhXLu4N9dG6RkP4Myvocjkhk"
+        },
+        {
+          "ai": "Blaze",
+          "action": "check",
+          "bluff": false,
+          "reason": "weak (15%)",
+          "sig": "4c4AQa6Lwj8Xv91zF7EufFNPZkQ1PFNDS1dNcXSHvLMc75Cd3u76GQX3qkMFCAXkH4Vu8rskMXuoX87EdmkZ46up"
+        },
+        {
+          "ai": "Mirage",
+          "action": "bet",
+          "bluff": true,
+          "reason": "bluff (38%)",
+          "sig": "4CcAEeU4qASas5kwkNhAyq32WdbV1xJPKi7TYN5mt1qZbusR726SaGYodoke6w1wvu7aHFWi42tXKtZtkVNKm7sx"
+        },
+        {
+          "ai": "Sentinel",
+          "action": "fold",
+          "bluff": false,
+          "reason": "15% < pot odds 22%",
+          "sig": "2JL9txVDkY3WvK9pMZKLsSScFvuCfffApwgMPkbULk2WTZxhgoG1L2XKkZxnVXQT1vQJZcejNPLzn645PfKs3vwa"
+        },
+        {
+          "ai": "Blaze",
+          "action": "call",
+          "bluff": false,
+          "reason": "20% vs pot odds 22% (loose)",
+          "sig": "63862wYN66Sdixzu5JxiA3AjxAPXV2uP7au7cPyBR7XykNRpNmThbD8mHmY392XHRsfqNmvaiz1nBNBa8yZBT7ux"
+        },
+        {
+          "ai": "Mirage",
+          "action": "call",
+          "bluff": false,
+          "reason": "51% vs pot odds 10%",
+          "sig": "VNTFBCKJ2h5Eb54g7LvEjYkVNRMJbsp3rLMQ5YEgpfKuXE5iWtEC2yxHvFxsHiBXigFMahD6ecKDhbeJkD5uSFq"
+        },
+        {
+          "ai": "Blaze",
+          "action": "check",
+          "bluff": false,
+          "reason": "weak (12%)",
+          "sig": "33TZ27FacCrZ8DYsUfXmHkZRjGs6tsSPNHZXnvdtgKDhWaUV2Ht55MX6A8i3tvxWjqQ2cP8xnMzjzksL4VL9DwHP"
+        },
+        {
+          "ai": "Mirage",
+          "action": "check",
+          "bluff": false,
+          "reason": "decent (53%)",
+          "sig": "38i5AL53pBxRao6emiRUrm5nSkHDCqtpLh3zqpPXjE5fQDNJxwVXsPamRNYtKrb9TmQYQRbWYjFsM7c3n5wkBG2y"
+        },
+        {
+          "ai": "Blaze",
+          "action": "check",
+          "bluff": false,
+          "reason": "weak (3%)",
+          "sig": "23wD8d8RtXqQ4TYV6uk8cPwNyeVfk63xpQcwq1SSBg1943hMAHMsrM3UWjFuirgbR7j4RYxLnVrQRDeew3VgC4eG"
+        },
+        {
+          "ai": "Mirage",
+          "action": "bet",
+          "bluff": false,
+          "reason": "strong (55%)",
+          "sig": "sWC3Kt8Fz3PNRaHyLWDRUehQRi1HaDGbY9vMnjEJkqZuPDRPDzyPAucg3v5kNQAya9QLCapCHybPLH8PpeTxVgb"
+        },
+        {
+          "ai": "Blaze",
+          "action": "call",
+          "bluff": false,
+          "reason": "4% vs pot odds 20% (loose)",
+          "sig": "2hgcfHvHNmpJPXCn6M5QdM2wS2A6beSqdmED4ymuhxPoBUXQyKtPcF6JrPrcEwyDPxuRyMSyQT269gpdFDiaW29"
+        },
+        {
+          "ai": "Mirage",
+          "action": "call",
+          "bluff": false,
+          "reason": "39% vs pot odds 9%",
+          "sig": "n7Mjm27zwqEa3DTComppxhzNDmPVQNtGiDrviKnPht6vsvR6ydzvBnKTVdVFgbyAJB8kvcrypgADFqhdRi2ugfW"
+        }
+      ],
+      "aiStyles": [
+        "Sentinel",
+        "Blaze",
+        "Mirage"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "cluster is devnet (genesis hash)",
+      "ok": true,
+      "detail": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+      "at": "2026-12-20T04:25:08.579Z"
+    },
+    {
+      "name": "config: 0.5 USDC entry, 0% commission",
+      "ok": true,
+      "at": "2026-12-20T04:25:08.858Z"
+    },
+    {
+      "name": "AI profiles served with live balances, no keys",
+      "ok": true,
+      "detail": [
+        "Sentinel 2 USDC",
+        "Blaze 2 USDC",
+        "Mirage 2 USDC"
+      ],
+      "at": "2026-12-20T04:25:14.081Z"
+    },
+    {
+      "name": "1 human + 3 AI: the server waits for more humans first",
+      "ok": true,
+      "detail": {
+        "status": "waiting",
+        "fillInSecs": 7,
+        "vacant": 3
+      },
+      "at": "2026-12-20T04:25:35.402Z"
+    },
+    {
+      "name": "1 human + 3 AI: AIs fill only after the 5–10 s wait",
+      "ok": true,
+      "detail": {
+        "waited": "18.2",
+        "delay": 8
+      },
+      "at": "2026-12-20T04:25:35.403Z"
+    },
+    {
+      "name": "1 human + 3 AI: exactly 3 AI seat(s), table full",
+      "ok": true,
+      "detail": [
+        "Alice",
+        "Sentinel",
+        "Blaze",
+        "Mirage"
+      ],
+      "at": "2026-12-20T04:25:35.687Z"
+    },
+    {
+      "name": "1 human + 3 AI: no AI seated twice",
+      "ok": true,
+      "at": "2026-12-20T04:25:35.690Z"
+    },
+    {
+      "name": "1 human + 3 AI: every AI deposit verified on-chain (0.5 USDC out, 24 CHIP in)",
+      "ok": true,
+      "detail": [
+        {
+          "ai": "Sentinel",
+          "usdcPaid": "500000",
+          "chips": "24",
+          "ok": true
+        },
+        {
+          "ai": "Blaze",
+          "usdcPaid": "500000",
+          "chips": "24",
+          "ok": true
+        },
+        {
+          "ai": "Mirage",
+          "usdcPaid": "500000",
+          "chips": "24",
+          "ok": true
+        }
+      ],
+      "at": "2026-12-20T04:25:35.691Z"
+    },
+    {
+      "name": "1 human + 3 AI: concurrent fill requests did not double-seat (busy replies: 8)",
+      "ok": true,
+      "at": "2026-12-20T04:25:35.692Z"
+    },
+    {
+      "name": "1 human + 3 AI: a second AI claim is a no-op",
+      "ok": true,
+      "detail": {
+        "status": "done"
+      },
+      "at": "2026-12-20T04:29:25.141Z"
+    },
+    {
+      "name": "1 human + 3 AI: every wallet (human and AI) changed by exactly claimed − 0.5 USDC",
+      "ok": true,
+      "detail": [
+        "Alice: -145831",
+        "Sentinel: -20833",
+        "Blaze: -145831",
+        "Mirage: 312495"
+      ],
+      "at": "2026-12-20T04:29:25.743Z"
+    },
+    {
+      "name": "1 human + 3 AI: escrow empty, claims sum to 2 USDC",
+      "ok": true,
+      "detail": {
+        "escrow": "0",
+        "sum": "2000000"
+      },
+      "at": "2026-12-20T04:29:26.017Z"
+    },
+    {
+      "name": "1 human + 3 AI: nobody contributed more than 21 units",
+      "ok": true,
+      "at": "2026-12-20T04:29:26.018Z"
+    },
+    {
+      "name": "1 human + 3 AI: the AIs played their own turns via the server",
+      "ok": true,
+      "detail": {
+        "actions": [
+          "Sentinel:check",
+          "Blaze:check",
+          "Mirage:bet(bluff)",
+          "Sentinel:fold",
+          "Blaze:call",
+          "Mirage:call",
+          "Blaze:check",
+          "Mirage:check",
+          "Blaze:check",
+          "Mirage:bet",
+          "Blaze:call",
+          "Mirage:call"
+        ]
+      },
+      "at": "2026-12-20T04:29:26.018Z"
+    },
+    {
+      "name": "2 humans + 2 AI: the server waits for more humans first",
+      "ok": true,
+      "detail": {
+        "status": "waiting",
+        "fillInSecs": 3,
+        "vacant": 2
+      },
+      "at": "2026-12-20T04:29:41.473Z"
+    },
+    {
+      "name": "2 humans + 2 AI: AIs fill only after the 5–10 s wait",
+      "ok": true,
+      "detail": {
+        "waited": "10.0",
+        "delay": 5
+      },
+      "at": "2026-12-20T04:29:41.474Z"
+    },
+    {
+      "name": "2 humans + 2 AI: exactly 2 AI seat(s), table full",
+      "ok": true,
+      "detail": [
+        "Alice",
+        "Bob",
+        "Sentinel",
+        "Blaze"
+      ],
+      "at": "2026-12-20T04:29:41.748Z"
+    },
+    {
+      "name": "2 humans + 2 AI: no AI seated twice",
+      "ok": true,
+      "at": "2026-12-20T04:29:41.749Z"
+    },
+    {
+      "name": "2 humans + 2 AI: every AI deposit verified on-chain (0.5 USDC out, 24 CHIP in)",
+      "ok": true,
+      "detail": [
+        {
+          "ai": "Sentinel",
+          "usdcPaid": "500000",
+          "chips": "24",
+          "ok": true
+        },
+        {
+          "ai": "Blaze",
+          "usdcPaid": "500000",
+          "chips": "24",
+          "ok": true
+        }
+      ],
+      "at": "2026-12-20T04:29:41.750Z"
+    }
+  ],
+  "txs": {
+    "dev wallet → human test wallets (USDC)": "4hr3n5jwU3oVMDYvJktUfgL4D8NeTfdY7meA2rBXLmPYT83ESCcy2sCkoVBcgFegFfAFXoF8caoaX6eLUxUafzXW",
+    "1 human + 3 AI: create 9072788267275077621": "3kofbRN6uwW7tLrWNSQZH4xHpECVkptfNaaP1FX4JKppcPvM9XYp3UwthtFD956igwJ8hEwoS6jLu1obeencAHZG",
+    "1 human + 3 AI: Sentinel deposit": "42ikx4T9ChWtTN3ZUPFUQp4UjH7ceG8jySoVWww3RfpSNZKFXKfUn9ydL49HTDCrUabGDRQnchiyTca8GuSGadbJ",
+    "1 human + 3 AI: Blaze deposit": "4pNNvDo5STpGV1vYM7SNW8SqSEqwsXUELJAXBTy5ecevFd9UUhqGc1iA2xEx2eFzPk3euzE7QjFomsHNQk8qr8N3",
+    "1 human + 3 AI: Mirage deposit": "d6zyhiJea4E6FANEzuj3x2EGd9kZjfRU9Q5ebDv5oz6bevud2S1eSHhyNk6fkGqQ2QBngMmizQTakQiXQ2ScRFQ",
+    "1 human + 3 AI: start 9072788267275077621": "ZfMchE6BiG7T3oSeKx9nQcNNWh7MbDXTWSLG5DtqXYz8fzdsQ557K85bGzgdeVeoD7VQhwXeWYCpFstrTVBSWE1",
+    "1 human + 3 AI: deal 9072788267275077621": "2tVEHfcLiH3fN9aCxNvo96f71D1qv2PpxJq6y1SMrsUHiRKjC2AMdTs1yrGFZdZYT6FgUMW3AutWhZNwhSSK6EQy",
+    "1 human + 3 AI: open_betting 9072788267275077621": "42Mg9kQVr7RGcfUTEKrvAzcTBCeAYZUeKWUPsjDTNTbYgNuatcg3e7Dh7zd2Y7F9hv4EtY9XrC7CNuQtSZBwGmZZ",
+    "1 human + 3 AI: Sentinel check #1": "wqZ4DDDnjN9gANHc8CBdfJ8mY3bbKk7qJKrjW74hCNJZEvXesEFVqdLyL7qkQ6BbhXLu4N9dG6RkP4Myvocjkhk",
+    "1 human + 3 AI: Blaze check #2": "4c4AQa6Lwj8Xv91zF7EufFNPZkQ1PFNDS1dNcXSHvLMc75Cd3u76GQX3qkMFCAXkH4Vu8rskMXuoX87EdmkZ46up",
+    "1 human + 3 AI: Mirage bet #3": "4CcAEeU4qASas5kwkNhAyq32WdbV1xJPKi7TYN5mt1qZbusR726SaGYodoke6w1wvu7aHFWi42tXKtZtkVNKm7sx",
+    "1 human + 3 AI: Sentinel fold #4": "2JL9txVDkY3WvK9pMZKLsSScFvuCfffApwgMPkbULk2WTZxhgoG1L2XKkZxnVXQT1vQJZcejNPLzn645PfKs3vwa",
+    "1 human + 3 AI: Blaze call #5": "63862wYN66Sdixzu5JxiA3AjxAPXV2uP7au7cPyBR7XykNRpNmThbD8mHmY392XHRsfqNmvaiz1nBNBa8yZBT7ux",
+    "1 human + 3 AI: Mirage call #6": "VNTFBCKJ2h5Eb54g7LvEjYkVNRMJbsp3rLMQ5YEgpfKuXE5iWtEC2yxHvFxsHiBXigFMahD6ecKDhbeJkD5uSFq",
+    "1 human + 3 AI: Blaze check #7": "33TZ27FacCrZ8DYsUfXmHkZRjGs6tsSPNHZXnvdtgKDhWaUV2Ht55MX6A8i3tvxWjqQ2cP8xnMzjzksL4VL9DwHP",
+    "1 human + 3 AI: Mirage check #8": "38i5AL53pBxRao6emiRUrm5nSkHDCqtpLh3zqpPXjE5fQDNJxwVXsPamRNYtKrb9TmQYQRbWYjFsM7c3n5wkBG2y",
+    "1 human + 3 AI: Blaze check #9": "23wD8d8RtXqQ4TYV6uk8cPwNyeVfk63xpQcwq1SSBg1943hMAHMsrM3UWjFuirgbR7j4RYxLnVrQRDeew3VgC4eG",
+    "1 human + 3 AI: Mirage bet #10": "sWC3Kt8Fz3PNRaHyLWDRUehQRi1HaDGbY9vMnjEJkqZuPDRPDzyPAucg3v5kNQAya9QLCapCHybPLH8PpeTxVgb",
+    "1 human + 3 AI: Blaze call #11": "2hgcfHvHNmpJPXCn6M5QdM2wS2A6beSqdmED4ymuhxPoBUXQyKtPcF6JrPrcEwyDPxuRyMSyQT269gpdFDiaW29",
+    "1 human + 3 AI: Mirage call #12": "n7Mjm27zwqEa3DTComppxhzNDmPVQNtGiDrviKnPht6vsvR6ydzvBnKTVdVFgbyAJB8kvcrypgADFqhdRi2ugfW",
+    "1 human + 3 AI: settle 9072788267275077621": "2oXKnYqEvkYLrNnrXTcJFBr867MzLqdc8VXERwx9ynVZXWhmdPGVvohVqXTwLsURRyN8QUEaFGpUqTbAhrknww5Z",
+    "pay_chips 9072788267275077621": "56NgzoBMLnLdU7XXvE3mUV2MAdLDmGUvzMaWVTmowx5hUniZW1H9Tg98Jcqxs9CRgGTcK8QV16vJAR4LHtJwSzVA",
+    "1 human + 3 AI: claim Alice": "XReiKJbNhEbJ2QzQh86U4KRW7Skg8XRdZoUPRL8Uaze8yxCjNcZT1G9ySFLgupQ4HTV16gvCvkmGgtH31or4cbg",
+    "2 humans + 2 AI: create 6208296877857466608": "2h3i8iG8uTUHA1VjUqLJRD3iKZyYDJ4DkBurV246YYZs6hRPA9NRJSqsSsFx4QCdBWSKRoTtvJ7Cz73g4yKLHPsh",
+    "2 humans + 2 AI: join 6208296877857466608 Bob": "sQ71yKJsDvepGa8TvsYCjhCafYS2gFAmpLHRYHrBwkCwXKCKhsFucoaZupy2Mxod82cRSeL4W13nMz8Tb3x4z2U",
+    "2 humans + 2 AI: Sentinel deposit": "4ShwfXrb3K8UkhXK9AfkimVcrpPuufmCArNQqBNdXEFurDBg1cBGsWzQ7gxDyGKi3p6wErCTLdfcHn7fa7r9fVXv",
+    "2 humans + 2 AI: Blaze deposit": "5HcXT69WY6UGfPTFjg7gJiDejfvhFqHbSH3kFp14rprAbjZVvxNzaV8Bnp96vaoFiXnr5BePQbx5fkBA16twKCvd",
+    "2 humans + 2 AI: start 6208296877857466608": "QDwkokNXiTcYSmmPRVbZ4uXYijhEzmAd9enCvx77i3rULZmxtPuC5V9NvmraBEn8zKNDfhezcbBCQ5Xikb9ofsf",
+    "2 humans + 2 AI: deal 6208296877857466608": "2SjE73EYw3GFyWAvrNjrc79py1dgQFh8sxmRaKr6JxPHX74S7Cff5ErPLa1wgJrPfG1T71XJMHewf5t4iJQatn7u",
+    "2 humans + 2 AI: open_betting 6208296877857466608": "2sJ5vX9v5H1MvW2Wsh6k3P6GPPULSPKCnt7DnpsaaYPyWZtSogR5scNPmsvnuhpZvwnSXQJ9DDeifGmuAUxDQFco",
+    "2 humans + 2 AI: Sentinel check #1": "2BaMknrMuu4v9bsHSTBVwAxfKG7kF1bvAtx6moee7GKA6BTyLMfwrWrRN7tU3UdUAqEjKT7ze6xzNBv9RSYfJ2UZ",
+    "2 humans + 2 AI: Blaze check #2": "372RvV5g56eppue3VotLbbPb8v4ZqVptie8RDoSUbCaiZsTsxUNTY4PiJk1N7FTtf3kQfDBKaKSq8Fnku8g9Pujd",
+    "2 humans + 2 AI: Sentinel fold #3": "hueozT2AEprYEohQjXfq79pf2tudcjfFBTU9UEqr1MtmA6vd5L5DNBR67YXw9MgMkF9y7LZbh9YP2pYrBMX1QZs",
+    "2 humans + 2 AI: Blaze raise #4": "MNa8GAAcBhqWy8D9b8VUuescPfrGYvzc2h5TFoYCuBtC2s2qQ2FJdZba9ZfqvTnCp3dHfUZBj5U175haGFnSsUf",
+    "2 humans + 2 AI: Blaze bet #5": "45wV1RDwD9zTyRtKV9afYpKThQajHd1VkmEYAQzbN7aHxUPprjSUVPjWNYau9QFV9e8hyYLm6cf1XSDYEoeisnKX"
+  },
+  "aiProfilesBefore": {
+    "cluster": "devnet",
+    "enabled": true,
+    "treasury": {
+      "pubkey": "EWAyBxeCfJeTzSdyzGhyRX3SvnnUEbRZzZVpSTbQzzMx",
+      "usdc": "0.5",
+      "sol": 0.137721575,
+      "canPlay": true,
+      "history": [
+        {
+          "sig": "4aimUbDgLnwSaEq8DNdGmJmwraA4ygyRJESQr9H33F4inzwwbspg27YaF6dDVPBy8zBomKDqmij321HvWNYeaVGN",
+          "at": 1797740500,
+          "ok": true
+        },
+        {
+          "sig": "2RHuxfyRRNHJgr6UZWaXR5yauEihc8TUGo9UFAeZPZ4he9b9U3mUnbsNDj55QzJs5jypYexAyFZz5XsVkFkiGfSx",
+          "at": 1797740498,
+          "ok": true
+        },
+        {
+          "sig": "5ieYiyiJbYynLWwfpmEPxTE6NNxaUu6MJECB9TY2JUuprCdF7YSm5FYE8mWiZknV8eFao8i3spXZ5bgoUGYFqcYL",
+          "at": 1797740497,
+          "ok": true
+        },
+        {
+          "sig": "5aqGWCQKxCbfTzS9oJNDMmebdWZZMUxTgoqSJzWU6CWNGm35EecpQoidmoXXBQ9zBKYaANqMfavBDFjQWynRDYtP",
+          "at": 1797740495,
+          "ok": true
+        }
+      ]
+    },
+    "ais": [
+      {
+        "id": "sentinel",
+        "name": "Sentinel",
+        "username": "sentinel.ai",
+        "style": "conservative",
+        "styleLabel": "Conservative",
+        "blurb": "Plays few hands, folds to pressure, bets only when strong.",
+        "avatar": {
+          "from": "#55e9ab",
+          "to": "#1f8a6a",
+          "glyph": "S"
+        },
+        "pubkey": "3DwGMhBiG92tEBK41rJR8reExxvinbZjB4RAbqyWUrFF",
+        "usdc": "2",
+        "sol": 0.12,
+        "canPlay": true,
+        "history": [
+          {
+            "sig": "5ieYiyiJbYynLWwfpmEPxTE6NNxaUu6MJECB9TY2JUuprCdF7YSm5FYE8mWiZknV8eFao8i3spXZ5bgoUGYFqcYL",
+            "at": 1797740497,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "id": "blaze",
+        "name": "Blaze",
+        "username": "blaze.ai",
+        "style": "aggressive",
+        "styleLabel": "Aggressive",
+        "blurb": "Bets and raises a lot and never folds to a bet.",
+        "avatar": {
+          "from": "#ff9f7a",
+          "to": "#ff5c7a",
+          "glyph": "B"
+        },
+        "pubkey": "6tf8MbFM92TqEP3mfKVsx5tCfJJPX3BohDmJCc9AnXdM",
+        "usdc": "2",
+        "sol": 0.12,
+        "canPlay": true,
+        "history": [
+          {
+            "sig": "2RHuxfyRRNHJgr6UZWaXR5yauEihc8TUGo9UFAeZPZ4he9b9U3mUnbsNDj55QzJs5jypYexAyFZz5XsVkFkiGfSx",
+            "at": 1797740498,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "id": "mirage",
+        "name": "Mirage",
+        "username": "mirage.ai",
+        "style": "bluffing",
+        "styleLabel": "Strategic bluffer",
+        "blurb": "Mixes value bets with frequent, well-timed bluffs.",
+        "avatar": {
+          "from": "#c79bff",
+          "to": "#5b6bff",
+          "glyph": "M"
+        },
+        "pubkey": "EQrS9s9KXgjdNxmAonngYePzvGKx5DKodbWNsvfa6wVC",
+        "usdc": "2",
+        "sol": 0.12,
+        "canPlay": true,
+        "history": [
+          {
+            "sig": "4aimUbDgLnwSaEq8DNdGmJmwraA4ygyRJESQr9H33F4inzwwbspg27YaF6dDVPBy8zBomKDqmij321HvWNYeaVGN",
+            "at": 1797740500,
+            "ok": true
+          }
+        ]
+      }
+    ],
+    "limits": {
+      "stakePerTable": "500000",
+      "minUsdc": "500000",
+      "minLamports": 20000000,
+      "maxUsdcPerAi": "2000000",
+      "maxTopUpPerRun": "6500000",
+      "lamportsPerAi": 120000000,
+      "fillDelaySecs": [
+        5,
+        10
+      ]
+    }
+  }
+}
