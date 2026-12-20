@@ -4,6 +4,7 @@ import { HandState, TOKENS } from "@market-holdem/sdk";
 import { money } from "@/lib/format";
 import type { LiveTable } from "@/lib/hooks";
 import { CardBack, FlipCard, TokenCard } from "./cards";
+import { LogoMark } from "./Logo";
 
 const POS = [
   "sm:left-1/2 sm:-translate-x-1/2 sm:bottom-[-18px]", // you
@@ -46,12 +47,14 @@ export function PokerTable({
   const betting = table.phaseName === "Betting";
   return (
     <div className="relative mx-auto w-full max-w-[760px] grid grid-cols-1 gap-2 sm:block sm:aspect-[16/10]">
-      <div className="felt hidden sm:block absolute inset-[7%] rounded-[999px]" />
+      <div className="felt hidden sm:block absolute inset-[7%] rounded-[999px]">
+        <LogoMark tile={false} size={150} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-accent opacity-[0.05]" />
+      </div>
       {/* center */}
       <div className="surface rounded-3xl py-5 sm:py-0 sm:!border-0 sm:!bg-none sm:!bg-transparent sm:!shadow-none sm:!backdrop-blur-none sm:absolute sm:inset-0 grid place-items-center pointer-events-none">
         <div className="text-center">
           <div className="eyebrow">Pot</div>
-          <div className="num text-5xl font-bold text-grad mt-1">{unitsOf(table.pot)}u</div>
+          <div className="font-display tabular-nums text-5xl font-semibold text-grad mt-1">{unitsOf(table.pot)}u</div>
           <div className="num text-xs text-ink-300">{money(table, table.pot)}</div>
           <div className="mt-3 flex items-center justify-center gap-2 text-[11px]">
             {table.phaseName === "MarketRun" ? (

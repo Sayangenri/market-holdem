@@ -3,6 +3,7 @@ import { useState } from "react";
 import { TOKENS } from "@market-holdem/sdk";
 import { TOKEN_LOGOS, TOKEN_NAMES, TOKEN_THEME } from "@/lib/logos";
 import { fmtPct, fmtPrice, human, pctChange } from "@/lib/format";
+import { LogoMark } from "./Logo";
 
 /** A deterministic hue per token so cards are recognisable at a glance. */
 export const tokenHue = (i: number) => (i * 137.5 + 30) % 360;
@@ -79,7 +80,7 @@ export function TokenCard({
     return (
       <div className={`${cls} p-1.5`} style={tokenVars(index)}>
         <div className="flex items-start justify-between gap-0.5 min-w-0">
-          <span className="font-extrabold tracking-tight text-[10px] leading-none truncate">{t.symbol}</span>
+          <span className="font-display font-semibold tracking-[-0.02em] text-[10px] leading-none truncate">{t.symbol}</span>
           <TokenGlyph index={index} size={14} />
         </div>
         <div className="emv w-4 h-3 opacity-90" />
@@ -91,7 +92,7 @@ export function TokenCard({
     <div className={`${cls} ${size === "xl" ? "p-4" : big ? "p-3" : "p-2.5"}`} style={tokenVars(index)}>
       <div className="flex items-start justify-between gap-1 min-w-0">
         <div className="min-w-0">
-          <div className={`font-extrabold tracking-tight leading-none truncate ${size === "xl" ? "text-2xl" : big ? "text-lg" : "text-sm"}`}>{t.symbol}</div>
+          <div className={`font-display font-semibold tracking-[-0.02em] leading-none truncate ${size === "xl" ? "text-2xl" : big ? "text-lg" : "text-sm"}`}>{t.symbol}</div>
           {big && <div className="text-[11px] text-white/75 mt-1 truncate">{TOKEN_NAMES[t.symbol] ?? t.symbol}</div>}
         </div>
         <span className="rounded-full bg-white/20 p-0.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)] shrink-0">
@@ -124,8 +125,10 @@ export function CardBack({ size = "md", label = true }: { size?: Size; label?: b
   return (
     <div className={`card-back ${DIMS[size]} grid place-items-center overflow-hidden`}>
       <div className="text-center">
-        <div className={`mx-auto grid place-items-center rounded-full bg-white/[0.06] shadow-[inset_0_0_0_1px_rgba(142,166,255,0.35)] ${size === "sm" ? "w-6 h-6 text-[10px]" : "w-9 h-9 text-sm"}`}>🔒</div>
-        {label && size !== "sm" && <div className="text-[10px] text-ink-300 mt-1.5 leading-tight">hidden in TEE</div>}
+        <div className={`mx-auto grid place-items-center rounded-full bg-accent/[0.06] shadow-[inset_0_0_0_1px_rgba(166,240,140,0.28)] text-accent/80 ${size === "sm" ? "w-7 h-7" : "w-11 h-11"}`}>
+          <LogoMark tile={false} size={size === "sm" ? 18 : 28} />
+        </div>
+        {label && size !== "sm" && <div className="text-[10px] text-ink-300 mt-1.5 leading-tight">🔒 hidden in TEE</div>}
       </div>
     </div>
   );

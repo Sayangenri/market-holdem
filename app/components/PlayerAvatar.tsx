@@ -2,7 +2,7 @@
 // One avatar style for every seat: two colours and an initial, derived from the
 // player's address and drawn locally (no third-party avatar service).
 
-const PALETTE = ["#86a2ff", "#55e9ab", "#ffcf6e", "#c79bff", "#ff9f7a", "#5bd0ff", "#ff7ab8", "#9be86b"];
+const PALETTE = ["#a6f08c", "#55e9ab", "#ffcf6e", "#7fd8c4", "#ff9f7a", "#5bd0ff", "#ff7ab8", "#9be86b"];
 
 function hash(s: string) {
   let h = 2166136261;
@@ -18,7 +18,7 @@ export function PlayerAvatar({ seed, name, size = 20 }: { seed: string; name: st
   return (
     <span
       className="grid place-items-center rounded-full font-semibold text-ink-950 shrink-0"
-      style={{ width: size, height: size, fontSize: size * 0.46, background: `linear-gradient(135deg, ${from}, ${to === from ? "#2e3550" : to})` }}
+      style={{ width: size, height: size, fontSize: size * 0.46, background: `linear-gradient(135deg, ${from}, ${to === from ? "#2b352f" : to})` }}
       aria-hidden
     >
       {glyph}

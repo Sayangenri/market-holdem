@@ -7,7 +7,7 @@ import type { LiveTable, PricePoint } from "@/lib/hooks";
 import type { SeatView } from "./PokerTable";
 import { FlipCard, TokenCard } from "./cards";
 
-const SEAT_COLORS = ["#86a2ff", "#ffcf6e", "#c79bff", "#ff9f7a"];
+const SEAT_COLORS = ["#a6f08c", "#ffcf6e", "#5bd0ff", "#ff9f7a"];
 
 /** Showdown: cards flip one by one, scores count up, the winner lights up, payout tx linked. */
 export function Showdown({
@@ -42,7 +42,7 @@ export function Showdown({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="eyebrow text-accent">Showdown</div>
-          <div className="text-2xl sm:text-3xl font-extrabold text-ink-50 mt-1">
+          <div className="text-2xl sm:text-3xl font-semibold text-ink-50 mt-1">
             {winners.map((s) => seatViews[s]?.name).join(" & ")}{" "}
             {winners.length > 1 ? "split" : winners.length === 1 && seatViews[winners[0]]?.name === "You" ? "win" : "wins"} {money(table, table.pot)}
           </div>
