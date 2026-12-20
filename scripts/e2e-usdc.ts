@@ -367,9 +367,16 @@ async function cancelAndPause() {
   check("a wallet without USDC can't open or join a table", !!noUsdc, noUsdc?.slice(0, 100));
 
   // pause: new tables refused, a waiting table can still be cancelled by anyone at once
-  const { tableId: t2 } = await retry("create", () => clients[2].createTokenTable());
   const ixPause = async (p: boolean) =>
     dealer.program.methods.setPaused(p).accountsStrict({ admin: funder.publicKey, config: (results.config as any).address }).instruction();
+  const cfg: any = await dealer.program.account.config.fetch((results.config as any).address);
+  if (!cfg.admin.equals(funder.publicKey)) {
+    // Admin was handed to the Squads multisig (scripts/multisig-setup.ts proves 2-of-3 pause/unpause).
+    const lone = await fails(async () => dealer.sendBase([await ixPause(true)]));
+    check("admin is the multisig: this wallet alone can't pause", !!lone && /NotAdmin|2001|0x1795/.test(lone), lone?.slice(0, 80));
+    return;
+  }
+  const { tableId: t2 } = await retry("create", () => clients[2].createTokenTable());
   tx("pause", await dealer.sendBase([await ixPause(true)]));
   const blocked = await fails(() => clients[3].createTokenTable());
   check("paused: new tables are refused", !!blocked && /Paused/.test(blocked), blocked?.slice(0, 80));
@@ -414,7 +421,7 @@ async function main() {
     await settleVoid();
   } else {
     await setup();
-    await openVoidTable();
+    if (!process.env.SKIP_VOID) await openVoidTable(); // SKIP_VOID=1: rerun without opening another hour-long table
     await gameFoldAfterBet();
     await gameBots(2, ["aggressive", "conservative", "bluffing", null], 2);
     await gameBots(3, ["bluffing", "aggressive", null, "conservative"], 0);
