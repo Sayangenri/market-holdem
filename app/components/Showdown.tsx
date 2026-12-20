@@ -38,11 +38,11 @@ export function Showdown({
   const winners = [0, 1, 2, 3].filter((s) => table.winners & (1 << s));
   const live = (s: number) => !(table.folded & (1 << s));
   return (
-    <div className="rounded-3xl border border-accent/40 bg-gradient-to-b from-ink-850 to-ink-900 p-5 shadow-[0_0_60px_-20px_rgba(240,185,74,0.45)]">
+    <div className="rise surface-glow rounded-[32px] p-5 sm:p-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="text-[10px] uppercase tracking-[0.3em] text-accent">Showdown</div>
-          <div className="text-2xl font-semibold text-ink-50 mt-1">
+          <div className="eyebrow text-accent">Showdown</div>
+          <div className="text-2xl sm:text-3xl font-extrabold text-ink-50 mt-1">
             {winners.map((s) => seatViews[s]?.name).join(" & ")}{" "}
             {winners.length > 1 ? "split" : winners.length === 1 && seatViews[winners[0]]?.name === "You" ? "win" : "wins"} {money(table, table.pot)}
           </div>
@@ -51,7 +51,7 @@ export function Showdown({
           </div>
         </div>
         {payoutSig ? (
-          <a href={explorerTx(payoutSig)} target="_blank" rel="noreferrer" className="rounded-xl border border-accent/50 px-3 py-2 text-xs text-accent hover:bg-accent/10">
+          <a href={explorerTx(payoutSig)} target="_blank" rel="noreferrer" className="chip chip-brand text-xs !py-2 !px-4">
             {table.kind === "usdc" ? "Settlement on Solana devnet ↗" : "Payout on Solana devnet ↗"}
           </a>
         ) : table.kind === "sol" ? (
@@ -65,14 +65,14 @@ export function Showdown({
           const h = hands[s];
           const win = winners.includes(s);
           return (
-            <div key={s} className={`rounded-2xl border p-3 ${win ? "winner border-accent bg-accent/[0.05]" : "border-ink-700 bg-ink-900"} ${live(s) ? "" : "opacity-60"}`}>
+            <div key={s} className={`rounded-3xl p-4 ${win ? "winner surface !border-accent" : "surface"} ${live(s) ? "" : "opacity-60"}`}>
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5 text-sm font-medium" style={{ color: SEAT_COLORS[s] }}>
                   {seatViews[s]?.seed && <PlayerAvatar seed={seatViews[s]!.seed!} name={seatViews[s]!.name} size={18} />}
                   {seatViews[s]?.name}
                 </span>
                 {payout && (
-                  <span className="num text-xs text-ink-300">
+                  <span className={`pct-pill px-2 py-0.5 num text-xs ${payout[s] > table.buyIn ? "text-up" : payout[s] < table.buyIn ? "text-down" : "text-ink-300"}`}>
                     {payout[s] >= table.buyIn ? "+" : "−"}
                     {stake(table, payout[s] >= table.buyIn ? payout[s] - table.buyIn : table.buyIn - payout[s], 4)}
                   </span>
@@ -85,7 +85,7 @@ export function Showdown({
                   </FlipCard>
                 ))}
               </div>
-              <div className="mt-2 num text-lg font-semibold">
+              <div className="mt-3 num text-xl font-bold">
                 {live(s) ? <CountUp to={scoreToPct(table.scores[s])} delayMs={flipDoneMs} /> : <span className="text-ink-400 text-sm">folded</span>}
               </div>
             </div>
@@ -151,7 +151,7 @@ function ScoreReplay({ table, hands, history, from, to }: { table: LiveTable; ha
   return (
     <div className="mt-5">
       <div className="flex items-baseline justify-between">
-        <span className="text-[10px] uppercase tracking-[0.2em] text-ink-400">Score replay</span>
+        <span className="eyebrow">Score replay</span>
         <span className="text-[10px] text-ink-400">{recorded ? "from the live oracle prices this page saw" : "start → showdown"}</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-36 mt-1">

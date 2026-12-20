@@ -48,15 +48,15 @@ export function PokerTable({
     <div className="relative mx-auto w-full max-w-[760px] grid grid-cols-1 gap-2 sm:block sm:aspect-[16/10]">
       <div className="felt hidden sm:block absolute inset-[7%] rounded-[999px]" />
       {/* center */}
-      <div className="rounded-2xl border border-ink-700 bg-ink-900/80 py-4 sm:py-0 sm:border-0 sm:bg-transparent sm:absolute sm:inset-0 grid place-items-center pointer-events-none">
+      <div className="surface rounded-3xl py-5 sm:py-0 sm:!border-0 sm:!bg-none sm:!bg-transparent sm:!shadow-none sm:!backdrop-blur-none sm:absolute sm:inset-0 grid place-items-center pointer-events-none">
         <div className="text-center">
-          <div className="text-[10px] uppercase tracking-[0.25em] text-ink-400">Pot</div>
-          <div className="num text-4xl font-semibold text-accent">{unitsOf(table.pot)}u</div>
+          <div className="eyebrow">Pot</div>
+          <div className="num text-5xl font-bold text-grad mt-1">{unitsOf(table.pot)}u</div>
           <div className="num text-xs text-ink-300">{money(table, table.pot)}</div>
           <div className="mt-3 flex items-center justify-center gap-2 text-[11px]">
             {table.phaseName === "MarketRun" ? (
               <span
-                className="rounded-full border border-accent/50 bg-accent/10 px-3 py-1 text-accent"
+                className="chip chip-brand"
                 title="Betting is over. The market keeps moving until the minimum hand length; then the Hydra crank calls showdown."
               >
                 market run · showdown in <span className="num font-semibold">{fmtClock(marketSecsLeft)}</span>
@@ -84,8 +84,8 @@ export function PokerTable({
         return (
           <div key={s} className={`sm:absolute ${POS[rel]} z-10`}>
             <div
-              className={`rounded-2xl border bg-ink-900/95 px-3 py-2 sm:min-w-[180px] h-full ${
-                winner ? "winner border-accent" : toAct ? "to-act border-accent/70" : isMe ? "border-accent/30" : "border-ink-700"
+              className={`surface !bg-ink-900/90 rounded-3xl px-3.5 py-2.5 sm:min-w-[190px] h-full transition-all ${
+                winner ? "winner !border-accent" : toAct ? "to-act !border-accent/70" : isMe ? "!border-accent/35" : ""
               } ${folded ? "opacity-45" : ""}`}
             >
               <div className="flex items-center gap-2">
@@ -93,8 +93,8 @@ export function PokerTable({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     {filled && view?.seed && <PlayerAvatar seed={view.seed} name={view.name} size={18} />}
-                    <span className={`text-sm font-medium truncate ${isMe ? "text-accent" : "text-ink-50"}`}>{filled ? view?.name : "Empty seat"}</span>
-                    {view?.tag && filled && <span className="text-[9px] uppercase tracking-wider text-ink-400 border border-ink-600 rounded px-1">{view.tag}</span>}
+                    <span className={`text-sm font-bold truncate ${isMe ? "text-grad" : "text-ink-50"}`}>{filled ? view?.name : "Empty seat"}</span>
+                    {view?.tag && filled && <span className="chip !px-1.5 !py-0 text-[9px] uppercase tracking-wider text-ink-400">{view.tag}</span>}
                   </div>
                   <div className="num text-[11px] text-ink-300">
                     {filled ? (
@@ -166,7 +166,7 @@ function TurnRing({ active, left, total }: { active: boolean; left: number | nul
 }
 
 function Badge({ children }: { children: React.ReactNode }) {
-  return <span className="rounded-full border border-ink-600 bg-ink-900/80 px-2.5 py-0.5 text-ink-300">{children}</span>;
+  return <span className="chip !py-0.5 text-ink-300">{children}</span>;
 }
 
 function phaseLabel(t: LiveTable) {

@@ -30,11 +30,11 @@ export function ActionBar({
   };
   const order: ActionName[] = ["fold", "check", "call", "bet", "raise"];
   return (
-    <div className="rounded-2xl border border-ink-700 bg-ink-900/90 p-3">
+    <div className={`rounded-3xl p-3 sm:p-4 ${myTurn ? "surface-glow" : "surface"}`}>
       <div className="flex flex-wrap items-center justify-between gap-1 mb-2 px-1">
         <span className="text-xs text-ink-300">
           {myTurn ? (
-            <span className="text-accent font-medium">Your turn</span>
+            <span className="chip chip-brand !py-0.5 font-semibold"><span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />Your turn</span>
           ) : table.phaseName === "Betting" ? (
             "Waiting for the other players"
           ) : table.phaseName === "MarketRun" ? (
@@ -59,14 +59,14 @@ export function ActionBar({
               key={a}
               disabled={!ok || !!busy}
               onClick={() => onAct(a)}
-              className={`${ok ? "" : "hidden sm:block"} rounded-xl py-3.5 text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
+              className={`${ok ? "" : "hidden sm:block"} rounded-2xl py-3.5 text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
                 !ok
-                  ? "border border-ink-700 text-ink-400"
+                  ? "border border-white/[0.06] text-ink-400"
                   : primary
-                  ? "bg-accent text-ink-950 hover:brightness-110"
+                  ? "btn-primary"
                   : a === "fold"
-                    ? "border border-down/40 text-down hover:bg-down/10"
-                    : "border border-ink-600 text-ink-50 hover:bg-ink-800"
+                    ? "border border-down/40 bg-down/[0.06] text-down hover:bg-down/15"
+                    : "btn-ghost"
               } ${busy === a ? "animate-pulse" : ""}`}
             >
               {LABEL[a]}

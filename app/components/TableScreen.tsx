@@ -226,9 +226,9 @@ export function TableScreen({ id }: { id: string }) {
   const iFolded = seated && (table.folded & (1 << mySeat)) !== 0;
   const iWon = seated && (table.winners & (1 << mySeat)) !== 0;
   const myTurn = seated && table.phaseName === "Betting" && table.toAct === mySeat;
-  const btn = "rounded-xl px-4 py-2 text-sm font-semibold";
-  const primaryBtn = `${btn} bg-accent text-ink-950 hover:brightness-110`;
-  const ghostBtn = `${btn} border border-ink-600 text-ink-50 font-normal hover:bg-ink-800`;
+  const btn = "rounded-full px-5 py-2.5 text-sm font-semibold";
+  const primaryBtn = `${btn} btn-primary`;
+  const ghostBtn = `${btn} btn-ghost`;
   const step: Step = (() => {
     if (table.phaseName === "Cancelled") return { tone: "info", title: "This table was cancelled", detail: "Every buy-in was refunded in full.", actions: <Link href="/" className={primaryBtn}>Back to the lobby</Link> };
     if (table.phaseName === "Waiting") {
@@ -339,13 +339,13 @@ export function TableScreen({ id }: { id: string }) {
     <main className="grid-bg flex-1">
       <div className="mx-auto max-w-[1400px] px-5 py-6">
         <div className="flex flex-wrap items-center gap-3 mb-5">
-          <Link href="/" className="text-xs text-ink-400 hover:text-ink-100">
+          <Link href="/" className="btn-ghost rounded-full px-3 py-1.5 text-xs text-ink-300">
             ← lobby
           </Link>
-          <h1 className="text-lg font-semibold text-ink-50">
-            Table <span className="num">#{table.tableId.toString().slice(-6)}</span>
+          <h1 className="text-2xl font-extrabold text-ink-50">
+            Table <span className="num text-grad">#{table.tableId.toString().slice(-6)}</span>
           </h1>
-          <span className="num text-xs text-ink-400">
+          <span className="chip num text-[11px] text-ink-300">
             {stake(table, table.buyIn)} buy-in · 1u = {usdc ? `1 CHIP (${formatUsdc(table.unit)} USDC)` : stake(table, table.unit, 4)} · {Math.round(table.marketSecs / 60) || "<1"}-min hands · on{" "}
             {table.where === "tee" ? "the private rollup (TEE)" : "Solana devnet"}
           </span>
@@ -356,34 +356,34 @@ export function TableScreen({ id }: { id: string }) {
         </div>
 
         <NextStepBanner step={step} />
-        {notice && <div className={`mb-4 text-sm ${notice.startsWith("Failed") ? "text-down" : "text-accent"}`}>{notice}</div>}
+        {notice && <div role="status" className={`rise mb-4 surface rounded-full inline-flex px-4 py-2 text-sm ${notice.startsWith("Failed") ? "text-down" : "text-accent"}`}>{notice}</div>}
         {client && seated && !authed && table.dealt && table.where === "tee" && (
-          <div className="mb-4 rounded-2xl border border-accent/40 bg-accent/5 p-3 flex items-center gap-3">
+          <div className="mb-4 surface-glow rounded-3xl p-4 flex flex-wrap items-center gap-3">
             <span className="text-sm text-ink-100">Sign in to the private rollup to see your hand (one message signature).</span>
-            <button onClick={() => guarded("Waiting for the signature…", async () => (await teeSignIn(client), setAuthed(true)))} className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-ink-950">
+            <button onClick={() => guarded("Waiting for the signature…", async () => (await teeSignIn(client), setAuthed(true)))} className="btn-primary rounded-full px-4 py-2 text-xs">
               Sign in
             </button>
           </div>
         )}
         {client && seated && !session && !settled && table.phaseName !== "Waiting" && (
-          <div className="mb-4 rounded-2xl border border-ink-700 bg-ink-900/80 p-3 flex items-center gap-3">
+          <div className="mb-4 surface rounded-3xl p-4 flex flex-wrap items-center gap-3">
             <span className="text-sm text-ink-300">No session key in this browser: each action will ask your wallet.</span>
-            <button onClick={() => guarded("Creating a session key…", async () => setSession(await ensureSession(client)))} className="rounded-lg border border-ink-600 px-3 py-1.5 text-xs text-ink-50">
+            <button onClick={() => guarded("Creating a session key…", async () => setSession(await ensureSession(client)))} className="btn-ghost rounded-full px-4 py-2 text-xs">
               Create session key
             </button>
           </div>
         )}
 
         {usdc && settled && (
-          <div className="mb-6 rounded-2xl border border-accent/40 bg-ink-900/90 p-4">
+          <div className="mb-6 surface-glow rounded-[28px] p-5">
             <div className="flex flex-wrap items-center gap-4">
-              <div className="text-xs uppercase tracking-[0.18em] text-ink-300">USDC settlement</div>
+              <div className="eyebrow">USDC settlement</div>
               {!recordPaid && <span className="text-sm text-accent animate-pulse">Settling the CHIP on the private rollup…</span>}
               {recordPaid && record!.voided && <span className="text-sm text-ink-100">Game voided: every seat gets its whole buy-in back.</span>}
               <div className="flex-1" />
               {payoutSig && (
-                <a href={explorerTx(payoutSig)} target="_blank" className="text-xs text-accent underline">
-                  record on Solana
+                <a href={explorerTx(payoutSig)} target="_blank" className="chip chip-brand text-xs">
+                  record on Solana ↗
                 </a>
               )}
             </div>
@@ -391,19 +391,32 @@ export function TableScreen({ id }: { id: string }) {
               <>
                 <div className="grid sm:grid-cols-4 gap-3 mt-3">
                   {[0, 1, 2, 3].map((s) => (
-                    <div key={s} className={`rounded-xl border p-3 ${s === mySeat ? "border-accent/60" : "border-ink-700"}`}>
-                      <div className="text-xs text-ink-300">{nameOf(s)}</div>
-                      <div className="num text-sm text-ink-50 mt-1">{formatUsdc(record!.amounts[s])} USDC</div>
-                      <div className="num text-[11px] text-ink-400">
+                    <div
+                      key={s}
+                      className={`relative overflow-hidden rounded-3xl p-4 ${s === mySeat ? "text-white" : "surface"}`}
+                      style={s === mySeat ? { background: "linear-gradient(140deg,#2775ca,#5b8cff 55%,#8a6bff)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 18px 40px -20px rgba(91,140,255,0.9)" } : undefined}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className={`text-xs ${s === mySeat ? "text-white/80" : "text-ink-300"}`}>{nameOf(s)}</div>
+                        <span className="w-5 h-5 rounded-full bg-[#2775ca] grid place-items-center text-[9px] font-bold text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.4)]">$</span>
+                      </div>
+                      <div className="num text-xl font-bold mt-2">{formatUsdc(record!.amounts[s])} <span className="text-xs font-medium opacity-75">USDC</span></div>
+                      <div className={`num text-[11px] ${s === mySeat ? "text-white/75" : "text-ink-400"}`}>
                         {formatChip(record!.chips[s])} CHIP · bet {(record!.totalContrib[s] / record!.unit).toString()}
                       </div>
-                      <div className="text-[11px] mt-1">{record!.claimed & (1 << s) ? <span className="text-up">claimed</span> : <span className="text-ink-400">unclaimed</span>}</div>
+                      <div className="text-[11px] mt-2">
+                        {record!.claimed & (1 << s) ? (
+                          <span className="pct-pill px-2 py-0.5 text-up">✓ claimed</span>
+                        ) : (
+                          <span className="pct-pill px-2 py-0.5 text-ink-300">unclaimed</span>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
                 {record!.rake > 0n && <div className="text-[11px] text-ink-400 mt-2">Commission: {formatUsdc(record!.rake)} USDC</div>}
                 {claimSig && (
-                  <a href={explorerTx(claimSig)} target="_blank" className="inline-block mt-3 text-xs text-accent underline">
+                  <a href={explorerTx(claimSig)} target="_blank" className="inline-flex mt-4 chip chip-brand text-xs">
                     your claim transaction ↗
                   </a>
                 )}
@@ -445,11 +458,11 @@ export function TableScreen({ id }: { id: string }) {
 
             {seated && (
               <div className="grid lg:grid-cols-[auto_1fr] gap-6 items-start">
-                <div className="rounded-2xl border border-accent/30 bg-ink-900/80 p-4">
+                <div className="surface-glow rounded-[28px] p-5">
                   <div className="flex items-baseline justify-between gap-6">
-                    <h3 className="text-xs uppercase tracking-[0.18em] text-ink-300">Your hand</h3>
+                    <h3 className="eyebrow">Your hand</h3>
                     {myScore !== null && !iFolded && (
-                      <span className={`num text-sm font-semibold ${myScore > 0 ? "text-up" : myScore < 0 ? "text-down" : "text-ink-300"}`}>
+                      <span className={`pct-pill px-2.5 py-1 num text-sm font-semibold ${myScore > 0 ? "text-up" : myScore < 0 ? "text-down" : "text-ink-300"}`}>
                         score {fmtPct(myScore, 4)}
                       </span>
                     )}
@@ -506,26 +519,26 @@ type Step = { tone: "action" | "wait" | "live" | "done" | "info"; title: string;
 /** The one thing to do (or wait for) right now, with its button. */
 function NextStepBanner({ step }: { step: Step }) {
   const ring = {
-    action: "border-accent/60 bg-accent/[0.07]",
-    wait: "border-ink-700 bg-ink-900/80",
-    live: "border-violet/40 bg-violet/[0.06]",
-    done: "border-up/40 bg-up/[0.06]",
-    info: "border-ink-700 bg-ink-900/80",
+    action: "surface-glow",
+    wait: "surface",
+    live: "surface shadow-[0_20px_60px_-30px_rgba(168,115,255,0.7)]",
+    done: "surface shadow-[0_20px_60px_-30px_rgba(79,240,176,0.5)]",
+    info: "surface",
   }[step.tone];
-  const dot = { action: "bg-accent", wait: "bg-ink-400", live: "bg-violet animate-pulse", done: "bg-up", info: "bg-ink-400" }[step.tone];
+  const dot = { action: "btn-primary", wait: "bg-ink-400", live: "bg-violet animate-pulse", done: "bg-up", info: "bg-ink-400" }[step.tone];
   return (
-    <div className={`mb-5 rounded-2xl border p-4 sm:p-5 ${ring}`} role="status" aria-live="polite">
+    <div className={`rise mb-5 rounded-[28px] p-5 sm:p-6 ${ring}`} role="status" aria-live="polite">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${dot}`} />
+        <span className={`w-3 h-3 rounded-full shrink-0 ${dot}`} />
         <div className="flex-1 min-w-[220px]">
-          <div className="text-base sm:text-lg font-semibold text-ink-50">{step.title}</div>
+          <div className="text-lg sm:text-xl font-bold text-ink-50">{step.title}</div>
           <div className="text-xs sm:text-sm text-ink-300 mt-0.5">{step.detail}</div>
         </div>
         {step.actions && <div className="flex flex-wrap gap-2">{step.actions}</div>}
       </div>
       {step.progress !== undefined && (
-        <div className="mt-3 h-1.5 rounded-full bg-ink-800 overflow-hidden">
-          <div className="h-full bg-accent transition-all" style={{ width: `${step.progress * 100}%` }} />
+        <div className="mt-4 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+          <div className="h-full btn-primary !shadow-none transition-all" style={{ width: `${step.progress * 100}%` }} />
         </div>
       )}
     </div>
