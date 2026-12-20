@@ -68,7 +68,7 @@ export function Showdown({
             <div key={s} className={`rounded-3xl p-4 ${win ? "winner surface !border-accent" : "surface"} ${live(s) ? "" : "opacity-60"}`}>
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5 text-sm font-medium" style={{ color: SEAT_COLORS[s] }}>
-                  {seatViews[s]?.seed && <PlayerAvatar seed={seatViews[s]!.seed!} name={seatViews[s]!.name} size={18} />}
+                  {seatViews[s]?.seed && <PlayerAvatar seed={seatViews[s]!.seed!} size={18} icon={s} />}
                   {seatViews[s]?.name}
                 </span>
                 {payout && (

@@ -7,10 +7,10 @@ import { CardBack, FlipCard, TokenCard } from "./cards";
 import { LogoMark } from "./Logo";
 
 const POS = [
-  "sm:left-1/2 sm:-translate-x-1/2 sm:bottom-[-18px]", // you
-  "sm:left-[-28px] sm:top-1/2 sm:-translate-y-1/2", // left
-  "sm:left-1/2 sm:-translate-x-1/2 sm:top-[-18px]", // top
-  "sm:right-[-28px] sm:top-1/2 sm:-translate-y-1/2", // right
+  "sm:left-1/2 sm:-translate-x-1/2 sm:bottom-[-4%]", // you
+  "sm:left-[-1%] sm:top-1/2 sm:-translate-y-1/2", // left
+  "sm:left-1/2 sm:-translate-x-1/2 sm:top-[-4%]", // top
+  "sm:right-[-1%] sm:top-1/2 sm:-translate-y-1/2", // right
 ];
 
 export interface SeatView {
@@ -46,17 +46,20 @@ export function PokerTable({
   const settled = table.phaseName === "Settled";
   const betting = table.phaseName === "Betting";
   return (
-    <div className="relative mx-auto w-full max-w-[760px] grid grid-cols-1 gap-2 sm:block sm:aspect-[16/10]">
-      <div className="felt hidden sm:block absolute inset-[7%] rounded-[999px]">
-        <LogoMark tile={false} size={150} className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-accent opacity-[0.05]" />
+    <div className="relative mx-auto w-full max-w-[820px] grid grid-cols-1 gap-2 sm:block sm:aspect-[16/10]">
+      <div className="felt hidden sm:block absolute inset-x-[9%] inset-y-[13%] rounded-[999px]">
+        <LogoMark tile={false} size={140} className="absolute left-1/2 top-[64%] -translate-x-1/2 -translate-y-1/2 text-accent opacity-[0.06]" />
       </div>
       {/* center */}
       <div className="surface rounded-3xl py-5 sm:py-0 sm:!border-0 sm:!bg-none sm:!bg-transparent sm:!shadow-none sm:!backdrop-blur-none sm:absolute sm:inset-0 grid place-items-center pointer-events-none">
-        <div className="text-center">
-          <div className="eyebrow">Pot</div>
-          <div className="font-display tabular-nums text-5xl font-semibold text-grad mt-1">{unitsOf(table.pot)}u</div>
-          <div className="num text-xs text-ink-300">{money(table, table.pot)}</div>
-          <div className="mt-3 flex items-center justify-center gap-2 text-[11px]">
+        <div className="text-center flex flex-col items-center">
+          <div className="pot-pill inline-flex items-center gap-2.5 rounded-full pl-2 pr-4 py-1.5">
+            <ChipIcon />
+            <span className="eyebrow !text-ink-300">Total pot</span>
+            <span className="font-display tabular-nums text-2xl font-semibold text-grad leading-none">{unitsOf(table.pot)}u</span>
+          </div>
+          <div className="num text-[11px] text-ink-400 mt-1.5">{money(table, table.pot)}</div>
+          <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] px-2">
             {table.phaseName === "MarketRun" ? (
               <span
                 className="chip chip-brand"
@@ -84,54 +87,75 @@ export function PokerTable({
         const stack = filled ? (table.kind === "usdc" ? 24n * table.unit : table.buyIn) - table.totalContrib[s] : 0n;
         const hand = isMe ? myHand : revealed?.[s] ?? null;
         const showFace = !!hand?.dealt && (isMe || (settled && !!revealed));
+        const bet = betting && table.roundContrib[s] > 0n ? unitsOf(table.roundContrib[s]) : 0;
+        const fan = ["sm:-rotate-6 sm:origin-bottom-right sm:translate-y-1", "sm:-translate-y-1", "sm:rotate-6 sm:origin-bottom-left sm:translate-y-1"];
         return (
           <div key={s} className={`sm:absolute ${POS[rel]} z-10`}>
-            <div
-              className={`surface !bg-ink-900/90 rounded-3xl px-3.5 py-2.5 sm:min-w-[190px] h-full transition-all ${
-                winner ? "winner !border-accent" : toAct ? "to-act !border-accent/70" : isMe ? "!border-accent/35" : ""
-              } ${folded ? "opacity-45" : ""}`}
-            >
-              <div className="flex items-center gap-2">
-                <TurnRing active={toAct} left={turnSecsLeft} total={turnSecsTotal} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    {filled && view?.seed && <PlayerAvatar seed={view.seed} name={view.name} size={18} />}
-                    <span className={`text-sm font-bold truncate ${isMe ? "text-grad" : "text-ink-50"}`}>{filled ? view?.name : "Empty seat"}</span>
-                    {view?.tag && filled && <span className="chip !px-1.5 !py-0 text-[9px] uppercase tracking-wider text-ink-400">{view.tag}</span>}
-                  </div>
-                  <div className="num text-[11px] text-ink-300">
-                    {filled ? (
-                      <>
-                        stack {unitsOf(stack)}u
-                        {table.roundContrib[s] > 0n && betting && <span className="text-accent"> · bet {unitsOf(table.roundContrib[s])}u</span>}
-                        {folded && <span className="text-down"> · folded</span>}
-                        {winner && <span className="text-accent"> · wins</span>}
-                      </>
+            <div className="flex flex-row-reverse sm:flex-col items-center justify-between gap-3 sm:gap-0 surface sm:!border-0 sm:!bg-none sm:!bg-transparent sm:!shadow-none sm:!backdrop-blur-none rounded-3xl p-2.5 sm:p-0">
+              {/* cards, fanned above the plate */}
+              {filled && table.dealt ? (
+                <div className={`flex shrink-0 -space-x-5 sm:-space-x-2.5 sm:mb-1 transition-opacity ${folded ? "opacity-35 grayscale" : ""}`}>
+                  {[0, 1, 2].map((c) => (
+                    <div key={c} className={`${fan[c]} ${c === 1 ? "z-[1]" : ""}`}>
+                      {isMe && hand?.dealt && !settled ? (
+                        <TokenCard index={hand.tokens[c]} start={table.startPrices[hand.tokens[c]]} live={live[hand.tokens[c]]} size="sm" highlight />
+                      ) : settled && revealed ? (
+                        <FlipCard revealed={showFace} delayMs={(rel * 3 + c) * 350} size="sm">
+                          {hand?.dealt ? (
+                            <TokenCard index={hand.tokens[c]} start={table.startPrices[hand.tokens[c]]} live={table.endPrices[hand.tokens[c]]} size="sm" highlight={winner} />
+                          ) : (
+                            <CardBack size="sm" />
+                          )}
+                        </FlipCard>
+                      ) : (
+                        <CardBack size="sm" />
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+              {/* name plate */}
+              <div className="relative z-[2] flex items-center min-w-0 flex-1 sm:flex-none">
+                {winner && <span className="win-badge absolute -top-3 left-1/2 -translate-x-1/2 z-[3]">win</span>}
+                <div
+                  className={`seat-plate flex items-center gap-2.5 rounded-full pl-1 pr-3 sm:pr-4 py-1 w-full sm:w-auto min-w-0 sm:min-w-[176px] transition-all ${
+                    winner ? "winner !border-accent" : toAct ? "to-act !border-accent/70" : isMe ? "!border-accent/40" : ""
+                  } ${folded ? "opacity-55" : ""}`}
+                >
+                  <TurnRing active={toAct} left={turnSecsLeft} total={turnSecsTotal}>
+                    {filled && view?.seed ? (
+                      <PlayerAvatar seed={view.seed} size={38} icon={s} />
                     ) : (
-                      "waiting…"
+                      <span className="w-[38px] h-[38px] rounded-full border border-dashed border-ink-600" />
                     )}
+                  </TurnRing>
+                  <div className="min-w-0 flex-1 leading-tight">
+                    <div className="flex items-center gap-1.5">
+                      <span className={`text-sm font-semibold font-display truncate max-w-[90px] sm:max-w-[110px] ${isMe ? "text-grad" : "text-ink-50"}`}>
+                        {filled ? view?.name : "Empty seat"}
+                      </span>
+                      {view?.tag && filled && <span className="hidden sm:inline text-[8.5px] uppercase tracking-[0.12em] text-ink-400 truncate">{view.tag}</span>}
+                    </div>
+                    <div className="num text-[11px] mt-0.5 flex items-center gap-1.5">
+                      {filled ? (
+                        <>
+                          <span className="text-accent font-semibold">{unitsOf(stack)}u</span>
+                          {folded ? (
+                            <span className="text-down uppercase tracking-wider text-[9px]">folded</span>
+                          ) : bet ? (
+                            <span className="inline-flex items-center gap-1 text-ink-200 whitespace-nowrap">
+                              <ChipIcon small />
+                              bet {bet}u
+                            </span>
+                          ) : null}
+                        </>
+                      ) : (
+                        <span className="text-ink-400">waiting…</span>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
-              {filled && table.dealt && (
-                <div className="flex gap-1.5 mt-2 justify-center">
-                  {[0, 1, 2].map((c) =>
-                    isMe && hand?.dealt && !settled ? (
-                      <TokenCard key={c} index={hand.tokens[c]} start={table.startPrices[hand.tokens[c]]} live={live[hand.tokens[c]]} size="sm" highlight />
-                    ) : settled && revealed ? (
-                      <FlipCard key={c} revealed={showFace} delayMs={(rel * 3 + c) * 350} size="sm">
-                        {hand?.dealt ? (
-                          <TokenCard index={hand.tokens[c]} start={table.startPrices[hand.tokens[c]]} live={table.endPrices[hand.tokens[c]]} size="sm" highlight={winner} />
-                        ) : (
-                          <CardBack size="sm" />
-                        )}
-                      </FlipCard>
-                    ) : (
-                      <CardBack key={c} size="sm" />
-                    ),
-                  )}
-                </div>
-              )}
             </div>
           </div>
         );
@@ -140,30 +164,47 @@ export function PokerTable({
   );
 }
 
-function TurnRing({ active, left, total }: { active: boolean; left: number | null; total: number }) {
-  const r = 13;
+function ChipIcon({ small }: { small?: boolean }) {
+  const s = small ? 11 : 22;
+  return (
+    <svg viewBox="0 0 24 24" width={s} height={s} aria-hidden className="shrink-0">
+      <circle cx="12" cy="12" r="11" fill="#a6f08c" />
+      <circle cx="12" cy="12" r="11" fill="none" stroke="#08130a" strokeWidth="3.2" strokeDasharray="4.3 4.3" opacity="0.55" />
+      <circle cx="12" cy="12" r="6.2" fill="#0d1a11" />
+      <circle cx="12" cy="12" r="6.2" fill="none" stroke="#a6f08c" strokeWidth="1" opacity="0.7" />
+    </svg>
+  );
+}
+
+function TurnRing({ active, left, total, children }: { active: boolean; left: number | null; total: number; children: React.ReactNode }) {
+  const r = 22;
   const c = 2 * Math.PI * r;
   const frac = active && left !== null ? Math.max(0, Math.min(1, left / total)) : 0;
   const urgent = active && left !== null && left < 8;
   return (
-    <div className="relative w-8 h-8 shrink-0">
-      <svg viewBox="0 0 32 32" className="w-8 h-8 -rotate-90">
-        <circle cx={16} cy={16} r={r} fill="none" stroke="var(--color-ink-700)" strokeWidth={3} />
+    <div className="relative w-12 h-12 shrink-0 grid place-items-center">
+      {children}
+      <svg viewBox="0 0 48 48" className="absolute inset-0 w-12 h-12 -rotate-90 pointer-events-none">
+        <circle cx={24} cy={24} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={2.5} />
         {active && (
           <circle
-            cx={16}
-            cy={16}
+            cx={24}
+            cy={24}
             r={r}
             fill="none"
             stroke={urgent ? "var(--color-down)" : "var(--color-accent)"}
-            strokeWidth={3}
+            strokeWidth={2.5}
             strokeDasharray={c}
             strokeDashoffset={c * (1 - frac)}
             strokeLinecap="round"
           />
         )}
       </svg>
-      {active && left !== null && <div className="absolute inset-0 grid place-items-center num text-[10px] text-ink-100">{Math.ceil(left)}</div>}
+      {active && left !== null && (
+        <span className="absolute -bottom-1 -right-1 num text-[9px] font-semibold rounded-full bg-ink-950 border border-accent/60 text-accent px-1 leading-[14px]">
+          {Math.ceil(left)}
+        </span>
+      )}
     </div>
   );
 }
