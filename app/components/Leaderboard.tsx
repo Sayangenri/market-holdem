@@ -62,18 +62,18 @@ export function Leaderboard() {
   return (
     <section>
       <div className="flex items-baseline justify-between mb-3">
-        <h3 className="text-xs uppercase tracking-[0.18em] text-ink-300">Leaderboard</h3>
+        <h3 className="eyebrow">Leaderboard</h3>
         <a href={explorerAddr(SOAR_LEADERBOARD)} target="_blank" rel="noreferrer" className="text-[10px] text-ink-400 hover:text-accent">
           biggest wins · SOAR ↗
         </a>
       </div>
-      <div className="rounded-2xl border border-ink-700 bg-ink-900/70">
-        <div className="divide-y divide-ink-800">
+      <div className="surface rounded-3xl overflow-hidden">
+        <div className="divide-soft">
           {rows === null && <div className="p-4 text-sm text-ink-400">Loading…</div>}
           {rows?.length === 0 && <div className="p-4 text-sm text-ink-400">No wins recorded yet. Join, then win a hand.</div>}
           {rows?.map((e) => (
-            <div key={e.player.toBase58()} className={`flex items-center gap-3 px-4 py-2.5 ${mine(e) ? "bg-accent/10" : ""}`}>
-              <span className={`num w-5 text-xs ${e.rank <= 3 ? "text-accent" : "text-ink-400"}`}>{e.rank}</span>
+            <div key={e.player.toBase58()} className={`flex items-center gap-3 px-4 py-2.5 ${mine(e) ? "bg-white/[0.05]" : ""}`}>
+              <span className={`num grid place-items-center w-6 h-6 rounded-full text-[11px] ${e.rank <= 3 ? "btn-primary !shadow-none" : "bg-white/[0.05] text-ink-400"}`}>{e.rank}</span>
               <span className="flex-1 min-w-0 truncate text-sm text-ink-50">
                 {e.username ?? short(e.player)}
                 {mine(e) && <span className="ml-2 text-[10px] text-accent">you</span>}
@@ -83,7 +83,7 @@ export function Leaderboard() {
           ))}
         </div>
         {player && me && !me.registered && (
-          <div className="border-t border-ink-800 p-4">
+          <div className="border-t border-white/[0.05] p-4">
             <div className="text-xs text-ink-300 mb-2">Put your wins on the board: one signature, ~0.003 SOL of rent.</div>
             <div className="flex gap-2">
               <input
@@ -91,12 +91,12 @@ export function Leaderboard() {
                 maxLength={MAX_USERNAME}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
-                className="flex-1 min-w-0 rounded-lg border border-ink-600 bg-ink-950 px-3 py-1.5 text-sm text-ink-50 placeholder:text-ink-400 focus:border-accent outline-none"
+                className="flex-1 min-w-0 rounded-full border border-white/10 bg-ink-950/70 px-4 py-2 text-sm text-ink-50 placeholder:text-ink-400 focus:border-accent outline-none"
               />
               <button
                 disabled={busy || !name.trim()}
                 onClick={join}
-                className="rounded-lg bg-accent/90 px-3 py-1.5 text-xs font-semibold text-ink-950 hover:bg-accent disabled:opacity-50"
+                className="btn-primary rounded-full px-4 py-2 text-xs disabled:opacity-50"
               >
                 {busy ? "Joining…" : "Join"}
               </button>
@@ -105,7 +105,7 @@ export function Leaderboard() {
           </div>
         )}
         {player && me?.registered && (
-          <div className="border-t border-ink-800 px-4 py-2.5 text-[11px] text-ink-400">
+          <div className="border-t border-white/[0.05] px-4 py-2.5 text-[11px] text-ink-400">
             Playing as <span className="text-ink-100">{me.username}</span> · your wins are recorded after each payout
           </div>
         )}

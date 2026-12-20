@@ -5,16 +5,19 @@ import type { FeedItem, HelperStep, LiveTable } from "@/lib/hooks";
 
 export function ActivityFeed({ items }: { items: FeedItem[] }) {
   return (
-    <div className="rounded-2xl border border-ink-700 bg-ink-900/80 flex flex-col min-h-0">
-      <h3 className="text-xs uppercase tracking-[0.18em] text-ink-300 px-4 pt-3 pb-2">Activity</h3>
-      <div className="overflow-y-auto px-4 pb-3 space-y-1.5 max-h-64">
+    <div className="surface rounded-3xl flex flex-col min-h-0">
+      <div className="flex items-center justify-between px-5 pt-4 pb-2">
+        <h3 className="eyebrow">Activity</h3>
+        <span className="flex items-center gap-1.5 text-[10px] text-ink-400"><span className="w-1.5 h-1.5 rounded-full bg-up animate-pulse" />live</span>
+      </div>
+      <div className="overflow-y-auto px-3 pb-3 space-y-1 max-h-64">
         {items.length === 0 && <div className="text-xs text-ink-400">Nothing yet.</div>}
         {items.map((i) => (
-          <div key={i.id} className="rise flex gap-2 text-xs">
+          <div key={i.id} className={`rise flex gap-2.5 text-xs rounded-xl px-2 py-1.5 ${i.tone === "win" ? "bg-accent/10" : i.tone === "phase" ? "bg-white/[0.03]" : ""}`}>
             <span className="num text-ink-400 shrink-0">{new Date(i.at).toLocaleTimeString([], { hour12: false })}</span>
             <span
               className={
-                i.tone === "win" ? "text-accent" : i.tone === "phase" ? "text-ink-50" : i.tone === "action" ? "text-ink-100" : "text-ink-300"
+                i.tone === "win" ? "text-grad font-semibold" : i.tone === "phase" ? "text-ink-50" : i.tone === "action" ? "text-ink-100" : "text-ink-300"
               }
             >
               {i.text}
@@ -145,15 +148,15 @@ export function MagicPanel({
           ]),
   ];
   return (
-    <div className="rounded-2xl border border-ink-700 bg-ink-900/80">
-      <div className="flex items-baseline justify-between px-4 pt-3 pb-2">
-        <h3 className="text-xs uppercase tracking-[0.18em] text-ink-300">Powered by MagicBlock</h3>
-        <span className="text-[10px] text-ink-400">devnet</span>
+    <div className="surface rounded-3xl">
+      <div className="flex items-baseline justify-between px-5 pt-4 pb-2">
+        <h3 className="eyebrow">Powered by MagicBlock</h3>
+        <span className="chip !py-0 text-[10px] text-ink-400">devnet</span>
       </div>
-      <div className="divide-y divide-ink-800">
+      <div className="divide-soft pb-1">
         {rows.map((r) => (
-          <div key={r.feature} className="flex gap-3 px-4 py-2">
-            <span className={`mt-0.5 h-4 w-4 shrink-0 rounded-full grid place-items-center text-[10px] ${r.ok ? "bg-accent text-ink-950" : "border border-ink-600 text-ink-400"}`}>
+          <div key={r.feature} className="flex gap-3 px-5 py-2.5">
+            <span className={`mt-0.5 h-4 w-4 shrink-0 rounded-full grid place-items-center text-[10px] ${r.ok ? "btn-primary !shadow-none text-white" : "border border-ink-600 text-ink-400"}`}>
               {r.ok ? "✓" : ""}
             </span>
             <div className="min-w-0">

@@ -2,7 +2,7 @@
 import { FeedPrice, TOKENS } from "@market-holdem/sdk";
 import { fmtPct, fmtPrice, human, pctChange } from "@/lib/format";
 import type { PricePoint } from "@/lib/hooks";
-import { Sparkline, TokenGlyph } from "./cards";
+import { Sparkline, TokenGlyph, tokenVars } from "./cards";
 
 /**
  * Every token in the deck with live oracle prices. Mine are highlighted; dealt tokens that aren't
@@ -36,24 +36,26 @@ export function MarketBoard({
   rows.sort((a, b) => Number(b.isMine) - Number(a.isMine) || b.held - a.held || a.t.index - b.t.index);
   const freshest = prices.reduce((m, p) => (p ? Math.max(m, p.publishTimeMs) : m), 0);
   return (
-    <div className="rounded-2xl border border-ink-700 bg-ink-900/80 backdrop-blur">
-      <div className="flex items-baseline justify-between px-4 pt-3 pb-2">
-        <h3 className="text-xs uppercase tracking-[0.18em] text-ink-300">Market board</h3>
+    <div className="surface rounded-3xl overflow-hidden">
+      <div className="flex items-baseline justify-between px-5 pt-4 pb-2">
+        <h3 className="eyebrow">Market board</h3>
         <span className="num text-[10px] text-ink-400">
           oracle · {freshest ? `${Math.max(0, (Date.now() - freshest) / 1000).toFixed(1)}s ago` : "connecting"}
         </span>
       </div>
-      <div className="divide-y divide-ink-800">
+      <div className="px-2 pb-2 space-y-0.5">
         {rows.map(({ t, p, start, held, isMine, pct, pts }) => (
           <div
             key={t.index}
-            className={`grid grid-cols-[28px_1fr_auto_84px_68px] items-center gap-2 px-4 py-1.5 ${
-              isMine ? "bg-accent/[0.06]" : held ? "" : "opacity-45"
+            className={`relative grid grid-cols-[28px_1fr_auto_84px_68px] items-center gap-2 pl-4 pr-3 py-1.5 rounded-2xl transition-colors hover:bg-white/[0.035] ${
+              isMine ? "bg-white/[0.05]" : held ? "" : "opacity-45"
             }`}
+            style={tokenVars(t.index)}
           >
+            <span className="absolute left-1.5 top-2 bottom-2 w-[3px] rounded-full" style={{ background: "linear-gradient(180deg,var(--c1),var(--c2))", opacity: isMine ? 1 : held ? 0.6 : 0.25 }} />
             <TokenGlyph index={t.index} size={22} />
             <div className="min-w-0">
-              <div className={`text-sm leading-tight ${isMine ? "text-accent font-semibold" : "text-ink-100"}`}>{t.symbol}</div>
+              <div className={`text-sm leading-tight ${isMine ? "text-ink-50 font-bold" : "text-ink-100 font-medium"}`}>{t.symbol}</div>
               <div className="text-[10px] text-ink-400 leading-tight">
                 {isMine ? "your hand" : held ? "someone holds this" : start > 0n ? "out of play" : "not dealt"}
               </div>
@@ -67,7 +69,7 @@ export function MarketBoard({
         ))}
       </div>
       {startPrices && start0(startPrices) && (
-        <div className="px-4 py-2 text-[10px] text-ink-400 border-t border-ink-800">
+        <div className="px-5 py-2.5 text-[10px] text-ink-400 border-t border-white/[0.05]">
           % change vs. the start prices the program snapshotted when betting opened
         </div>
       )}
