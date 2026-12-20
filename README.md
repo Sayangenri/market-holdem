@@ -75,21 +75,28 @@ Every feature runs in the one-player "Play vs bots" flow, and the in-game **Powe
 
 | # | Feature | How Market Hold'em uses it | Code |
 |---|---|---|---|
-| 1 | **Ephemeral Rollup** (delegate / commit / undelegate) | `start_game` delegates the table and the 4 hands to the TEE validator; `settle` commits and undelegates them | [`delegate_table`](programs/market_holdem/src/lib.rs#L182), [`delegate_hand`](programs/market_holdem/src/lib.rs#L145), [`#[delegate]`](programs/market_holdem/src/lib.rs#L816), [`commit_and_undelegate`](programs/market_holdem/src/lib.rs#L570) |
-| 2 | **Private ER (TEE) + Permission Program** | `deal` creates one ER-local permission per hand with `is_private: true` and the owner as the only member. Clients authenticate to the TEE (`getAuthToken`) to read their own hand. At showdown `settle` **closes** each permission, which makes the hands public (closing is also required before commit-and-undelegate) | [`create_hand_permission`](programs/market_holdem/src/lib.rs#L256), [members](programs/market_holdem/src/lib.rs#L779), [reveal](programs/market_holdem/src/lib.rs#L506), [TEE auth](sdk/src/connections.ts#L92) |
-| 3 | **VRF** | `deal` requests randomness from the ephemeral queue; `callback_deal` shuffles the deck and writes the hands | [request](programs/market_holdem/src/lib.rs#L274), [`callback_deal`](programs/market_holdem/src/lib.rs#L299), [shuffle](programs/market_holdem/src/deal.rs) |
-| 4 | **Hydra crank** | `open_betting` creates a crank that calls `tick` every 100 ER slots (≈1 s): turn timeouts (auto-check, or fold when facing a bet), round advance, and the end of the market run. `settle` cancels it | [`hydra_cpi::create`](programs/market_holdem/src/lib.rs#L340), [`tick` + `require_hydra_crank`](programs/market_holdem/src/lib.rs#L415) |
+| 1 | **Ephemeral Rollup** (delegate / commit / undelegate) | `start_game` delegates the table and the 4 hands to the TEE validator; `settle` commits and undelegates them | [`delegate_table`](programs/market_holdem/src/lib.rs#L184), [`delegate_hand`](programs/market_holdem/src/lib.rs#L147), [`#[delegate]`](programs/market_holdem/src/lib.rs#L835), [`commit_and_undelegate`](programs/market_holdem/src/lib.rs#L572) |
+| 2 | **Private ER (TEE) + Permission Program** | `deal` creates one ER-local permission per hand with `is_private: true` and the owner as the only member. Clients authenticate to the TEE (`getAuthToken`) to read their own hand. At showdown `settle` **closes** each permission, which makes the hands public (closing is also required before commit-and-undelegate) | [`create_hand_permission`](programs/market_holdem/src/lib.rs#L258), [members](programs/market_holdem/src/lib.rs#L798), [reveal](programs/market_holdem/src/lib.rs#L508), [TEE auth](sdk/src/connections.ts#L92) |
+| 3 | **VRF** | `deal` requests randomness from the ephemeral queue; `callback_deal` shuffles the deck and writes the hands | [request](programs/market_holdem/src/lib.rs#L276), [`callback_deal`](programs/market_holdem/src/lib.rs#L301), [shuffle](programs/market_holdem/src/deal.rs) |
+| 4 | **Hydra crank** | `open_betting` creates a crank that calls `tick` every 100 ER slots (≈1 s): turn timeouts (auto-check, or fold when facing a bet), round advance, and the end of the market run. `settle` cancels it | [`hydra_cpi::create`](programs/market_holdem/src/lib.rs#L342), [`tick` + `require_hydra_crank`](programs/market_holdem/src/lib.rs#L417) |
 | 5 | **Real-time price oracle** | Start prices in `open_betting`, end prices in `settle`, read inside the instruction with a 30 s freshness check | [`read_price`](programs/market_holdem/src/oracle.rs#L85), [freshness](programs/market_holdem/src/oracle.rs#L77), [feed list](programs/market_holdem/src/tokens.rs) |
-| 6 | **Session keys** | `act` accepts the player's wallet or a `SessionTokenV2` signer, so betting needs no popups | [`#[session_auth_or]`](programs/market_holdem/src/lib.rs#L397), [`createSessionV2`](sdk/src/client.ts#L523) |
-| 7 | **Magic Actions** | `settle` schedules a post-commit `payout` on the base layer that pays the vault to the winners. Payout is idempotent; `claim_payout` is the permissionless fallback | [`CallHandler`](programs/market_holdem/src/lib.rs#L555), [`payout`](programs/market_holdem/src/lib.rs#L583), [`claim_payout`](programs/market_holdem/src/lib.rs#L590) |
-| 8 | **Magic Router** | Base-layer transactions go through `devnet-router.magicblock.app`; game transactions go straight to the TEE endpoint (the TEE is not in the router's routes) | [`sendBase`](sdk/src/client.ts#L137), [`sendTee`](sdk/src/client.ts#L162) |
+| 6 | **Session keys** | `act` accepts the player's wallet or a `SessionTokenV2` signer, so betting needs no popups | [`#[session_auth_or]`](programs/market_holdem/src/lib.rs#L399), [`createSessionV2`](sdk/src/client.ts#L618) |
+| 7 | **Magic Actions** | `settle` schedules a post-commit `payout` on the base layer that pays the vault to the winners. Payout is idempotent; `claim_payout` is the permissionless fallback | [`CallHandler`](programs/market_holdem/src/lib.rs#L557), [`payout`](programs/market_holdem/src/lib.rs#L585), [`claim_payout`](programs/market_holdem/src/lib.rs#L592) |
+| 8 | **Magic Router** | Base-layer transactions go through `devnet-router.magicblock.app`; game transactions go straight to the TEE endpoint (the TEE is not in the router's routes) | [`sendBase`](sdk/src/client.ts#L151), [`sendTee`](sdk/src/client.ts#L176) |
+| 9 | **SOAR leaderboard** | After a payout, `submit_leaderboard` (permissionless) reads the settled table, computes the winner's net profit and CPIs SOAR's `submit_score`, signed by the program's `soar-auth` PDA, which is in the SOAR game's authority list. A receipt PDA records each (table, seat) once. Players join with one signature (`initialize_player` + `register_player`); the lobby reads the top-10 list | [`submit_leaderboard`](programs/market_holdem/src/lib.rs#L599), [CPI](programs/market_holdem/src/leaderboard.rs), [SDK](sdk/src/soar.ts), [lobby](app/components/Leaderboard.tsx) |
+| 10 | **Ephemeral SPL Token** (USDC tables, played with CHIP) | Each player deposits **0.5 devnet USDC**, which never leaves the table's escrow on Solana, and the program mints them **24 CHIP**. `delegate_chips` (permissionless, one call per seat + the pot) moves every stack into an eSPL ephemeral ATA and delegates it to the TEE, so bets move CHIP from stack to pot on the private rollup. After the showdown, `pay_chips` (TEE) splits the CHIP pot, works out each seat's USDC with integer maths and commits the result to Solana; each player then signs one `claim_usdc` to take their USDC straight from escrow. Cancel refunds every base unit and burns the CHIP; a game stuck for an hour is voided and refunds everyone | [`create_token_table`](programs/market_holdem/src/lib.rs#L149), [`delegate_chips`](programs/market_holdem/src/lib.rs#L222), [`pay_chips`](programs/market_holdem/src/escrow.rs#L500), [`claim_usdc`](programs/market_holdem/src/escrow.rs#L609), [eSPL CPIs](programs/market_holdem/src/escrow.rs#L66), [claim in the SDK](sdk/src/client.ts#L559) |
 
 ## Deployed
 
 | | |
 |---|---|
 | Program (devnet) | `HHWJR3BN8EHdDfPtbGg3SQjxtrWHnqBAfBArMegkiRCQ` |
+| SOAR game / leaderboard | `FXA2JiRszNQL3QuS86LH5hmaCQAnnoCxhvQrjtBp4xao` / `DFwvCmjhWsD5LDGnsynnTpqYsp2TSrU6SQGUNtsn1d98` |
 | Frontend | https://market-holdem.vercel.app |
+| USDC (Circle's devnet mint, 6 decimals) | `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` |
+| CHIP mint (6 decimals, minted only by buy-ins, no freeze authority) | `9TsJcEBW75c2aZAtYQuTYj6wjEVExRJoHeikwBUUjFki` |
+| Program config (0.5 USDC entry, 0% commission) | `CTcXFPPPWHSJRrGGYV4hUVMR8cuYcM8i1KPzp6A9XZFb` |
+| Config admin: Squads v4 2-of-3 multisig / vault (devnet test keys) | `7XJEjRfGb3sSTiXpv1i2h88CZnhUQTvuYLjAp3Tto8Q` / `9a1SYqWGY1bBSFf58CpvgAygXXVSXRhiwcUJKM9mPHkt` |
 | TEE validator | `MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo` |
 | Base RPC / Router / TEE | `rpc.magicblock.app/devnet` · `devnet-router.magicblock.app` · `devnet-tee.magicblock.app` |
 
@@ -100,11 +107,11 @@ All IDs and endpoints were checked against the MagicBlock docs, SDKs and example
 | Path | What |
 |---|---|
 | [`programs/market_holdem`](programs/market_holdem) | Anchor 1.0.2 program (ephemeral-rollups-sdk 0.18.x) |
-| [`tests-magicsvm-rs`](tests-magicsvm-rs) | MagicSVM integration tests (lifecycle, betting, crank timeouts, payout, market run) |
+| [`tests-magicsvm-rs`](tests-magicsvm-rs) | MagicSVM integration tests (lifecycle, betting, crank timeouts, payout, market run, SOAR leaderboard against the dumped devnet binary) |
 | [`sdk`](sdk) | TypeScript client: PDAs, decoders, scoring, router/TEE connections, permissionless game driver |
 | [`bots`](bots) | Monte Carlo bot players (CLI + browser entry) |
 | [`app`](app) | Next.js 16 frontend |
-| [`scripts`](scripts) | Devnet smoke test and end-to-end game (`e2e-results.json` = evidence) |
+| [`scripts`](scripts) | Devnet setup, smoke test and end-to-end games for SOL and USDC tables, the multisig hand-over (`e2e-results.json`, `e2e-usdc-results.json`, `multisig-results.json` = evidence) |
 | [`spike`](spike) | Phase 0 risk spike: PER privacy, VRF, oracle and Hydra on the devnet TEE |
 
 ## Run locally
@@ -116,6 +123,8 @@ npm install
 npm run app            # http://localhost:3000 — use "burner wallet" + "+1 SOL" to play on devnet
 npm run typecheck      # sdk, bots, scripts, app
 npm run e2e            # full devnet game: 3 bots + 1 scripted player, asserts the payout
+npm run setup:usdc     # one-time: check the USDC mint, the CHIP mint + eSPL vault, create the config
+npm run e2e:usdc       # four players, 0.5 devnet USDC each: 3 games, claims, cancel, pause, exact accounting
 npm run bots -- --new  # bots from the CLI (see bots/src/cli.ts)
 ```
 
@@ -134,9 +143,15 @@ The devnet build targets SBPF v3 and is deployed with Agave 4.4.2; the exact com
   leaking a hand, not two friends on a call.
 - **TEE trust.** Hand privacy depends on MagicBlock's TEE validator and its attestation; a compromised enclave
   could read hands.
-- **Devnet only.** Stakes are devnet SOL. There is no real-money play and no mainnet deployment.
+- **Devnet only.** Stakes are devnet USDC (Circle's test mint), devnet SOL or demo credits. There is no
+  real-money play and no mainnet deployment.
+- **USDC and demo tables are not on the leaderboard,** whose scores are in SOL. Bots only play SOL and demo tables.
+- **A waiting USDC table can be blocked from starting.** eSPL lets anyone create and delegate an ephemeral ATA,
+  so someone can pre-empt a seat's CHIP account. The program then refuses to start (`ChipsGriefed`), but the USDC
+  never left the escrow on Solana, so cancelling still refunds every base unit. Details in `NOTES.md`.
 - **Browser-run bots.** Bots and the dealer loop run in the player's tab. If it closes mid-hand, the Hydra crank
   times out idle seats and any other tab (or `npm run bots`) can drive the table to settlement.
 - **Real wallet extensions** (Phantom / Backpack / Solflare) use the standard wallet adapter but have only been
   tested with the in-app burner wallet so far.
-- Each game leaves ~0.015 SOL of rent and fees on top of chips lost (measured, not yet broken down).
+- Each USDC game costs the dealer ≈0.038 devnet SOL (5 `delegate_chips`, start, deal, settle, `pay_chips`) and the
+  host ≈0.007 SOL; joiners pay ≈0.0013 SOL. The stack and pot token accounts' rent is not reclaimed yet.

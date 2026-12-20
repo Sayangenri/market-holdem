@@ -412,3 +412,171 @@ Game 2: table `5907135859862211987`, payout `48xveetjLu8Xf2vetZYYbN5GGjDyZfRCHw5
 - **Departure from the spec, row 2:** at showdown `settle` *closes* each hand's permission instead of flipping
   it to `is_private: false`. Both make the hand public (the spike verified both); closing is also required
   before commit-and-undelegate, so one CPI does both jobs.
+
+## Milestone 7 — stretch goals (2026-12-19)
+
+### 1. SOAR leaderboard ✓
+- **What SOAR is on devnet (checked, not assumed):** program `SoarNNzwQHMwcfdkdLc6kvbkoMSxcHy89gTHrjhJYkk`,
+  executable on devnet, last deployed in slot 268779916, 579 leaderboards in use. The repo
+  (github.com/magicblock-labs/SOAR, last commit 2024-04-29) is Anchor 0.29; its TS SDK pins `@coral-xyz/anchor`
+  0.27, and its CPI crate `soar-cpi` 0.1.4 pins anchor-lang 0.29, so neither works with our Anchor 1.0.2 /
+  anchor-ts 0.32. The CPI and the few client instructions are encoded by hand.
+- **The published IDL (`crates/soar-cpi/idl.json`) is stale:** `RegisterLeaderBoardInput` and `LeaderBoard`
+  in `programs/soar/src` have an extra `allow_multiple_scores: bool` that the IDL lacks. The live
+  leaderboard accounts on devnet carry that byte (414 of 579 have it set), so the deployed program matches the
+  source, not the IDL. We follow the source.
+- **Verification against the real binary:** the program was dumped from devnet into
+  `tests-magicsvm-rs/fixtures/soar.so` (sha256 `19382c37…551eb`) and `tests/leaderboard.rs` runs
+  `add_leaderboard`, `initialize_player`, `register_player` and our CPI into `submit_score` against it.
+- **Design:** `submit_leaderboard(seat)` (base layer, permissionless) loads the committed table
+  (same owner/PDA checks as `claim_payout`), requires `Settled`, computes the seat's net profit
+  (`pot / winners − total_contrib`, 0 for non-winners → `NoWinToRecord`), checks the SOAR player and scores-list
+  PDAs belong to that seat's wallet, and CPIs `submit_score` signed by our `soar-auth` PDA
+  (`36AzzrGhnbSb1scWxrNiBXaoVwUiWHbbYc94WJjnNCCj`). A `["score", table, seat]` receipt PDA makes each win count once.
+  The SOAR game/leaderboard/top-entries addresses are pinned in `leaderboard.rs`, so nobody can burn a receipt
+  by pointing the call at a game of their own that also lists our PDA.
+- **Why not inside the payout Magic Action:** a failing base action removes every action in its strategy,
+  so an unregistered winner would also cancel the payout. A separate call keeps the payout independent.
+- **Devnet setup** (`scripts/soar-setup.ts`, idempotent): game `FXA2JiRszNQL3QuS86LH5hmaCQAnnoCxhvQrjtBp4xao`
+  (auth = dev wallet + `soar-auth` PDA; keypair in gitignored `bots/keys/soar-game.json`, powerless now),
+  leaderboard #1 `DFwvCmjhWsD5LDGnsynnTpqYsp2TSrU6SQGUNtsn1d98` (“Biggest wins”, descending, 9 decimals,
+  top 10, one entry per player), top entries `A9k4s21TAneZhmYjCmisaLwPyhNUWtEbFZopXAq8m1DB`.
+- **Program upgrade:** extended by 30,000 bytes (`tcNwSa8c…` deploy), now 576,872 bytes, slot 534837577.
+- **Devnet end to end:** the 4 e2e bots registered with SOAR; `npm run e2e` on the upgraded program passed all
+  25 checks (table `1697482284052077689`, Alice won 0.019 SOL pot having put in 0.006). `submit_leaderboard`
+  recorded 0.013 SOL for Alice (`2ZAnmVif76njp1536r1yNQFReoRBG9sxqoVzrrX8gGyUJTMu4wkaGadxubGhLKA4efo57U2msvf7KWKj5gTjdJZh`);
+  a second call found the receipt and did nothing; the lobby shows the entry.
+- **Frontend:** lobby leaderboard (top 10 with SOAR usernames) and a one-signature “Join”; verified with the
+  burner in the built-in browser. The browser dealer submits registered winners after the payout, before the
+  sweep (it pays the ~0.0009 SOL receipt rent), and the MagicBlock panel has a SOAR row with the score tx.
+- **Not verified:** that dealer step in a live browser game. It calls the same `submitLeaderboard` that was
+  verified from the CLI, but no browser game has been won by a registered player yet.
+
+### 2. CHIP token: buy-ins in an SPL token through Ephemeral SPL Token ✓ (superseded by milestone 8)
+
+- **What was built.** A table can be created for the devnet **CHIP** token instead of SOL.
+  - Mint `9TsJcEBW75c2aZAtYQuTYj6wjEVExRJoHeikwBUUjFki`, 6 decimals.
+  - Mint authority is our PDA `["chip-mint"]` = `4G51CcmcAvyMZEiLayQ74x2rFZbF1Gu98pvgovnWZS3S`.
+  - `chip_faucet` tops any wallet up to 1,000 CHIP.
+  - Buy-ins range from 24 to 100,000 CHIP.
+  - Setup is `scripts/chip-setup.ts` (idempotent). The mint keypair is in gitignored `bots/keys/chip-mint.json`; it is powerless after setup.
+  - The eSPL global vault is `2S8XFvmdCCUTg7VqzAeEmsbPaSGTKAe8JKpVCurSZ1h1`, and its ATA is `FiFT2epTVnkg7zYHpTMp32wrsq93JBpizMYvi7VH1H6Y`.
+- **eSPL program used directly** (`SPLxh1LVZzEkX99H6rqYizhytLWPZVV296zyYDPagv2`). Its instruction layouts were read from the eSPL source, and the binary is dumped to `tests-magicsvm-rs/fixtures/espl.so` (sha256 `ad9b58c4…bad60`, 1,001,992 bytes).
+  - **Instructions used:**
+    - `0` InitializeEphemeralAta
+    - `2` DepositSplTokens
+    - `3` WithdrawSplTokens
+    - `4` DelegateEphemeralAta
+    - `36` EnsureMagicAtaDestination
+  - **Deposit** does not need the eATA owner's signature.
+  - **Withdraw** needs the owner as signer, and it must be the **first** account.
+  - **Init** needs the payer as a signer.
+  - **SDK problems.** The Rust SDK 0.18.2 `spl` feature can't be used.
+    - It pulls `getrandom` 0.4 (through `encryption`), which does not build for SBF.
+    - Its wrappers also get the init signer and the withdraw account order wrong.
+    - So the five CPIs are hand-built in `chips.rs` (`mod espl`).
+- **Flow.**
+  1. `create_chip_table` / `join_chip_table` deposit each buy-in into the eATA of the table's vault PDA.
+  2. `start_game` also needs `delegate_chips`. That instruction delegates our `ChipPayout` record and, through eSPL, the vault eATA. `start_game` checks that both delegation records name the table's validator.
+  3. `settle` on a CHIP table writes pot, contributions and winners into `ChipPayout`. It schedules no SOL payout action.
+  4. `pay_chips` (permissionless, TEE) moves each seat's share with a plain SPL transfer, signed by the vault PDA, into the seat's ATA. For most players that is a **Magic ATA**, created first by eSPL `EnsureMagicAtaDestination`. Then `ChipPayout` is committed and undelegated with `paid = true` and the amounts.
+  5. Players withdraw with eSPL's shuttle flow: `withdrawSpl(…, { magicAtaSource })`, one base signature.
+  6. `cancel_table` refunds through eSPL `WithdrawSplTokens`, signed by the vault.
+- **Finding: the ER shows a read-only copy of a base ATA at the same address.**
+  - A wallet with a base CHIP ATA (every player, since they paid from it) has that account visible on the TEE at the canonical ATA address. It reads as a normal token account but is not writable.
+  - The first `pay_chips` treated it as "already on the ER" and failed with `Account is immutable`.
+  - A program can't tell that copy from a delegated eATA's projection. So `pay_chips(er_ready)` takes a bitmask. The SDK sets a bit only when the seat's eATA is delegated on base; every other seat gets a Magic ATA.
+  - A bit set for a read-only copy fails the transaction (seen on devnet).
+  - A cleared bit on a delegated eATA was not tried.
+  - Either way the destination is the seat owner's canonical ATA address.
+  - The SDK's `chipTeeAccount` uses `isMagicAtaTokenAccount` and the base eATA owner for the same reason. It reports a read-only copy as 0 instead of as TEE winnings, and picks the right withdrawal builder.
+- **Stale TEE binary, again.** Right after the CHIP deploy, a game's `settle` failed on the TEE with Anchor `3008`. The same transaction succeeded on the same table a couple of minutes later, once the TEE's ProgramData showed the new deploy slot (see the milestone 4 finding).
+- **MagicSVM** (`tests/chips.rs`, 4 tests).
+  - The tests cover:
+    - the faucet;
+    - escrow on create and join;
+    - start, deal and betting;
+    - a 12-feed settle with `ChipPayout`;
+    - `pay_chips` into delegated player eATAs;
+    - the cancel refund through eSPL.
+  - Not covered: MagicSVM 0.3.1 can't run the Magic ATA path (it lacks the magic program's `CreateMagicAta`), so that path is verified only on devnet.
+- **Devnet end to end** (`npm run e2e:chips`, evidence in `scripts/e2e-chips-results.json`): all 15 checks pass.
+  - Table `5270990385522884996`, 4 × 24 CHIP. The bots finished at 23, 49, 12 and 12 CHIP.
+  - Settle: 12 feeds plus `ChipPayout`, 33 accounts, 126,527 CU (`3twa6wH3…`).
+  - Payout: `pay_chips` into four Magic ATAs (`2hpjnhBF…`).
+  - Privacy: Alice can't read Bob's TEE balance, and an anonymous client can't read the vault's.
+  - `submit_leaderboard` rejects the table with `WrongTableKind`.
+  - Withdrawals landed on base within seconds, and CHIP net across the table is 0.
+- **Program upgrade.** It is now 771,080 bytes, deployed at slot 534849935 (`4fHWVxD4…`).
+- **Frontend.** The lobby has a SOL / CHIP choice. The header shows CHIP balances, a faucet button, and a "withdraw N CHIP" button when the TEE holds winnings. Browser bots take their buy-in from the faucet. Amounts are shown in the table's currency.
+  - Verified with the burner wallet in the built-in browser. Vs-bots table `3499938009564703626`: Lyra won 52 CHIP, and the header's withdraw moved the burner's 7 CHIP back to base (976 → 983).
+- **Known limitations.**
+  - **Delegation griefing.** eSPL `DelegateEphemeralAta` needs only a payer, so anyone can delegate a Waiting table's vault eATA to another validator.
+    - `start_game` then refuses, because the escrow is not on the table's TEE.
+    - `cancel_table` can't refund until the eATA is back on base, and undelegating requires the vault PDA's signature.
+    - No CHIP can be taken, but they stay locked until the program gains an instruction that undelegates the eATA through eSPL.
+  - **Leaderboard.** CHIP tables are excluded from the SOAR leaderboard, whose scores are SOL.
+
+## Milestone 8 — USDC tables played with CHIP, config, multisig (2026-12-19/20, devnet only)
+
+User decisions: buy-ins in devnet USDC, betting in a dedicated CHIP token through eSPL ("CHIP + USDC");
+fixed-limit kept (24 units, ≤ 21 contributed, no all-in, no side pots); commission configurable, 0% on devnet;
+2-of-3 multisig with devnet test keys; no mainnet, real USDC or real-money play without explicit approval.
+
+- **IDs, all checked on chain or in an official package, none guessed.**
+  - USDC devnet `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` (Circle docs). `usdc-setup.ts` checks it:
+    SPL Token program `TokenkegQ…`, 6 decimals, initialized. Mainnet `EPjFWdd5…Dt1v` is in the SDK but unused.
+  - CHIP `9TsJcEBW75c2aZAtYQuTYj6wjEVExRJoHeikwBUUjFki`: 6 decimals, mint authority PDA `["chip-mint"]`, no freeze
+    authority (checked by the setup script). eSPL CHIP vault `2S8XFvmd…Z1h1`, ATA `FiFT2epT…1H6Y`.
+  - Config PDA `CTcXFPPPWHSJRrGGYV4hUVMR8cuYcM8i1KPzp6A9XZFb`: USDC + CHIP, 0.5 USDC min = max, 0 bps, treasury
+    default, validator `MTEWGuqx…xzo`. Created by the upgrade authority (`init_config` reads ProgramData).
+  - Squads v4 `SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf`, the `PROGRAM_ID` exported by `@sqds/multisig` 2.1.4,
+    confirmed deployed and executable on devnet.
+  - Token logos: CoinGecko's image CDN, URLs from `api.coingecko.com/api/v3/coins/markets` (`app/lib/logos.ts`).
+- **Design.** USDC never leaves base: create/join transfer the buy-in into the vault PDA's USDC ATA and mint
+  24 CHIP into the seat's stack PDA ATA. `delegate_chips(0–4)` moves each stack (and the pot, index 4) into an
+  eSPL eATA delegated to the configured validator. `act` moves only the new contribution (accounting uses
+  `Table.chips_in`, so CHIP donated to a stack changes nothing). `settle` fills the `TokenPayout` record;
+  `pay_chips` (TEE) catches up antes/timeouts, splits the CHIP pot (remainder to the lowest winning seat),
+  computes USDC with `payouts_after_rake`, checks Σ USDC + rake = 4 × buy-in and Σ CHIP = 96, then commits and
+  undelegates the record. `claim_usdc(seat)` on base pays from escrow once per seat (seat 4 = treasury's rake).
+- **0.5 USDC = 24 units.** 500,000 base units → 1 unit = 20,833; the 8 leftover base units per seat are always
+  refunded with the stack. 1 unit = 1 CHIP (1,000,000 CHIP base units).
+- **Void.** A game unsettled `VOID_AFTER_SECS` (3,600 s) after `start_game` can be settled by anyone as void:
+  every seat gets its whole buy-in back. Pause (`set_paused`, admin only) blocks new tables and starts and lets
+  anyone cancel a waiting table at once; it never blocks refunds or claims.
+- **Void before `deal` (found on devnet, fixed).** The TEE refuses a transaction that lists a missing account as
+  writable ("Immutable account … has been modified" → `InvalidWritableAccount`); MagicSVM does not. The hand
+  permissions only exist after `deal`, so `settle`'s four permissions are now `Option`, and the SDK passes the
+  ones that exist on the TEE. Devnet table `8246645658199083218` then voided and refunded 4 × 0.5 USDC.
+- **MagicSVM** (`tests/tokens.rs`, 13 tests, all pass). Includes the spec's bet-2-fold → 22 units case,
+  commission, a full 12-feed showdown, cancel + burn, griefed eATA, two void paths, demo tables, config
+  authority, wrong mint, pause, validator pinning.
+  - Artifact: in MagicSVM 0.3.1 an undelegated account keeps its delegation metadata on base and the next base
+    write re-delegates it, so tests close the record's metadata after `pay_chips`. The real validator doesn't.
+- **Devnet end to end** (`npm run e2e:usdc`, `scripts/e2e-usdc-results.json`): **34/34 checks pass.**
+  - Game 1 `3573334099110645030`: the seat that bet 2 units and folded has exactly 22 CHIP = 0.458341 USDC.
+    Pot 7 to Carol. Every wallet moved by exactly (claimed − 0.5 USDC), escrow empty.
+  - Games 2 `6459018849301854172` and 3 `8114845598543572246`: strategy bots (aggressive, conservative,
+    bluffing, default), one seat sitting out a turn each, both reached a real showdown. Pots 8 and 10.
+  - Refused: second deposit, act out of turn, claim before settlement, second claim, claiming another seat,
+    non-host cancel before 10 min, deposit without USDC, new table while paused, pause by a non-admin.
+  - Cancel: both depositors refunded to the base unit, their CHIP burned, escrow empty.
+  - Costs (devnet SOL, measured): dealer ≈0.0380 per game, host ≈0.0071, each joiner ≈0.0013.
+  - Bug found and fixed in the script only: `.map(formatUsdc)` passed the array index as the decimals. Checks
+    compare raw integers, so no result changed; the recorded amounts were rewritten from the on-chain records.
+- **Through the app** (localhost, burner wallet, table `4890382078295975138`): deposit and table creation from
+  the lobby, three script players joined, the page's dealer delegated and dealt, the burner bet/called with its
+  session key (0 popups), won the 16-CHIP pot at the market showdown and clicked **Claim 0.6875 USDC**: its
+  balance went 0.1 → 0.7875. The three others claimed; claimed = 0b1111, escrow 0, amounts sum to 2,000,000.
+- **Multisig** (`scripts/multisig-setup.ts`, `scripts/multisig-results.json`, 6/6): 2-of-3 multisig
+  `7XJEjRfG…a8Q`, vault `9a1SYqWG…PHkt` is now the config admin. The dev wallet alone is refused; one approval
+  can't execute; dev + key A paused; keys A + B (no dev wallet) unpaused. The test keys are in gitignored
+  `bots/keys/msig-*.json`. The **program upgrade authority was not moved** (still the dev wallet).
+- **Known limitations.**
+  - CHIP of a cancelled table that already reached eSPL stays in program-owned eATAs (worthless; the USDC is
+    refunded on base).
+  - Stack and pot ATA rent (~0.002 SOL each) is not reclaimed.
+  - With commission > 0, the winner gets the whole CHIP pot and the rake comes off their USDC.
+  - A permanently dead TEE can't be recovered on chain: the void needs `settle` to run on the TEE.
+  - Phantom / Backpack / Solflare have not been driven end to end (burner wallet only).
