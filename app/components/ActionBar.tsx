@@ -46,9 +46,7 @@ export function ActionBar({
           )}
           {myTurn && table.raises > 0 && <span className="text-ink-400"> · {table.raises}/3 raises</span>}
         </span>
-        <span className="text-[10px] text-ink-400">
-          {hasSession ? "⚡ signed by your session key — no popups" : "no session key: actions need a wallet signature"}
-        </span>
+        {!hasSession && <span className="text-[10px] text-ink-400">no session key: actions need a wallet signature</span>}
       </div>
       <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
         {order.map((a) => {
@@ -59,7 +57,7 @@ export function ActionBar({
               key={a}
               disabled={!ok || !!busy}
               onClick={() => onAct(a)}
-              className={`${ok ? "" : "hidden sm:block"} rounded-2xl py-3.5 text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
+              className={`${ok ? "flex" : "hidden sm:flex"} flex-wrap items-center justify-center gap-x-1 leading-tight px-1.5 rounded-2xl py-3.5 text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
                 !ok
                   ? "border border-white/[0.06] text-ink-400"
                   : primary
@@ -70,7 +68,7 @@ export function ActionBar({
               } ${busy === a ? "animate-pulse" : ""}`}
             >
               {LABEL[a]}
-              {ok && amount(a) && <span className="num ml-1 font-normal opacity-80">{amount(a)}</span>}
+              {ok && amount(a) && <span className="num font-normal opacity-80">{amount(a)}</span>}
             </button>
           );
         })}
