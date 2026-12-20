@@ -1,5 +1,7 @@
 // Permissionless game driver: looks at the table and performs the next step nobody owns
-// (start → deal → open betting → settle → payout fallback). Anyone may call it; every step is
+// (start → deal → open betting → settle → payout fallback on a SOL table, pay_chips on a USDC
+// table; a game stuck for VOID_AFTER_SECS is voided). Claiming USDC is each player's own click
+// (`claimUsdc`), not the driver's. Anyone may call it; every step is
 // guarded on-chain, so racing drivers only waste a failed transaction.
 import { MarketHoldemClient, Where } from "./client";
 import { tablePda } from "./pda";
@@ -11,11 +13,15 @@ export type Step =
   | "redeal"
   | "open_betting"
   | "settle"
+  | "pay_chips"
+  | "void"
   | "claim_payout"
   | "wait"
   | "done";
 
 const VRF_RETRY_SLOTS = 15_000n;
+/** programs/market_holdem/src/state.rs `VOID_AFTER_SECS`. */
+export const VOID_AFTER_SECS = 3600;
 
 export interface AdvanceResult {
   step: Step;
@@ -37,6 +43,18 @@ export async function advance(client: MarketHoldemClient, tableId: bigint, opts:
       const r = await client.startGame(tableId);
       return { step: "start", sig: r.started ? r.sigs.at(-1) : undefined, table };
     }
+    if (t.phaseName === "Settled" && t.kind === "demo") return { step: "done", table };
+    if (t.phaseName === "Settled" && t.kind === "usdc") {
+      // CHIP is settled on the TEE, by anyone, once settle's commit has landed; then each seat
+      // claims its USDC on base
+      const c = await client.fetchPayout(tablePda(tableId));
+      if (!c || c.paid) return { step: "done", table };
+      if (c.where === "tee" && c.settled) {
+        const sig = await client.payChips(tableId);
+        return { step: "pay_chips", sig: sig ?? undefined, table };
+      }
+      return { step: "wait", table };
+    }
     if (t.phaseName === "Settled") {
       const vault = await client.vaultBalance(tableId);
       if (vault === 0) return { step: "done", table };
@@ -47,7 +65,9 @@ export async function advance(client: MarketHoldemClient, tableId: bigint, opts:
     if (t.phaseName === "Cancelled") return { step: "done", table };
     return { step: "wait", table };
   }
-  // On the TEE.
+  // On the TEE. A game that never finished (VRF, crank or feeds gone) is voided after an hour.
+  const stuck = t.startedAt > 0 && Date.now() / 1000 >= t.startedAt + VOID_AFTER_SECS + 5;
+  if (stuck && t.phaseName !== "Settled") return { step: "void", sig: await client.settle(tableId), table };
   if (t.phaseName === "Dealing" && !t.dealt) {
     if (!t.vrfPending) return { step: "deal", sig: await client.deal(tableId), table };
     const slot = BigInt(await (await client.tee()).getSlot("confirmed"));

@@ -44,8 +44,9 @@ export const actionEscrowPda = (table: PublicKey) => escrowPdaFromEscrowAuthorit
 
 export const magicFeeVault = (validator: PublicKey) => magicFeeVaultPdaFromValidator(validator);
 
-export const delegationPdas = (account: PublicKey) => ({
-  buffer: delegateBufferPdaFromDelegatedAccountAndOwnerProgram(account, PROGRAM_ID),
+/** Delegation PDAs of `account`; its buffer lives under the program that owns it (ours by default). */
+export const delegationPdas = (account: PublicKey, ownerProgram: PublicKey = PROGRAM_ID) => ({
+  buffer: delegateBufferPdaFromDelegatedAccountAndOwnerProgram(account, ownerProgram),
   record: delegationRecordPdaFromDelegatedAccount(account),
   metadata: delegationMetadataPdaFromDelegatedAccount(account),
 });

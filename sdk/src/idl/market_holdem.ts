@@ -61,6 +61,25 @@ export type MarketHoldem = {
         {
           "name": "sessionToken",
           "optional": true
+        },
+        {
+          "name": "stack",
+          "optional": true
+        },
+        {
+          "name": "stackAta",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "potAta",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "tokenProgram",
+          "optional": true,
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         }
       ],
       "args": [
@@ -248,8 +267,10 @@ export type MarketHoldem = {
     {
       "name": "cancelTable",
       "docs": [
-        "Refund everyone if the table never filled. Host: any time while waiting.",
-        "Anyone: after `CANCEL_TIMEOUT_SECS`. Remaining accounts: (wallet, hand) per seat, in order."
+        "Refund everyone if the table never started. Host: any time while waiting. Anyone: after",
+        "`CANCEL_TIMEOUT_SECS`, or at once while new games are paused. Remaining accounts: (wallet,",
+        "hand) per seat, in order; (wallet, hand, token ATA) on a token table, which also passes",
+        "the optional token accounts. Demo tables have nothing to refund but the hands' rent."
       ],
       "discriminator": [
         242,
@@ -264,7 +285,32 @@ export type MarketHoldem = {
       "accounts": [
         {
           "name": "caller",
+          "docs": [
+            "Pays for any token ATA a player closed since joining."
+          ],
+          "writable": true,
           "signer": true
+        },
+        {
+          "name": "config",
+          "docs": [
+            "Read for `paused` (a pause lets anyone cancel at once)."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
         },
         {
           "name": "table",
@@ -314,6 +360,30 @@ export type MarketHoldem = {
         {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
+        },
+        {
+          "name": "mint",
+          "optional": true
+        },
+        {
+          "name": "vaultAta",
+          "writable": true,
+          "optional": true
+        },
+        {
+          "name": "tokenProgram",
+          "optional": true,
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associatedTokenProgram",
+          "optional": true,
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "chipMint",
+          "writable": true,
+          "optional": true
         }
       ],
       "args": []
@@ -365,25 +435,150 @@ export type MarketHoldem = {
       "args": []
     },
     {
-      "name": "createTable",
+      "name": "claimUsdc",
       "docs": [
-        "Create a table; the host takes seat 0 and deposits the buy-in into the vault."
+        "Base layer, after `pay_chips` reached base: send seat `seat` (0–3; 4 = the treasury's",
+        "commission) its USDC from the escrow, once. Anyone may call it; the USDC only goes to",
+        "that seat's own wallet."
       ],
       "discriminator": [
-        214,
-        142,
+        43,
         131,
-        250,
-        242,
-        83,
-        135,
-        185
+        9,
+        102,
+        229,
+        140,
+        91,
+        141
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "docs": [
+            "Pays for the recipient's ATA if it has none."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "payout",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "payout.table",
+                "account": "tokenPayout"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "payout.table",
+                "account": "tokenPayout"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vaultAta",
+          "writable": true
+        },
+        {
+          "name": "recipient"
+        },
+        {
+          "name": "recipientAta",
+          "writable": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associatedTokenProgram",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "seat",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "createDemoTable",
+      "docs": [
+        "A practice table for virtual credits: every seat starts with the same 24 credits and no",
+        "stake is escrowed (players still pay rent and fees in SOL). Joined with `join_table`."
+      ],
+      "discriminator": [
+        182,
+        120,
+        96,
+        59,
+        73,
+        34,
+        52,
+        80
       ],
       "accounts": [
         {
           "name": "host",
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
         },
         {
           "name": "table",
@@ -453,6 +648,464 @@ export type MarketHoldem = {
               }
             ]
           }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "tableId",
+          "type": "u64"
+        },
+        {
+          "name": "marketSecs",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "createTable",
+      "docs": [
+        "Create a table; the host takes seat 0 and deposits the buy-in into the vault."
+      ],
+      "discriminator": [
+        214,
+        142,
+        131,
+        250,
+        242,
+        83,
+        135,
+        185
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "table",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  98,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "tableId"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table"
+              }
+            ]
+          }
+        },
+        {
+          "name": "hand",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  97,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table"
+              },
+              {
+                "kind": "account",
+                "path": "host"
+              }
+            ]
+          }
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "tableId",
+          "type": "u64"
+        },
+        {
+          "name": "buyIn",
+          "type": "u64"
+        },
+        {
+          "name": "marketSecs",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "createTokenTable",
+      "docs": [
+        "`create_table` for USDC: the buy-in goes into the vault's USDC ATA (where it stays until",
+        "claimed or refunded) and mints the host's 24 CHIP stack. The commission terms are copied",
+        "from the config."
+      ],
+      "discriminator": [
+        93,
+        97,
+        232,
+        210,
+        130,
+        3,
+        65,
+        179
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "table",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  98,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "tableId"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table"
+              }
+            ]
+          }
+        },
+        {
+          "name": "hand",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  97,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table"
+              },
+              {
+                "kind": "account",
+                "path": "host"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payout",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vaultAta",
+          "docs": [
+            "The USDC escrow: every buy-in until it is claimed or refunded. Never delegated."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "vault"
+              },
+              {
+                "kind": "account",
+                "path": "tokenProgram"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "hostAta",
+          "writable": true
+        },
+        {
+          "name": "chipMint",
+          "writable": true
+        },
+        {
+          "name": "chipMintAuthority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  105,
+                  112,
+                  45,
+                  109,
+                  105,
+                  110,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "stack",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  99,
+                  107
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table"
+              },
+              {
+                "kind": "account",
+                "path": "host"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stackAta",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "stack"
+              },
+              {
+                "kind": "account",
+                "path": "tokenProgram"
+              },
+              {
+                "kind": "account",
+                "path": "chipMint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associatedTokenProgram",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
         },
         {
           "name": "systemProgram",
@@ -942,10 +1595,341 @@ export type MarketHoldem = {
       ]
     },
     {
+      "name": "delegateChips",
+      "docs": [
+        "Once a token table is full: put one CHIP account into eSPL on the configured validator.",
+        "`index` 0–3 is that seat's stack (its 24 CHIP are deposited into the stack's eATA, which",
+        "is then delegated); 4 is the pot (the vault's empty CHIP eATA). The call that completes",
+        "all five also delegates the table's `TokenPayout`. Permissionless and idempotent; all five",
+        "must be done before `start_game`. If someone else created or delegated one of these eATAs",
+        "first, it fails with `ChipsGriefed`: cancel the table (every USDC is refunded)."
+      ],
+      "discriminator": [
+        188,
+        145,
+        170,
+        18,
+        159,
+        250,
+        172,
+        212
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "table",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  98,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table.table_id",
+                "account": "table"
+              }
+            ]
+          }
+        },
+        {
+          "name": "bufferPayout",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "payout"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                241,
+                245,
+                105,
+                229,
+                225,
+                235,
+                51,
+                241,
+                70,
+                176,
+                151,
+                248,
+                117,
+                29,
+                219,
+                193,
+                202,
+                137,
+                125,
+                35,
+                24,
+                78,
+                140,
+                136,
+                247,
+                53,
+                181,
+                78,
+                124,
+                234,
+                39,
+                173
+              ]
+            }
+          }
+        },
+        {
+          "name": "delegationRecordPayout",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "payout"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegationProgram"
+            }
+          }
+        },
+        {
+          "name": "delegationMetadataPayout",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  45,
+                  109,
+                  101,
+                  116,
+                  97,
+                  100,
+                  97,
+                  116,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "payout"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegationProgram"
+            }
+          }
+        },
+        {
+          "name": "payout",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vaultOrStack"
+        },
+        {
+          "name": "ownerAta",
+          "writable": true
+        },
+        {
+          "name": "ownerEata",
+          "writable": true
+        },
+        {
+          "name": "chipMint"
+        },
+        {
+          "name": "esplVault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "table.chip_mint",
+                "account": "table"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                6,
+                128,
+                200,
+                234,
+                115,
+                202,
+                172,
+                225,
+                29,
+                240,
+                193,
+                184,
+                192,
+                229,
+                47,
+                173,
+                17,
+                234,
+                44,
+                108,
+                0,
+                194,
+                128,
+                125,
+                224,
+                239,
+                6,
+                229,
+                135,
+                199,
+                95,
+                71
+              ]
+            }
+          }
+        },
+        {
+          "name": "esplVaultAta",
+          "writable": true
+        },
+        {
+          "name": "eataBuffer",
+          "writable": true
+        },
+        {
+          "name": "eataRecord",
+          "writable": true
+        },
+        {
+          "name": "eataMetadata",
+          "writable": true
+        },
+        {
+          "name": "esplProgram",
+          "address": "SPLxh1LVZzEkX99H6rqYizhytLWPZVV296zyYDPagv2"
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associatedTokenProgram",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "ownerProgram",
+          "address": "HHWJR3BN8EHdDfPtbGg3SQjxtrWHnqBAfBArMegkiRCQ"
+        },
+        {
+          "name": "delegationProgram",
+          "address": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "index",
+          "type": "u8"
+        }
+      ]
+    },
+    {
       "name": "delegateHand",
       "docs": [
-        "Delegate one seat's `Hand` to the ER validator given as remaining account 0 (the TEE).",
-        "Permissionless once the table is full."
+        "Delegate one seat's `Hand` to the ER validator given as remaining account 0, which must be",
+        "the configured one (the TEE). Permissionless once the table is full."
       ],
       "discriminator": [
         67,
@@ -962,6 +1946,24 @@ export type MarketHoldem = {
           "name": "payer",
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
         },
         {
           "name": "table",
@@ -1141,9 +2143,68 @@ export type MarketHoldem = {
       ]
     },
     {
+      "name": "initConfig",
+      "docs": [
+        "Create the program config. Only the program's upgrade authority can, once."
+      ],
+      "discriminator": [
+        23,
+        235,
+        115,
+        232,
+        168,
+        96,
+        1,
+        231
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "programData"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "configArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "joinTable",
       "docs": [
-        "Take the next free seat and deposit the buy-in."
+        "Take the next free seat and deposit the buy-in (SOL tables), or just sit down (demo)."
       ],
       "discriminator": [
         14,
@@ -1160,6 +2221,24 @@ export type MarketHoldem = {
           "name": "player",
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
         },
         {
           "name": "table",
@@ -1239,6 +2318,245 @@ export type MarketHoldem = {
       "args": []
     },
     {
+      "name": "joinTokenTable",
+      "docs": [
+        "`join_table` for a token table: the same deposit, the same 24 CHIP. One seat per wallet",
+        "(the hand and stack accounts are per wallet and created here, so a second join fails)."
+      ],
+      "discriminator": [
+        31,
+        200,
+        236,
+        122,
+        114,
+        184,
+        154,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "player",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "table",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  97,
+                  98,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table.table_id",
+                "account": "table"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table"
+              }
+            ]
+          }
+        },
+        {
+          "name": "hand",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  104,
+                  97,
+                  110,
+                  100
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table"
+              },
+              {
+                "kind": "account",
+                "path": "player"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vaultAta",
+          "writable": true
+        },
+        {
+          "name": "playerAta",
+          "writable": true
+        },
+        {
+          "name": "chipMint",
+          "writable": true
+        },
+        {
+          "name": "chipMintAuthority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  105,
+                  112,
+                  45,
+                  109,
+                  105,
+                  110,
+                  116
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "stack",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  116,
+                  97,
+                  99,
+                  107
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table"
+              },
+              {
+                "kind": "account",
+                "path": "player"
+              }
+            ]
+          }
+        },
+        {
+          "name": "stackAta",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "stack"
+              },
+              {
+                "kind": "account",
+                "path": "tokenProgram"
+              },
+              {
+                "kind": "account",
+                "path": "chipMint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associatedTokenProgram",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "openBetting",
       "docs": [
         "Snapshot the oracle start price of every dealt token, collect antes, open round 1 and start",
@@ -1303,6 +2621,127 @@ export type MarketHoldem = {
         {
           "name": "hydraProgram",
           "address": "eHyd5BU8QffvHi4GnXwxrK4WpS7pM2x9UGKHBWii7mf"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "payChips",
+      "docs": [
+        "Pay a settled token table's CHIP on the ER: what antes and timeouts still owe moves to",
+        "the pot, the pot goes to the winners' stacks (back to everyone on a void), and the USDC",
+        "each seat may claim is fixed in `TokenPayout`, which is committed to base. Permissionless;",
+        "once per table."
+      ],
+      "discriminator": [
+        145,
+        249,
+        86,
+        253,
+        137,
+        64,
+        238,
+        14
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "payout",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "payout.table",
+                "account": "tokenPayout"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "payout.table",
+                "account": "tokenPayout"
+              }
+            ]
+          }
+        },
+        {
+          "name": "potAta",
+          "docs": [
+            "The pot (the vault's delegated CHIP eATA, materialized at its canonical ATA)."
+          ],
+          "writable": true
+        },
+        {
+          "name": "stack0"
+        },
+        {
+          "name": "stack1"
+        },
+        {
+          "name": "stack2"
+        },
+        {
+          "name": "stack3"
+        },
+        {
+          "name": "stackAta0",
+          "writable": true
+        },
+        {
+          "name": "stackAta1",
+          "writable": true
+        },
+        {
+          "name": "stackAta2",
+          "writable": true
+        },
+        {
+          "name": "stackAta3",
+          "writable": true
+        },
+        {
+          "name": "tokenProgram",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "magicProgram",
+          "address": "Magic11111111111111111111111111111111111111"
+        },
+        {
+          "name": "magicContext",
+          "writable": true,
+          "address": "MagicContext1111111111111111111111111111111"
         }
       ],
       "args": []
@@ -1473,6 +2912,111 @@ export type MarketHoldem = {
       ]
     },
     {
+      "name": "setConfig",
+      "docs": [
+        "Admin (the multisig): change the settings. Running tables keep the terms they started with."
+      ],
+      "discriminator": [
+        108,
+        158,
+        154,
+        175,
+        212,
+        98,
+        52,
+        66
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "args",
+          "type": {
+            "defined": {
+              "name": "configArgs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "setPaused",
+      "docs": [
+        "Admin (the multisig): emergency pause of new tables, joins and starts. Refunds, settlement,",
+        "payouts and withdrawals keep working; while paused anyone may cancel a waiting table."
+      ],
+      "discriminator": [
+        91,
+        60,
+        125,
+        192,
+        176,
+        225,
+        166,
+        218
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "paused",
+          "type": "bool"
+        }
+      ]
+    },
+    {
       "name": "settle",
       "docs": [
         "Settle a finished hand. Permissionless (bots and clients call it on `ShowdownReached`):",
@@ -1630,7 +3174,11 @@ export type MarketHoldem = {
         },
         {
           "name": "permission0",
+          "docs": [
+            "created (a game voided before `deal`): the ER rejects a missing writable account."
+          ],
           "writable": true,
+          "optional": true,
           "pda": {
             "seeds": [
               {
@@ -1696,6 +3244,7 @@ export type MarketHoldem = {
         {
           "name": "permission1",
           "writable": true,
+          "optional": true,
           "pda": {
             "seeds": [
               {
@@ -1761,6 +3310,7 @@ export type MarketHoldem = {
         {
           "name": "permission2",
           "writable": true,
+          "optional": true,
           "pda": {
             "seeds": [
               {
@@ -1826,6 +3376,7 @@ export type MarketHoldem = {
         {
           "name": "permission3",
           "writable": true,
+          "optional": true,
           "pda": {
             "seeds": [
               {
@@ -1899,7 +3450,8 @@ export type MarketHoldem = {
         },
         {
           "name": "crank",
-          "writable": true
+          "writable": true,
+          "optional": true
         },
         {
           "name": "hydraProgram",
@@ -1926,6 +3478,33 @@ export type MarketHoldem = {
                   97,
                   117,
                   108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "table"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payout",
+          "docs": [
+            "Token tables only: the delegated `TokenPayout` record that receives the result."
+          ],
+          "writable": true,
+          "optional": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  97,
+                  121,
+                  111,
+                  117,
                   116
                 ]
               },
@@ -1969,6 +3548,24 @@ export type MarketHoldem = {
           "name": "payer",
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
         },
         {
           "name": "bufferTable",
@@ -2156,6 +3753,92 @@ export type MarketHoldem = {
       ]
     },
     {
+      "name": "submitLeaderboard",
+      "docs": [
+        "Base layer, permissionless: record a winner's net profit on the SOAR leaderboard. The",
+        "winner must have a SOAR player profile registered for it; each (table, seat) counts once."
+      ],
+      "discriminator": [
+        106,
+        214,
+        152,
+        244,
+        46,
+        76,
+        148,
+        251
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "table"
+        },
+        {
+          "name": "receipt",
+          "writable": true
+        },
+        {
+          "name": "soarAuth",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  115,
+                  111,
+                  97,
+                  114,
+                  45,
+                  97,
+                  117,
+                  116,
+                  104
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "soarPlayer"
+        },
+        {
+          "name": "soarGame",
+          "address": "FXA2JiRszNQL3QuS86LH5hmaCQAnnoCxhvQrjtBp4xao"
+        },
+        {
+          "name": "soarLeaderboard",
+          "address": "DFwvCmjhWsD5LDGnsynnTpqYsp2TSrU6SQGUNtsn1d98"
+        },
+        {
+          "name": "soarPlayerScores",
+          "writable": true
+        },
+        {
+          "name": "soarTopEntries",
+          "writable": true,
+          "address": "A9k4s21TAneZhmYjCmisaLwPyhNUWtEbFZopXAq8m1DB"
+        },
+        {
+          "name": "soarProgram",
+          "address": "SoarNNzwQHMwcfdkdLc6kvbkoMSxcHy89gTHrjhJYkk"
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "seat",
+          "type": "u8"
+        }
+      ]
+    },
+    {
       "name": "tick",
       "docs": [
         "Hydra crank only. If the seat to act ran out of time, check for it when free, else fold.",
@@ -2205,6 +3888,19 @@ export type MarketHoldem = {
   ],
   "accounts": [
     {
+      "name": "config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
       "name": "hand",
       "discriminator": [
         51,
@@ -2218,6 +3914,19 @@ export type MarketHoldem = {
       ]
     },
     {
+      "name": "scoreReceipt",
+      "discriminator": [
+        86,
+        32,
+        119,
+        197,
+        10,
+        174,
+        67,
+        24
+      ]
+    },
+    {
       "name": "table",
       "discriminator": [
         34,
@@ -2228,6 +3937,19 @@ export type MarketHoldem = {
         129,
         230,
         112
+      ]
+    },
+    {
+      "name": "tokenPayout",
+      "discriminator": [
+        13,
+        248,
+        89,
+        122,
+        143,
+        58,
+        179,
+        105
       ]
     }
   ],
@@ -2256,6 +3978,32 @@ export type MarketHoldem = {
         153,
         35,
         10
+      ]
+    },
+    {
+      "name": "chipsSettled",
+      "discriminator": [
+        48,
+        176,
+        132,
+        207,
+        205,
+        33,
+        246,
+        82
+      ]
+    },
+    {
+      "name": "configUpdated",
+      "discriminator": [
+        40,
+        241,
+        230,
+        122,
+        11,
+        19,
+        198,
+        194
       ]
     },
     {
@@ -2308,6 +4056,19 @@ export type MarketHoldem = {
         189,
         68,
         98
+      ]
+    },
+    {
+      "name": "leaderboardScore",
+      "discriminator": [
+        131,
+        156,
+        108,
+        137,
+        127,
+        64,
+        35,
+        63
       ]
     },
     {
@@ -2399,6 +4160,19 @@ export type MarketHoldem = {
         213,
         187,
         147
+      ]
+    },
+    {
+      "name": "usdcClaimed",
+      "discriminator": [
+        213,
+        24,
+        255,
+        203,
+        163,
+        162,
+        154,
+        137
       ]
     }
   ],
@@ -2557,6 +4331,86 @@ export type MarketHoldem = {
       "code": 6030,
       "name": "marketRunning",
       "msg": "The market is still running: showdown is not due yet"
+    },
+    {
+      "code": 6031,
+      "name": "noWinToRecord",
+      "msg": "This seat did not win anything to record"
+    },
+    {
+      "code": 6032,
+      "name": "wrongTableKind",
+      "msg": "This instruction is for another kind of table (SOL, token or demo)"
+    },
+    {
+      "code": 6033,
+      "name": "badTokenAccounts",
+      "msg": "Token accounts missing or wrong"
+    },
+    {
+      "code": 6034,
+      "name": "tokensNotDelegated",
+      "msg": "The token escrow is not delegated to the table's validator"
+    },
+    {
+      "code": 6035,
+      "name": "tokensAlreadyPaid",
+      "msg": "This table's tokens were already paid"
+    },
+    {
+      "code": 6036,
+      "name": "paused",
+      "msg": "New games are paused"
+    },
+    {
+      "code": 6037,
+      "name": "notAdmin",
+      "msg": "Only the config admin may do this"
+    },
+    {
+      "code": 6038,
+      "name": "notUpgradeAuthority",
+      "msg": "Only the program's upgrade authority may create the config"
+    },
+    {
+      "code": 6039,
+      "name": "badConfig",
+      "msg": "Config values out of range"
+    },
+    {
+      "code": 6040,
+      "name": "wrongValidator",
+      "msg": "Tables must use the validator set in the config"
+    },
+    {
+      "code": 6041,
+      "name": "wrongMint",
+      "msg": "This mint is not the configured table token"
+    },
+    {
+      "code": 6042,
+      "name": "voidTooEarly",
+      "msg": "The game can't be voided yet"
+    },
+    {
+      "code": 6043,
+      "name": "chipsNotReady",
+      "msg": "Not every CHIP stack is in eSPL on the table's validator yet"
+    },
+    {
+      "code": 6044,
+      "name": "chipsGriefed",
+      "msg": "An eSPL account of this table was created or delegated by someone else; cancel the table"
+    },
+    {
+      "code": 6045,
+      "name": "notPaid",
+      "msg": "The CHIP payout has not reached the base layer yet"
+    },
+    {
+      "code": 6046,
+      "name": "alreadyClaimed",
+      "msg": "Already claimed"
     }
   ],
   "types": [
@@ -2659,6 +4513,192 @@ export type MarketHoldem = {
           {
             "name": "turnDeadlineSlot",
             "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "chipsSettled",
+      "docs": [
+        "A token table's CHIP was settled on the ER and the USDC each seat may claim was fixed."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "table",
+            "type": "pubkey"
+          },
+          {
+            "name": "chips",
+            "docs": [
+              "CHIP base units in each seat's stack after the pot was paid out."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                4
+              ]
+            }
+          },
+          {
+            "name": "amounts",
+            "docs": [
+              "USDC base units each seat may claim with `claim_usdc`."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                4
+              ]
+            }
+          },
+          {
+            "name": "rake",
+            "docs": [
+              "USDC commission the treasury may claim (seat index 4)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "voided",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          },
+          {
+            "name": "tokenMint",
+            "type": "pubkey"
+          },
+          {
+            "name": "minTokenBuyIn",
+            "type": "u64"
+          },
+          {
+            "name": "maxTokenBuyIn",
+            "type": "u64"
+          },
+          {
+            "name": "rakeBps",
+            "type": "u16"
+          },
+          {
+            "name": "rakeCap",
+            "type": "u64"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "validator",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "chipMint",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "configArgs",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "tokenMint",
+            "type": "pubkey"
+          },
+          {
+            "name": "minTokenBuyIn",
+            "type": "u64"
+          },
+          {
+            "name": "maxTokenBuyIn",
+            "type": "u64"
+          },
+          {
+            "name": "rakeBps",
+            "type": "u16"
+          },
+          {
+            "name": "rakeCap",
+            "type": "u64"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "validator",
+            "type": "pubkey"
+          },
+          {
+            "name": "chipMint",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "configUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          },
+          {
+            "name": "tokenMint",
+            "type": "pubkey"
+          },
+          {
+            "name": "rakeBps",
+            "type": "u16"
+          },
+          {
+            "name": "rakeCap",
+            "type": "u64"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "validator",
+            "type": "pubkey"
+          },
+          {
+            "name": "chipMint",
+            "type": "pubkey"
           }
         ]
       }
@@ -2778,6 +4818,33 @@ export type MarketHoldem = {
       }
     },
     {
+      "name": "leaderboardScore",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "table",
+            "type": "pubkey"
+          },
+          {
+            "name": "seat",
+            "type": "u8"
+          },
+          {
+            "name": "player",
+            "type": "pubkey"
+          },
+          {
+            "name": "score",
+            "docs": [
+              "Net profit in lamports, as submitted to SOAR."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
       "name": "marketRunStarted",
       "docs": [
         "Betting is over; the market keeps moving until `showdown_at` (unix seconds, ER clock)."
@@ -2875,6 +4942,21 @@ export type MarketHoldem = {
       }
     },
     {
+      "name": "scoreReceipt",
+      "docs": [
+        "Marks a (table, seat) result as submitted, so each win is recorded once."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "score",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
       "name": "sessionTokenV2",
       "type": {
         "kind": "struct",
@@ -2950,6 +5032,13 @@ export type MarketHoldem = {
           {
             "name": "pot",
             "type": "u64"
+          },
+          {
+            "name": "voided",
+            "docs": [
+              "The game timed out and every seat was refunded its buy-in."
+            ],
+            "type": "bool"
           }
         ]
       }
@@ -3200,6 +5289,53 @@ export type MarketHoldem = {
               "Unix time (ER clock) before which the hand cannot reach showdown with ≥2 seats live."
             ],
             "type": "i64"
+          },
+          {
+            "name": "tokenMint",
+            "docs": [
+              "What the table is played for: `Pubkey::default()` = devnet SOL, `escrow::DEMO_CREDITS`",
+              "= virtual demo credits (nothing is escrowed), anything else = the SPL mint of a token",
+              "table (USDC, see `escrow.rs`). Appended fields: tables from older versions don't decode."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "startedAt",
+            "docs": [
+              "Unix time of `start_game` (0 before). Starts the `VOID_AFTER_SECS` clock."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "voided",
+            "docs": [
+              "Set by `settle` when the game was voided and every seat refunded in full."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "chipMint",
+            "docs": [
+              "Token tables: the CHIP mint, and CHIP base units per betting unit (1 CHIP)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "chipUnit",
+            "type": "u64"
+          },
+          {
+            "name": "chipsIn",
+            "docs": [
+              "Token tables: CHIP base units each seat has moved from its stack into the pot so far.",
+              "`act` moves the acting seat's contribution; `pay_chips` catches up antes and timeouts."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                4
+              ]
+            }
           }
         ]
       }
@@ -3235,6 +5371,182 @@ export type MarketHoldem = {
           },
           {
             "name": "buyIn",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tokenPayout",
+      "docs": [
+        "A token table's accounts and result. Created with the table (commission terms copied from",
+        "`Config`), delegated with the CHIP, written by `settle` and `pay_chips` on the ER, committed",
+        "back to base, where `claim_usdc` pays from it."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "table",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "docs": [
+              "USDC."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "chipMint",
+            "type": "pubkey"
+          },
+          {
+            "name": "seats",
+            "type": {
+              "array": [
+                "pubkey",
+                4
+              ]
+            }
+          },
+          {
+            "name": "buyIn",
+            "type": "u64"
+          },
+          {
+            "name": "unit",
+            "docs": [
+              "USDC base units per betting unit, and CHIP base units per betting unit."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "chipUnit",
+            "type": "u64"
+          },
+          {
+            "name": "rakeBps",
+            "type": "u16"
+          },
+          {
+            "name": "rakeCap",
+            "type": "u64"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "chipsReady",
+            "docs": [
+              "Bits 0–3: that seat's stack is in eSPL on the validator; bit 4: the pot."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "settled",
+            "type": "bool"
+          },
+          {
+            "name": "voided",
+            "type": "bool"
+          },
+          {
+            "name": "pot",
+            "docs": [
+              "USDC base units, as on the table (not zeroed by a void)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "totalContrib",
+            "type": {
+              "array": [
+                "u64",
+                4
+              ]
+            }
+          },
+          {
+            "name": "winners",
+            "type": "u8"
+          },
+          {
+            "name": "chipsIn",
+            "docs": [
+              "CHIP base units the seats had moved into the pot when the hand ended."
+            ],
+            "type": {
+              "array": [
+                "u64",
+                4
+              ]
+            }
+          },
+          {
+            "name": "paid",
+            "type": "bool"
+          },
+          {
+            "name": "chips",
+            "type": {
+              "array": [
+                "u64",
+                4
+              ]
+            }
+          },
+          {
+            "name": "amounts",
+            "type": {
+              "array": [
+                "u64",
+                4
+              ]
+            }
+          },
+          {
+            "name": "rake",
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vaultBump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "usdcClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "table",
+            "type": "pubkey"
+          },
+          {
+            "name": "seat",
+            "docs": [
+              "0–3 a seat, 4 the treasury."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "to",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
             "type": "u64"
           }
         ]

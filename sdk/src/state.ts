@@ -49,7 +49,21 @@ export interface TableState {
   marketSecs: number;
   /** Unix seconds (ER clock) before which a hand with ≥2 live seats cannot reach showdown. */
   showdownAt: number;
+  /** Default key = devnet SOL, `DEMO_CREDITS` = demo credits, else the USDC mint. */
+  tokenMint: PublicKey;
+  /** "sol": devnet SOL stakes; "usdc": USDC buy-in played as 24 CHIP; "demo": virtual credits. */
+  kind: TableKind;
+  /** USDC tables: the CHIP mint, CHIP base units per betting unit, CHIP each seat put in so far. */
+  chipMint: PublicKey;
+  chipUnit: bigint;
+  chipsIn: bigint[];
+  /** Unix seconds of start_game (0 before); a game still unsettled an hour later can be voided. */
+  startedAt: number;
+  voided: boolean;
 }
+
+export type TableKind = "sol" | "usdc" | "demo";
+const DEMO = new PublicKey(Buffer.from("market-holdem-demo-credits-only!"));
 
 export interface HandState {
   address: PublicKey;
@@ -114,6 +128,17 @@ export function decodeTable(coder: BorshCoder, address: PublicKey, data: Buffer)
     validator: get(t, "validator"),
     marketSecs: get(t, "market_secs"),
     showdownAt: num(get(t, "showdown_at")),
+    tokenMint: get(t, "token_mint"),
+    kind: (get(t, "token_mint") as PublicKey).equals(PublicKey.default)
+      ? "sol"
+      : (get(t, "token_mint") as PublicKey).equals(DEMO)
+        ? "demo"
+        : "usdc",
+    chipMint: get(t, "chip_mint"),
+    chipUnit: big(get(t, "chip_unit")),
+    chipsIn: get(t, "chips_in").map(big),
+    startedAt: num(get(t, "started_at")),
+    voided: get(t, "voided"),
   };
 }
 

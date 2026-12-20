@@ -6,5 +6,7 @@ export * from "./scoring";
 export * from "./state";
 export * from "./connections";
 export * from "./client";
+export * from "./soar";
+export * from "./usdc";
 export type { MarketHoldem } from "./idl/market_holdem";
 export * from "./driver";
