@@ -1,4 +1,5 @@
 "use client";
+import { PlayerAvatar } from "./PlayerAvatar";
 import { HandState, TOKENS } from "@market-holdem/sdk";
 import { money } from "@/lib/format";
 import type { LiveTable } from "@/lib/hooks";
@@ -14,6 +15,8 @@ const POS = [
 export interface SeatView {
   name: string;
   tag?: string;
+  /** Avatar seed (the seat's address). Every seat gets the same avatar style. */
+  seed?: string;
 }
 
 export function PokerTable({
@@ -89,6 +92,7 @@ export function PokerTable({
                 <TurnRing active={toAct} left={turnSecsLeft} total={turnSecsTotal} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
+                    {filled && view?.seed && <PlayerAvatar seed={view.seed} name={view.name} size={18} />}
                     <span className={`text-sm font-medium truncate ${isMe ? "text-accent" : "text-ink-50"}`}>{filled ? view?.name : "Empty seat"}</span>
                     {view?.tag && filled && <span className="text-[9px] uppercase tracking-wider text-ink-400 border border-ink-600 rounded px-1">{view.tag}</span>}
                   </div>

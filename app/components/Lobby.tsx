@@ -10,15 +10,18 @@ import { myTables } from "@/lib/storage";
 import { fmtPrice, short, stake } from "@/lib/format";
 import { useConnect } from "./ConnectWallet";
 import { TokenGlyph } from "./cards";
-import { Leaderboard } from "./Leaderboard";
 import { useBalance, useUsdc } from "./Header";
 
-const BUY_INS = [0.012, 0.024, 0.048, 0.12];
-type Mode = "practice" | "usdc" | "sol";
+type Mode = "practice" | "usdc";
 const MODES: { mode: Mode; kind: TableKind; title: string; tag: string; blurb: string }[] = [
   { mode: "practice", kind: "demo", title: "Practice", tag: "Free", blurb: "You vs 3 bots with demo credits. Learn the game in a few minutes." },
-  { mode: "usdc", kind: "usdc", title: "Play for USDC", tag: "0.5 devnet USDC", blurb: "Four friends, 24 chips each. Winner takes the pot; everyone claims their USDC after." },
-  { mode: "sol", kind: "sol", title: "Play for SOL", tag: "devnet SOL", blurb: "Bots or friends, with a devnet SOL buy-in you choose." },
+  {
+    mode: "usdc",
+    kind: "usdc",
+    title: "Play for USDC",
+    tag: "0.5 devnet USDC",
+    blurb: "24 chips each, winner takes the pot, everyone claims their USDC after. Open seats fill automatically after a few seconds.",
+  },
 ];
 const LENGTHS = [
   { secs: 60, label: "1 min" },
@@ -28,7 +31,6 @@ const LENGTHS = [
 const FILTERS: { v: TableKind | "all"; label: string }[] = [
   { v: "all", label: "All" },
   { v: "usdc", label: "USDC" },
-  { v: "sol", label: "SOL" },
   { v: "demo", label: "Practice" },
 ];
 const KIND_BADGE: Record<TableKind, string> = { usdc: "USDC", sol: "SOL", demo: "Practice" };
@@ -47,7 +49,6 @@ export function Lobby() {
   }, [reader]);
   const tee = useMemo(() => reader.teeAuth.public_(), [reader]);
   const { prices } = usePrices(tee, 1500);
-  const [buyIn, setBuyIn] = useState(0.024);
   const [secs, setSecs] = useState(180);
   const [showOptions, setShowOptions] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -62,7 +63,8 @@ export function Lobby() {
     const run = async () => {
       while (!stop) {
         const t = await reader.listBaseTables().catch(() => null);
-        if (!stop && t) setOpen(t.filter((x) => x.phaseName === "Waiting" && x.seatCount < 4).sort((a, b) => b.createdAt - a.createdAt));
+        // SOL tables are no longer offered; the program still supports them
+        if (!stop && t) setOpen(t.filter((x) => x.kind !== "sol" && x.phaseName === "Waiting" && x.seatCount < 4).sort((a, b) => b.createdAt - a.createdAt));
         await new Promise((r) => setTimeout(r, 10_000));
       }
     };
@@ -73,9 +75,9 @@ export function Lobby() {
   }, [reader]);
 
   // buy-in in the table's base units: lamports, USDC base units (0.5 USDC → 24 CHIP), or credits
-  const amount = kind === "usdc" ? DEFAULT_USDC_BUY_IN : kind === "demo" ? DEMO_BUY_IN : BigInt(Math.round(buyIn * LAMPORTS_PER_SOL));
+  const amount = kind === "usdc" ? DEFAULT_USDC_BUY_IN : DEMO_BUY_IN;
   const withBots = botsAllowed(kind);
-  const vsBotsCost = (kind === "sol" ? Number(amount) : 0) + botFund(amount, kind) * 3 + DEALER_FUND;
+  const vsBotsCost = botFund(amount, kind) * 3 + DEALER_FUND;
   const solNeeded = (withBots ? vsBotsCost : 0) + 0.02 * LAMPORTS_PER_SOL;
   const solOk = bal !== null && bal >= solNeeded;
   const usdcOk = kind !== "usdc" || (usdc !== null && usdc >= amount);
@@ -125,9 +127,7 @@ export function Lobby() {
   const primary =
     mode === "practice"
       ? { label: "Play now — free", go: () => run("Setting up the table and 3 bots…", async () => (await playVsBots(player!.client, amount, secs, "demo")).tableId) }
-      : mode === "usdc"
-        ? { label: `Deposit ${formatUsdc(amount)} USDC & open a table`, go: () => run("Depositing and opening the table…", async () => (await createTable(player!.client, amount, secs, "usdc")).tableId) }
-        : { label: "Play vs 3 bots", go: () => run("Setting up the table and 3 bots…", async () => (await playVsBots(player!.client, amount, secs, "sol")).tableId) };
+      : { label: `Deposit ${formatUsdc(amount)} USDC & play`, go: () => run("Depositing and opening the table…", async () => (await createTable(player!.client, amount, secs, "usdc")).tableId) };
 
   return (
     <main className="grid-bg flex-1">
@@ -197,9 +197,6 @@ export function Lobby() {
                 Devnet test USDC only.
               </div>
             )}
-            {mode === "sol" && (
-              <Picker label="Buy-in (24 chips)" options={BUY_INS.map((b) => ({ v: b, label: `${b} SOL` }))} value={buyIn} onChange={setBuyIn} />
-            )}
 
             <button onClick={() => setShowOptions((x) => !x)} className="mt-4 text-xs text-ink-400 hover:text-ink-100">
               {showOptions ? "▾" : "▸"} Options · hands last {LENGTHS.find((l) => l.secs === secs)?.label}
@@ -248,19 +245,10 @@ export function Lobby() {
             >
               {busy ?? (player ? primary.label : "Connect a wallet to play")}
             </button>
-            {mode === "sol" && player && (
-              <button
-                disabled={!!busy || !ready}
-                onClick={() => run("Opening the table…", async () => (await createTable(player.client, amount, secs, "sol")).tableId)}
-                className="mt-2 w-full rounded-2xl border border-ink-600 py-3 text-sm text-ink-50 hover:bg-ink-800 disabled:opacity-50"
-              >
-                Open a table for friends instead
-              </button>
-            )}
             <p className="text-[11px] text-ink-400 mt-2 leading-relaxed">
               {mode === "practice" && "One approval: it opens the table, a session key and 3 bots. Unused SOL comes back after the hand."}
-              {mode === "usdc" && "One approval to deposit. Share the table link; the game starts when four players have joined."}
-              {mode === "sol" && `With bots: one approval (${(vsBotsCost / LAMPORTS_PER_SOL).toFixed(3)} SOL; what you don't lose comes back).`}
+              {mode === "usdc" &&
+                "One approval to deposit. Friends can join from the table link; seats still open after a few seconds are filled automatically."}
             </p>
             {err && <div className="mt-3 rounded-xl border border-down/40 bg-down/10 px-3 py-2 text-xs text-down break-words">{err}</div>}
           </section>
@@ -351,7 +339,6 @@ export function Lobby() {
               ))}
             </div>
           </section>
-          <Leaderboard />
         </div>
       </div>
     </main>

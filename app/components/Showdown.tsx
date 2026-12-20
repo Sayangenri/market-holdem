@@ -1,4 +1,5 @@
 "use client";
+import { PlayerAvatar } from "./PlayerAvatar";
 import { useEffect, useState } from "react";
 import { HandState, scoreToPct } from "@market-holdem/sdk";
 import { explorerTx, fmtPct, money, pctChange, stake } from "@/lib/format";
@@ -66,7 +67,8 @@ export function Showdown({
           return (
             <div key={s} className={`rounded-2xl border p-3 ${win ? "winner border-accent bg-accent/[0.05]" : "border-ink-700 bg-ink-900"} ${live(s) ? "" : "opacity-60"}`}>
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium" style={{ color: SEAT_COLORS[s] }}>
+                <span className="flex items-center gap-1.5 text-sm font-medium" style={{ color: SEAT_COLORS[s] }}>
+                  {seatViews[s]?.seed && <PlayerAvatar seed={seatViews[s]!.seed!} name={seatViews[s]!.name} size={18} />}
                   {seatViews[s]?.name}
                 </span>
                 {payout && (

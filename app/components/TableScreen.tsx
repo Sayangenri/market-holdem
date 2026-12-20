@@ -25,6 +25,8 @@ import { ActivityFeed, MagicPanel } from "./Panels";
 import { Showdown } from "./Showdown";
 import { TokenCard } from "./cards";
 import { useConnect } from "./ConnectWallet";
+import { aiOf } from "@/lib/ai";
+import { useAiTick } from "@/lib/useAi";
 
 export function TableScreen({ id }: { id: string }) {
   const tableId = useMemo(() => {
@@ -146,12 +148,17 @@ export function TableScreen({ id }: { id: string }) {
 
   const live = TOKENS.map((t, i) => prices[i]?.raw ?? table?.startPrices[i] ?? 0n);
   const seatViews: SeatView[] = (table?.seats ?? []).map((p, s) => {
-    if (player && p.equals(player.pubkey)) return { name: "You", tag: s === 0 ? "host" : undefined };
+    const seed = p.toBase58();
+    if (player && p.equals(player.pubkey)) return { name: "You", tag: s === 0 ? "host" : undefined, seed };
+    const ai = aiOf(p);
+    // devnet demo: AI seats are shown exactly like other players (see docs/AI_PLAYERS.md)
+    if (ai) return { name: ai.name, tag: s === 0 ? "host" : undefined, seed };
     const bi = helpers.botKeys.indexOf(p.toBase58());
-    if (bi >= 0) return { name: BOT_NAMES[bi % BOT_NAMES.length], tag: `bot · ${BOT_STYLES[bi % BOT_STYLES.length]}` };
-    return { name: short(p), tag: s === 0 ? "host" : undefined };
+    if (bi >= 0) return { name: BOT_NAMES[bi % BOT_NAMES.length], tag: `bot · ${BOT_STYLES[bi % BOT_STYLES.length]}`, seed };
+    return { name: short(p), tag: s === 0 ? "host" : undefined, seed };
   });
   const nameOf = (s: number) => seatViews[s]?.name ?? `Seat ${s + 1}`;
+  const aiTick = useAiTick(table);
   const activity = useActivity(table, nameOf);
 
   if (tableId === null) return <Center>Bad table id.</Center>;
@@ -260,9 +267,19 @@ export function TableScreen({ id }: { id: string }) {
       if (left === 0) return { tone: "live", title: "Everyone's here, starting the game…", detail: "Moving the table to the private rollup and dealing.", actions: null };
       return {
         tone: seated ? "wait" : "action",
-        title: seated ? `Waiting for ${left} more player${left > 1 ? "s" : ""}` : `${table.seatCount} of 4 seated — take a seat`,
+        title: seated
+          ? usdc && aiTick?.status === "waiting" && aiTick.fillInSecs !== undefined
+            ? `Waiting for ${left} more player${left > 1 ? "s" : ""} · open seats fill in ${aiTick.fillInSecs}s`
+            : usdc && aiTick?.status === "filled"
+              ? "Players are taking their seats…"
+              : `Waiting for ${left} more player${left > 1 ? "s" : ""}`
+          : `${table.seatCount} of 4 seated — take a seat`,
         detail: seated
-          ? `Send the invite link to friends${botsAllowed(table.kind) ? " or fill the seats with bots" : ""}. The game starts when the table is full.`
+          ? usdc
+            ? aiTick?.status === "filled" && (aiTick as any).seats?.some((x: any) => !x.joined && /insufficient/.test(x.reason ?? ""))
+              ? "Not enough players are available right now. Invite friends from the link, or cancel for a full refund."
+              : "Friends can still join from the invite link. Open seats are filled automatically after a few seconds."
+            : `Send the invite link to friends${botsAllowed(table.kind) ? " or fill the seats with bots" : ""}. The game starts when the table is full.`
           : usdc
             ? `You deposit ${stake(table, table.buyIn)} and play with 24 chips. If the table never fills, everyone gets a full refund.`
             : "Join to play, or watch from here.",
