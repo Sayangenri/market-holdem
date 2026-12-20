@@ -1,7 +1,9 @@
 // Bot strategy. A bot knows its own 3 tokens, every dealt token's start price, and live prices.
 // The other dealt tokens are the opponents' cards, so it estimates its chance of winning by
 // dealing them out to the live opponents at random (Monte Carlo) and scoring them at current
-// prices. Then simple thresholds plus a 15% bluff.
+// prices. Then simple thresholds plus a bluff rate. Three named styles (`STYLES`) tune them:
+// aggressive (bets more hands, calls everything), conservative (only strong hands, folds to
+// pressure) and bluffing (puts money in with weak hands often).
 import { ActionName, handScore, legalActions, TableState, TOKENS } from "@market-holdem/sdk";
 
 export interface Decision {
@@ -15,11 +17,22 @@ export interface StrategyOpts {
   bluffRate: number;
   /** Loose player: never folds when facing a bet (calls instead). */
   neverFold?: boolean;
+  /** How far above a fair share a hand must be to count as strong (default 1.6). */
+  strongFactor?: number;
+  /** Extra margin over pot odds needed to call, per raise already made (default 0.25). */
+  callMargin?: number;
   rng: () => number;
   samples: number;
 }
 
 export const defaultOpts = (): StrategyOpts => ({ bluffRate: 0.15, rng: Math.random, samples: 400 });
+
+export type Style = "aggressive" | "conservative" | "bluffing";
+export const STYLES: Record<Style, Partial<StrategyOpts>> = {
+  aggressive: { bluffRate: 0.2, strongFactor: 1.25, neverFold: true },
+  conservative: { bluffRate: 0.02, strongFactor: 1.9, callMargin: 0.6 },
+  bluffing: { bluffRate: 0.45, strongFactor: 1.6 },
+};
 
 /** Probability that `myTokens` beats (or ties) every live opponent at the given prices. */
 export function winProbability(t: TableState, mySeat: number, myTokens: number[], live: bigint[], opts: StrategyOpts): number {
@@ -57,7 +70,7 @@ export function decide(t: TableState, mySeat: number, myTokens: number[], live: 
   const p = fair + (raw - fair) * trust;
   const toCall = t.currentBet > t.roundContrib[mySeat] ? Number(t.currentBet - t.roundContrib[mySeat]) : 0;
   const potOdds = toCall / (Number(t.pot) + toCall);
-  const strong = p >= Math.min(0.85, fair * 1.6);
+  const strong = p >= Math.min(0.85, fair * (opts.strongFactor ?? 1.6));
   const pct = `${(p * 100).toFixed(0)}%`;
   const pick = (action: ActionName, reason: string, bluff = false): Decision => ({ action, winProb: p, bluff, reason });
 
@@ -74,7 +87,7 @@ export function decide(t: TableState, mySeat: number, myTokens: number[], live: 
   }
   if (can("check")) return pick("check", `${p >= fair ? "decent" : "weak"} (${pct})`);
   // Facing a bet: call when the chance of winning beats the price (with a margin per raise).
-  if (can("call") && (opts.neverFold || p >= potOdds * (1 + 0.25 * t.raises))) {
+  if (can("call") && (opts.neverFold || p >= potOdds * (1 + (opts.callMargin ?? 0.25) * t.raises))) {
     return pick("call", `${pct} vs pot odds ${(potOdds * 100).toFixed(0)}%${opts.neverFold ? " (loose)" : ""}`);
   }
   return pick("fold", `${pct} < pot odds ${(potOdds * 100).toFixed(0)}%`);

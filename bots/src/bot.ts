@@ -90,7 +90,7 @@ export class Bot {
     const d = decide(t, seat, this.hand.tokens, end, { ...defaultOpts(), ...this.opts.strategy });
     const [lo, hi] = this.opts.thinkMs ?? [300, 1200];
     await sleep(lo + Math.random() * (hi - lo));
-    const sig = await this.client.act(tableId, d.action, this.session);
+    const sig = await this.client.act(tableId, d.action, this.session, t);
     this.actions.push({ round: t.bettingRound, action: d.action, reason: d.reason, winProb: d.winProb, bluff: d.bluff, sig });
     this.log(this.name, `${d.action}${d.bluff ? " (BLUFF)" : ""}`, { round: t.bettingRound, reason: d.reason });
   }
