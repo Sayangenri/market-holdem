@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActionName,
@@ -16,7 +17,7 @@ import {
 } from "@market-holdem/sdk";
 import { usePlayer } from "@/lib/providers";
 import { BOT_STYLES, useActivity, useErClock, useHelpers, useMyHand, usePrices, useRevealedHands, useTable } from "@/lib/hooks";
-import { botsAllowed, ensureSession, fillWithBots, joinTable, mySession, teeSignIn } from "@/lib/game";
+import { botsAllowed, createTable, ensureSession, fillWithBots, joinTable, mySession, playVsBots, teeSignIn } from "@/lib/game";
 import { BOT_NAMES, explorerTx, fmtPct, money, short, stake } from "@/lib/format";
 import { PokerTable, SeatView } from "./PokerTable";
 import { ActionBar } from "./ActionBar";
@@ -24,6 +25,7 @@ import { MarketBoard } from "./MarketBoard";
 import { ActivityFeed, MagicPanel } from "./Panels";
 import { Showdown } from "./Showdown";
 import { TokenCard } from "./cards";
+import { LogoMark } from "./Logo";
 import { useConnect } from "./ConnectWallet";
 import { aiOf } from "@/lib/ai";
 import { useAiTick } from "@/lib/useAi";
@@ -62,6 +64,8 @@ export function TableScreen({ id }: { id: string }) {
     return () => m.removeEventListener("change", f);
   }, []);
   const { open: openConnect } = useConnect();
+  const router = useRouter();
+  const [restarting, setRestarting] = useState(false);
   const [, tick] = useState(0);
   const bettingStartedAt = useRef<number | null>(null);
   const showdownSeenAt = useRef<number | null>(null);
@@ -309,7 +313,37 @@ export function TableScreen({ id }: { id: string }) {
     if (table.phaseName === "Showdown") return { tone: "live", title: "Showdown", detail: "Reading the final prices and revealing the hands…", actions: null };
     // Settled
     if (!settled) return { tone: "live", title: "Settling", detail: "Committing the result back to Solana…", actions: null };
-    const again = <Link href="/#play" className={ghostBtn}>Play again</Link>;
+    // one click: a new table of the same kind, buy-in and hand length (SOL tables are no longer offered)
+    const sameKind = table.kind !== "sol";
+    const modeQ = `/?mode=${table.kind === "usdc" ? "usdc" : "practice"}&secs=${table.marketSecs}#play`;
+    const playAgain = () => {
+      if (!client) return openConnect();
+      setRestarting(true);
+      void guarded(table.kind === "usdc" ? "Depositing and opening a new table…" : "Setting up a new table and 3 bots…", async () => {
+        try {
+          const id =
+            table.kind === "usdc"
+              ? (await createTable(client, table.buyIn, table.marketSecs, "usdc")).tableId
+              : (await playVsBots(client, table.buyIn, table.marketSecs, table.kind)).tableId;
+          await teeSignIn(client);
+          router.push(`/table/${id}`);
+        } finally {
+          setRestarting(false);
+        }
+      });
+    };
+    const again = sameKind ? (
+      <>
+        <button onClick={playAgain} disabled={restarting} className={`${primaryBtn} disabled:opacity-60`}>
+          {restarting ? "Starting…" : table.kind === "usdc" ? `Play again · ${stake(table, table.buyIn)}` : "Play again"}
+        </button>
+        <Link href={modeQ} className={ghostBtn}>
+          Change game
+        </Link>
+      </>
+    ) : (
+      <Link href="/#play" className={primaryBtn}>Play again</Link>
+    );
     if (usdc && seated) {
       if (!recordPaid) return { tone: "live", title: iWon ? "You won! Settling the chips…" : "Settling the chips…", detail: "Takes a few seconds on the private rollup.", actions: null };
       const amt = formatUsdc(record!.amounts[mySeat]);
@@ -321,7 +355,7 @@ export function TableScreen({ id }: { id: string }) {
         actions: (
           <>
             <button onClick={claim} className={primaryBtn}>Claim {amt} USDC</button>
-            {again}
+            <Link href={modeQ} className={ghostBtn}>New game</Link>
           </>
         ),
       };
@@ -342,7 +376,7 @@ export function TableScreen({ id }: { id: string }) {
           <Link href="/" className="btn-ghost rounded-full px-3 py-1.5 text-xs text-ink-300">
             ← lobby
           </Link>
-          <h1 className="text-2xl font-extrabold text-ink-50">
+          <h1 className="text-2xl font-semibold text-ink-50">
             Table <span className="num text-grad">#{table.tableId.toString().slice(-6)}</span>
           </h1>
           <span className="chip num text-[11px] text-ink-300">
@@ -393,15 +427,14 @@ export function TableScreen({ id }: { id: string }) {
                   {[0, 1, 2, 3].map((s) => (
                     <div
                       key={s}
-                      className={`relative overflow-hidden rounded-3xl p-4 ${s === mySeat ? "text-white" : "surface"}`}
-                      style={s === mySeat ? { background: "linear-gradient(140deg,#2775ca,#5b8cff 55%,#8a6bff)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 18px 40px -20px rgba(91,140,255,0.9)" } : undefined}
+                      className={`relative overflow-hidden rounded-3xl p-4 ${s === mySeat ? "tile-lime text-white" : "surface"}`}
                     >
                       <div className="flex items-center justify-between">
-                        <div className={`text-xs ${s === mySeat ? "text-white/80" : "text-ink-300"}`}>{nameOf(s)}</div>
+                        <div className={`text-xs ${s === mySeat ? "text-accent" : "text-ink-300"}`}>{nameOf(s)}</div>
                         <span className="w-5 h-5 rounded-full bg-[#2775ca] grid place-items-center text-[9px] font-bold text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.4)]">$</span>
                       </div>
                       <div className="num text-xl font-bold mt-2">{formatUsdc(record!.amounts[s])} <span className="text-xs font-medium opacity-75">USDC</span></div>
-                      <div className={`num text-[11px] ${s === mySeat ? "text-white/75" : "text-ink-400"}`}>
+                      <div className={`num text-[11px] ${s === mySeat ? "text-ink-300" : "text-ink-400"}`}>
                         {formatChip(record!.chips[s])} CHIP · bet {(record!.totalContrib[s] / record!.unit).toString()}
                       </div>
                       <div className="text-[11px] mt-2">
@@ -521,7 +554,7 @@ function NextStepBanner({ step }: { step: Step }) {
   const ring = {
     action: "surface-glow",
     wait: "surface",
-    live: "surface shadow-[0_20px_60px_-30px_rgba(168,115,255,0.7)]",
+    live: "surface shadow-[0_20px_60px_-30px_rgba(63,207,142,0.6)]",
     done: "surface shadow-[0_20px_60px_-30px_rgba(79,240,176,0.5)]",
     info: "surface",
   }[step.tone];
@@ -531,7 +564,7 @@ function NextStepBanner({ step }: { step: Step }) {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <span className={`w-3 h-3 rounded-full shrink-0 ${dot}`} />
         <div className="flex-1 min-w-[220px]">
-          <div className="text-lg sm:text-xl font-bold text-ink-50">{step.title}</div>
+          <div className="font-display text-lg sm:text-xl font-semibold text-ink-50">{step.title}</div>
           <div className="text-xs sm:text-sm text-ink-300 mt-0.5">{step.detail}</div>
         </div>
         {step.actions && <div className="flex flex-wrap gap-2">{step.actions}</div>}
@@ -546,5 +579,12 @@ function NextStepBanner({ step }: { step: Step }) {
 }
 
 function Center({ children }: { children: React.ReactNode }) {
-  return <main className="flex-1 grid place-items-center text-ink-300 text-sm">{children}</main>;
+  return (
+    <main className="flex-1 grid place-items-center text-ink-300 text-sm">
+      <div className="flex flex-col items-center gap-4">
+        <LogoMark size={52} className="animate-pulse drop-shadow-[0_10px_30px_rgba(166,240,140,0.35)]" />
+        {children}
+      </div>
+    </main>
+  );
 }
