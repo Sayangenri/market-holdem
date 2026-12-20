@@ -1,36 +1,40 @@
 @import "tailwindcss";
 
 /*
- * Premium fintech dark theme: near-black canvas on a faint grid, a blue → violet brand gradient,
- * glass surfaces with a hairline top highlight, and glossy gradient token cards as the identity.
- * Type: Plus Jakarta Sans (bold display + text), IBM Plex Mono for numbers and labels.
+ * Black-and-green theme: a near-black canvas with a soft green glow and faint concentric rings,
+ * a lime → emerald brand gradient, dark glass surfaces with hairline borders, and dark token
+ * cards tinted by each token's own colour. Type: Space Grotesk for display and controls,
+ * Geist for text, Geist Mono for numbers and labels.
  */
 @theme {
-  --color-ink-950: #05050a;
-  --color-ink-900: #0b0b13;
-  --color-ink-850: #10101a;
-  --color-ink-800: #161622;
-  --color-ink-700: #23233a;
-  --color-ink-600: #34344f;
-  --color-ink-500: #4a4a68;
-  --color-ink-400: #75759a;
-  --color-ink-300: #a9a9c8;
-  --color-ink-100: #e6e6f8;
-  --color-ink-50: #f8f8ff;
-  --color-accent: #8ea6ff;
-  --color-accent-dim: #3a4a8c;
-  --color-violet: #a873ff;
-  --color-pink: #ff6bd0;
-  --color-up: #4ff0b0;
-  --color-down: #ff5c7a;
-  --font-sans: var(--font-jakarta);
-  --font-mono: var(--font-plex-mono);
+  --color-ink-950: #070908;
+  --color-ink-900: #0b0e0c;
+  --color-ink-850: #0f1311;
+  --color-ink-800: #141916;
+  --color-ink-700: #1e2621;
+  --color-ink-600: #2b352f;
+  --color-ink-500: #435048;
+  --color-ink-400: #7b8a80;
+  --color-ink-300: #a8b4ab;
+  --color-ink-100: #e1e9e2;
+  --color-ink-50: #edf2ec;
+  --color-accent: #a6f08c;
+  --color-accent-dim: #1c7a47;
+  --color-violet: #3fcf8e;
+  --color-pink: #d4f9bd;
+  --color-up: #6cf0a4;
+  --color-down: #ff6b72;
+  --font-sans: var(--font-geist);
+  --font-display: var(--font-grotesk);
+  --font-mono: var(--font-geist-mono);
 }
 
 :root {
-  --brand: linear-gradient(115deg, #5b8cff 0%, #8a6bff 52%, #c16bff 100%);
-  --brand-text: linear-gradient(100deg, #7ea2ff 0%, #a77bff 55%, #e07bff 100%);
-  --hairline: rgba(255, 255, 255, 0.08);
+  --brand: linear-gradient(95deg, #d4f9bd 0%, #a6f08c 40%, #3fcf8e 100%);
+  --brand-text: linear-gradient(95deg, #d4f9bd 0%, #a6f08c 40%, #3fcf8e 100%);
+  --hairline: rgba(255, 255, 255, 0.075);
+  --lime: 166, 240, 140;
+  --emerald: 63, 207, 142;
 }
 
 html,
@@ -42,16 +46,23 @@ body {
 body {
   font-family: var(--font-sans), ui-sans-serif, system-ui;
   background-image:
-    radial-gradient(900px 520px at 50% -8%, rgba(110, 120, 255, 0.2), transparent 65%),
-    radial-gradient(700px 500px at 100% 20%, rgba(193, 107, 255, 0.1), transparent 60%),
-    radial-gradient(700px 500px at 0% 35%, rgba(91, 140, 255, 0.08), transparent 60%);
+    radial-gradient(760px 520px at 50% -6%, rgba(var(--emerald), 0.16), transparent 65%),
+    radial-gradient(600px 460px at 100% 30%, rgba(var(--lime), 0.05), transparent 60%),
+    radial-gradient(600px 460px at 0% 45%, rgba(var(--emerald), 0.05), transparent 60%);
   background-attachment: fixed;
 }
 
 h1,
 h2,
-h3 {
-  letter-spacing: -0.025em;
+h3,
+.font-display {
+  font-family: var(--font-display), var(--font-sans), ui-sans-serif, system-ui;
+  letter-spacing: -0.03em;
+}
+
+::selection {
+  background: rgba(var(--lime), 0.3);
+  color: #fff;
 }
 
 /* labels: small mono readouts */
@@ -76,11 +87,22 @@ h3 {
   inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 44px 44px;
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 48px 48px;
   mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 30%, transparent 85%);
   -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 30%, transparent 85%);
+}
+/* faint concentric rings around a green glow, behind the hero */
+.rings {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 999px;
+  background:
+    radial-gradient(closest-side, rgba(var(--emerald), 0.22), rgba(var(--emerald), 0.06) 45%, transparent 72%),
+    repeating-radial-gradient(circle, transparent 0 119px, rgba(var(--lime), 0.07) 119px 120px);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
 }
 .grid-bg > * {
   position: relative;
@@ -88,7 +110,7 @@ h3 {
 
 /* ---------- surfaces ---------- */
 .surface {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015)), rgba(12, 12, 20, 0.78);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01)), rgba(13, 17, 15, 0.82);
   border: 1px solid var(--hairline);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
@@ -99,10 +121,10 @@ h3 {
 /* a surface with a soft brand-gradient edge and glow, for the key panels */
 .surface-glow {
   position: relative;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015)), rgba(12, 12, 22, 0.88);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01)), rgba(12, 16, 14, 0.9);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 30px 90px -40px rgba(120, 110, 255, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 30px 90px -40px rgba(var(--emerald), 0.45);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -112,13 +134,21 @@ h3 {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(140deg, rgba(126, 162, 255, 0.7), rgba(167, 123, 255, 0.25) 40%, rgba(255, 255, 255, 0.06) 70%, rgba(224, 123, 255, 0.45));
+  background: linear-gradient(140deg, rgba(var(--lime), 0.6), rgba(var(--emerald), 0.18) 40%, rgba(255, 255, 255, 0.05) 70%, rgba(var(--emerald), 0.4));
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   pointer-events: none;
+}
+/* dark tile lit by a lime edge: selected options, my seat, balances */
+.tile-lime {
+  background: linear-gradient(150deg, rgba(var(--lime), 0.13), rgba(var(--emerald), 0.04) 60%, rgba(255, 255, 255, 0.01)), rgba(12, 16, 14, 0.92);
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--lime), 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 18px 40px -26px rgba(var(--lime), 0.55);
 }
 .divide-soft > * + * {
   border-top: 1px solid rgba(255, 255, 255, 0.055);
@@ -142,11 +172,13 @@ h3 {
 /* ---------- controls ---------- */
 .btn-primary {
   background: var(--brand);
-  color: #fff;
-  font-weight: 700;
+  color: #08130a;
+  font-family: var(--font-display), var(--font-sans), ui-sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 10px 30px -10px rgba(122, 110, 255, 0.75);
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 10px 34px -12px rgba(var(--lime), 0.65);
   transition:
     transform 0.15s ease,
     box-shadow 0.2s ease,
@@ -156,14 +188,15 @@ h3 {
   transform: translateY(-1px);
   filter: brightness(1.08);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    0 16px 40px -12px rgba(140, 110, 255, 0.9);
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 16px 44px -12px rgba(var(--lime), 0.85);
 }
 .btn-primary:active:not(:disabled) {
   transform: translateY(0);
 }
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.04);
+  font-family: var(--font-display), var(--font-sans), ui-sans-serif;
+  background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: var(--color-ink-50);
   transition:
@@ -184,9 +217,9 @@ h3 {
   padding: 0.25rem 0.7rem;
 }
 .chip-brand {
-  border: 1px solid rgba(142, 166, 255, 0.45);
-  background: linear-gradient(90deg, rgba(91, 140, 255, 0.16), rgba(193, 107, 255, 0.12));
-  color: #d9e0ff;
+  border: 1px solid rgba(var(--lime), 0.4);
+  background: rgba(var(--lime), 0.08);
+  color: #c9f7b4;
 }
 
 /* ---------- token cards ---------- */
@@ -194,27 +227,27 @@ h3 {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(150deg, var(--c1), var(--c2));
+  background:
+    radial-gradient(120% 85% at 0% 0%, color-mix(in srgb, var(--c1) 42%, transparent), transparent 62%),
+    radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--c2) 26%, transparent), transparent 70%),
+    linear-gradient(165deg, #171d19, #0a0d0b);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
-    0 18px 40px -18px var(--c2),
-    0 8px 20px -12px rgba(0, 0, 0, 0.8);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px color-mix(in srgb, var(--c1) 30%, rgba(255, 255, 255, 0.08)),
+    0 20px 44px -24px color-mix(in srgb, var(--c1) 70%, transparent),
+    0 10px 24px -14px rgba(0, 0, 0, 0.9);
   color: #fff;
   transition:
     transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.3s ease;
 }
-/* glossy highlight + soft vignette for legible text on bright gradients */
+/* soft top gloss */
 .tcard::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    radial-gradient(120% 70% at 15% 0%, rgba(255, 255, 255, 0.38), transparent 55%),
-    radial-gradient(90% 60% at 100% 100%, rgba(0, 0, 0, 0.35), transparent 70%),
-    linear-gradient(180deg, transparent 45%, rgba(4, 4, 12, 0.42));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), transparent 38%);
 }
 /* a diagonal sheen that sweeps across on hover */
 .tcard::after {
@@ -222,7 +255,7 @@ h3 {
   position: absolute;
   inset: -40% -60%;
   z-index: -1;
-  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.22) 50%, transparent 60%);
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.1) 50%, transparent 60%);
   transform: translateX(-60%);
   transition: transform 0.9s ease;
 }
@@ -234,10 +267,10 @@ h3 {
 }
 .tcard-hl {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    inset 0 0 0 1.5px rgba(255, 255, 255, 0.55),
-    0 0 0 1px rgba(255, 255, 255, 0.15),
-    0 18px 44px -14px var(--c2);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1.5px rgba(var(--lime), 0.75),
+    0 0 0 4px rgba(var(--lime), 0.08),
+    0 22px 50px -18px rgba(var(--lime), 0.55);
 }
 .tcard-shadow {
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
@@ -255,7 +288,7 @@ h3 {
 }
 .pct-pill {
   border-radius: 999px;
-  background: rgba(5, 5, 14, 0.48);
+  background: rgba(4, 7, 5, 0.55);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
@@ -263,25 +296,25 @@ h3 {
 
 .card-back {
   background:
-    radial-gradient(120% 70% at 15% 0%, rgba(160, 150, 255, 0.22), transparent 55%),
-    repeating-linear-gradient(135deg, rgba(142, 166, 255, 0.07) 0 2px, transparent 2px 9px),
-    linear-gradient(160deg, #1c1a3a, #0b0a18);
+    radial-gradient(120% 70% at 15% 0%, rgba(var(--lime), 0.14), transparent 55%),
+    repeating-linear-gradient(135deg, rgba(var(--lime), 0.05) 0 2px, transparent 2px 9px),
+    linear-gradient(160deg, #121a15, #070a08);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 0 0 1px rgba(142, 166, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 0 1px rgba(var(--lime), 0.2),
     0 12px 26px -16px rgba(0, 0, 0, 0.9);
 }
 
 /* ---------- table ---------- */
 .felt {
   background:
-    radial-gradient(ellipse at 50% 35%, rgba(126, 140, 255, 0.16), transparent 60%),
-    radial-gradient(ellipse at 50% 55%, #17153a 0%, #0a0a16 72%);
+    radial-gradient(ellipse at 50% 35%, rgba(var(--emerald), 0.16), transparent 60%),
+    radial-gradient(ellipse at 50% 55%, #0f1d15 0%, #070a08 72%);
   box-shadow:
-    inset 0 0 0 1px rgba(142, 166, 255, 0.28),
+    inset 0 0 0 1px rgba(var(--lime), 0.22),
     inset 0 0 0 10px rgba(255, 255, 255, 0.015),
     inset 0 0 90px rgba(0, 0, 0, 0.85),
-    0 0 80px -20px rgba(122, 110, 255, 0.45),
+    0 0 80px -20px rgba(var(--emerald), 0.4),
     0 40px 90px -40px rgba(0, 0, 0, 0.95);
 }
 .felt::after {
@@ -290,7 +323,7 @@ h3 {
   inset: -2px;
   border-radius: inherit;
   padding: 2px;
-  background: conic-gradient(from 210deg, rgba(126, 162, 255, 0.0), rgba(126, 162, 255, 0.55), rgba(193, 107, 255, 0.55), rgba(255, 107, 208, 0.25), rgba(126, 162, 255, 0.0) 70%);
+  background: conic-gradient(from 210deg, rgba(var(--lime), 0), rgba(var(--lime), 0.6), rgba(var(--emerald), 0.5), rgba(var(--emerald), 0.15), rgba(var(--lime), 0) 70%);
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -321,10 +354,10 @@ h3 {
 @keyframes pulse-ring {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(142, 166, 255, 0.5);
+    box-shadow: 0 0 0 0 rgba(var(--lime), 0.5);
   }
   50% {
-    box-shadow: 0 0 0 9px rgba(142, 166, 255, 0);
+    box-shadow: 0 0 0 9px rgba(var(--lime), 0);
   }
 }
 .to-act {
@@ -348,10 +381,10 @@ h3 {
 @keyframes winner-glow {
   0%,
   100% {
-    box-shadow: 0 0 0 1px rgba(142, 166, 255, 0.6), 0 0 34px rgba(142, 120, 255, 0.3);
+    box-shadow: 0 0 0 1px rgba(var(--lime), 0.55), 0 0 34px rgba(var(--emerald), 0.25);
   }
   50% {
-    box-shadow: 0 0 0 1px rgba(193, 160, 255, 1), 0 0 60px rgba(160, 120, 255, 0.55);
+    box-shadow: 0 0 0 1px rgba(var(--lime), 1), 0 0 60px rgba(var(--emerald), 0.5);
   }
 }
 .winner {
@@ -383,7 +416,94 @@ h3 {
   animation-play-state: paused;
 }
 
+/* how-to-play scenes */
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx, 0), var(--dy, 0)) rotate(0deg) scale(0.85);
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) rotate(var(--r, 0deg));
+  }
+}
+.deal {
+  transform: rotate(var(--r, 0deg));
+  animation: deal 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes chip-fly {
+  from {
+    opacity: 0;
+    transform: translate(var(--fx), var(--fy)) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.chip-fly {
+  animation: chip-fly 0.6s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.draw {
+  stroke-dasharray: 1;
+  animation: draw 1.8s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.fade-in {
+  animation: fade-in 1.2s ease 0.8s both;
+}
+@keyframes grow {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.step-progress {
+  animation: grow linear both;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.8);
+  }
+  60% {
+    transform: translateY(-2px) scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pop {
+  animation: pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .deal,
+  .chip-fly,
+  .draw,
+  .fade-in,
+  .pop,
   .floaty,
   .marquee,
   .to-act,
@@ -405,8 +525,8 @@ h3 {
 }
 .wallet-adapter-button-trigger {
   background: var(--brand) !important;
-  color: #fff !important;
-  font-family: var(--font-sans) !important;
+  color: #08130a !important;
+  font-family: var(--font-display) !important;
 }
 
 .no-scrollbar {
