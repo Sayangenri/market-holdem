@@ -8,6 +8,7 @@ publish = false
 
 [dev-dependencies]
 anchor-lang = "=1.0.2"
+anchor-spl = { version = "=1.0.2", default-features = false, features = ["token", "associated_token"] }
 market_holdem = { path = "../programs/market_holdem", features = ["no-entrypoint"] }
 ephemeral-rollups-sdk = { version = "=0.18.2", features = ["anchor", "access-control", "vrf", "crank"] }
 hydra-api = "0.2"

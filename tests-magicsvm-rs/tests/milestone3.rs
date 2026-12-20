@@ -165,8 +165,8 @@ fn fold_to_one_and_claim_payout_fallback() {
     let mut env = Env::new(12);
     env.to_betting(start_price);
     let settler = stranger(&mut env);
-    let s = env.settle_ix(&settler, &[]);
-    assert_err_contains(env.send(ER, &settler, &[s]), "WrongPhase");
+    let s = env.settle_ix(&settler, &[]); // mid-game: only a void after VOID_AFTER_SECS
+    assert_err_contains(env.send(ER, &settler, &[s]), "VoidTooEarly");
 
     env.play(&[Bet, Fold, Fold, Fold]);
     let t = env.read_table(ER);

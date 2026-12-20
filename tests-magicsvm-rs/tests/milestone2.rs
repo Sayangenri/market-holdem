@@ -55,28 +55,7 @@ fn cancel_refunds_every_seat() {
     env.ok(BASE, &p1, &[j], "join");
     let p1_before = env.svm.get_balance(&p1.pubkey()).unwrap();
 
-    let refund_metas = |env: &Env| -> Vec<AccountMeta> {
-        (0..2)
-            .flat_map(|s| {
-                [
-                    AccountMeta::new(addr(&kp_pk(&env.players[s])), false),
-                    AccountMeta::new(addr(&env.hand(s)), false),
-                ]
-            })
-            .collect()
-    };
-    let cancel = |env: &Env, caller: &Keypair| {
-        ix(
-            instruction::CancelTable {},
-            accounts::CancelTable {
-                caller: kp_pk(caller),
-                table: env.table(),
-                vault: env.vault(),
-                system_program: system_program::ID,
-            },
-            refund_metas(env),
-        )
-    };
+    let cancel = |env: &Env, caller: &Keypair| cancel_ix(env, caller, 2);
     // a seated non-host cannot cancel before the timeout
     let ci = cancel(&env, &p1);
     assert_err_contains(env.send(BASE, &p1, &[ci]), "CancelTooEarly");
