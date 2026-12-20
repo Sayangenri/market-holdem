@@ -6,6 +6,7 @@ import { formatUsdc } from "@market-holdem/sdk";
 import { usePlayer } from "@/lib/providers";
 import { explorerAddr, short } from "@/lib/format";
 import { useConnect } from "./ConnectWallet";
+import { LogoMark } from "./Logo";
 
 export function useBalance() {
   const { player } = usePlayer();
@@ -104,11 +105,11 @@ export function Header() {
   const lowSol = bal !== null && bal < 0.05 * LAMPORTS_PER_SOL;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-ink-950/70 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-white/[0.05] bg-ink-950/75 backdrop-blur-xl">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 h-16 flex items-center gap-3">
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <div className="btn-primary w-8 h-8 rounded-xl grid place-items-center text-white font-extrabold text-sm">M</div>
-          <span className="font-bold tracking-tight text-ink-50 hidden sm:inline">Market Hold&apos;em</span>
+          <LogoMark size={32} className="drop-shadow-[0_6px_18px_rgba(166,240,140,0.35)]" />
+          <span className="font-display font-semibold tracking-[-0.03em] text-ink-50 text-[17px] hidden sm:inline">market hold&apos;em</span>
         </Link>
         <span className="chip text-[10px] uppercase tracking-[0.2em] text-ink-300 !py-0.5">devnet</span>
         <nav className="hidden md:flex items-center gap-1 ml-4 text-sm text-ink-300 rounded-full border border-white/[0.07] bg-white/[0.03] p-1">
@@ -157,8 +158,8 @@ export function Header() {
                     <div className="text-[10px] text-ink-400">devnet SOL · fees</div>
                     <div className={`num text-sm ${lowSol ? "text-down" : "text-ink-50"}`}>{bal === null ? "…" : (bal / LAMPORTS_PER_SOL).toFixed(3)}</div>
                   </div>
-                  <div className="rounded-2xl p-2.5 text-white" style={{ background: "linear-gradient(140deg,#2775ca,#5b8cff 60%,#8a6bff)" }}>
-                    <div className="text-[10px] text-white/75">devnet USDC · buy-ins</div>
+                  <div className="rounded-2xl p-2.5 text-white tile-lime">
+                    <div className="text-[10px] text-accent/80">devnet USDC · buy-ins</div>
                     <div className="num text-sm font-semibold">{usdc === null ? "…" : formatUsdc(usdc)}</div>
                   </div>
                 </div>

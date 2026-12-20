@@ -3,6 +3,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 import { useWallet, Wallet } from "@solana/wallet-adapter-react";
 import { WalletName, WalletReadyState } from "@solana/wallet-adapter-base";
 import { usePlayer } from "@/lib/providers";
+import { LogoMark } from "./Logo";
 
 /**
  * The connect sheet. Lists every wallet the browser exposes through Wallet Standard (Phantom,
@@ -101,7 +102,8 @@ function ConnectSheet({ onClose, walletError }: { onClose(): void; walletError: 
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-ink-50">Connect a <span className="text-grad">wallet</span></h2>
+            <LogoMark size={36} className="mb-3" />
+            <h2 className="text-2xl font-semibold text-ink-50">connect a <span className="text-grad">wallet</span></h2>
             <p className="text-xs text-ink-300 mt-1">Market Hold&apos;em runs on Solana devnet. Nothing here uses real money.</p>
           </div>
           <button onClick={onClose} className="btn-ghost rounded-full w-8 h-8 grid place-items-center text-ink-300" aria-label="Close">
@@ -165,8 +167,8 @@ function ConnectSheet({ onClose, walletError }: { onClose(): void; walletError: 
           </div>
         )}
 
-        <div className="mt-5 rounded-3xl p-4 text-white relative overflow-hidden" style={{ background: "linear-gradient(140deg, rgba(91,140,255,0.28), rgba(138,107,255,0.22) 55%, rgba(193,107,255,0.18))", boxShadow: "inset 0 0 0 1px rgba(160,160,255,0.3), inset 0 1px 0 rgba(255,255,255,0.15)" }}>
-          <div className="text-sm font-bold text-ink-50">Just want to try it?</div>
+        <div className="mt-5 rounded-3xl p-4 text-white relative overflow-hidden tile-lime">
+          <div className="font-display text-base font-semibold text-ink-50">Just want to try it?</div>
           <p className="text-xs text-ink-300 mt-1 leading-relaxed">
             Play instantly with a test wallet kept in this browser. No install, no popups. Fine for devnet; don&apos;t keep anything valuable in it.
           </p>
