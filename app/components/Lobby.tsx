@@ -10,6 +10,7 @@ import { myTables } from "@/lib/storage";
 import { short, stake } from "@/lib/format";
 import { useConnect } from "./ConnectWallet";
 import { Hero, Ticker } from "./Hero";
+import { HowToPlay } from "./HowToPlay";
 import { useBalance, useUsdc } from "./Header";
 
 type Mode = "practice" | "usdc";
@@ -50,7 +51,13 @@ export function Lobby() {
   const tee = useMemo(() => reader.teeAuth.public_(), [reader]);
   const { prices, history } = usePrices(tee, 1500);
   const [secs, setSecs] = useState(180);
-  const [showOptions, setShowOptions] = useState(false);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const m = q.get("mode");
+    if (m === "usdc" || m === "practice") setMode(m);
+    const n = Number(q.get("secs"));
+    if (LENGTHS.some((l) => l.secs === n)) setSecs(n);
+  }, []);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [open, setOpen] = useState<TableState[] | null>(null);
@@ -131,15 +138,15 @@ export function Lobby() {
 
   return (
     <main className="grid-bg flex-1">
-      <Ticker prices={prices} history={history} />
       <Hero prices={prices} history={history} />
+      <Ticker prices={prices} history={history} />
 
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 pb-12">
-        <div className="grid lg:grid-cols-[minmax(380px,520px)_1fr] gap-6 lg:gap-10 items-start">
+        <div className="grid lg:grid-cols-[minmax(360px,460px)_1fr] gap-8 lg:gap-10 items-start">
           {/* play panel */}
           <section id="play" className="scroll-mt-24 surface-glow rounded-[28px] p-5 sm:p-7">
             <div className="eyebrow text-accent">Play</div>
-            <h2 className="mt-1 text-2xl font-bold text-ink-50">Start a game</h2>
+            <h2 className="mt-1 text-3xl font-semibold text-ink-50">start a game</h2>
             <div className="mt-4 space-y-2" role="radiogroup" aria-label="Game type">
               {MODES.map((m) => (
                 <button
@@ -148,7 +155,7 @@ export function Lobby() {
                   aria-checked={mode === m.mode}
                   onClick={() => setMode(m.mode)}
                   className={`w-full text-left rounded-2xl border px-4 py-3.5 transition-all ${
-                    mode === m.mode ? "border-accent/70 bg-gradient-to-r from-[#5b8cff]/15 to-[#c16bff]/10 shadow-[0_10px_30px_-18px_rgba(140,110,255,0.9)]" : "border-white/[0.07] bg-white/[0.02] hover:border-white/20"
+                    mode === m.mode ? "border-transparent tile-lime" : "border-white/[0.07] bg-white/[0.02] hover:border-white/20"
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -164,7 +171,7 @@ export function Lobby() {
             </div>
 
             {mode === "usdc" && (
-              <div className="mt-4 rounded-2xl p-4 text-xs text-white/85 leading-relaxed" style={{ background: "linear-gradient(140deg, rgba(39,117,202,0.35), rgba(91,140,255,0.18) 55%, rgba(138,107,255,0.14))", boxShadow: "inset 0 0 0 1px rgba(120,160,255,0.28), inset 0 1px 0 rgba(255,255,255,0.12)" }}>
+              <div className="mt-4 rounded-2xl p-4 text-xs text-ink-100 leading-relaxed tile-lime">
                 Your <span className="num text-ink-50">{formatUsdc(amount)} USDC</span> stays in the table&apos;s escrow and becomes{" "}
                 <span className="num text-ink-50">24 chips</span> (1 chip = {formatUsdc(amount / 24n)} USDC). After the hand, claim what you didn&apos;t
                 bet, plus the pot if you won. Commission <span className="num text-ink-50">{config ? `${(config.rakeBps / 100).toFixed(0)}%` : "…"}</span>.
@@ -172,23 +179,13 @@ export function Lobby() {
               </div>
             )}
 
-            <button onClick={() => setShowOptions((x) => !x)} className="mt-4 text-xs text-ink-400 hover:text-ink-100">
-              {showOptions ? "▾" : "▸"} Options · hands last {LENGTHS.find((l) => l.secs === secs)?.label}
-            </button>
-            {showOptions && (
-              <Picker label="Minimum hand length (the market keeps running if betting ends early)" options={LENGTHS.map((l) => ({ v: l.secs, label: l.label }))} value={secs} onChange={setSecs} />
-            )}
+            <Picker label="Hand length" hint="the market keeps running if betting ends early" options={LENGTHS.map((l) => ({ v: l.secs, label: l.label }))} value={secs} onChange={setSecs} />
 
             {/* checklist */}
-            <ul className="mt-4 space-y-1.5 text-sm">
-              <Check ok={!!player} label={player ? `Wallet connected · ${short(player.pubkey)}` : "Connect a wallet"}>
-                {!player && (
-                  <button onClick={openConnect} className="text-xs text-accent hover:underline">
-                    Connect
-                  </button>
-                )}
-              </Check>
-              {player && (
+            {player && (
+            <ul className="mt-5 space-y-2 text-sm rounded-2xl border border-white/[0.06] bg-white/[0.015] p-3">
+              <Check ok label={`Wallet connected · ${short(player.pubkey)}`} />
+              {(
                 <Check ok={solOk} label={`Devnet SOL for fees${withBots ? " and bots" : ""} · ${bal === null ? "…" : (bal / LAMPORTS_PER_SOL).toFixed(3)} / ${(solNeeded / LAMPORTS_PER_SOL).toFixed(3)}`}>
                   {!solOk && (
                     <button onClick={airdrop} disabled={dropping} className="text-xs text-accent hover:underline disabled:opacity-50">
@@ -207,6 +204,7 @@ export function Lobby() {
                 </Check>
               )}
             </ul>
+            )}
             {player && kind === "usdc" && !usdcOk && (
               <p className="text-[11px] text-ink-400 mt-1.5 ml-6">Send Circle&apos;s devnet USDC to your address, then come back. It updates by itself.</p>
             )}
@@ -217,7 +215,15 @@ export function Lobby() {
               onClick={() => (player ? primary.go() : openConnect())}
               className="btn-primary mt-5 w-full rounded-full py-4 text-base disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {busy ?? (player ? primary.label : "Connect a wallet to play")}
+              {busy ? (
+                <span className="inline-flex items-center gap-2">
+                  <span className="w-4 h-4 rounded-full border-2 border-current border-r-transparent animate-spin" /> {busy}
+                </span>
+              ) : player ? (
+                primary.label
+              ) : (
+                "Connect a wallet to play"
+              )}
             </button>
             <p className="text-[11px] text-ink-400 mt-2 leading-relaxed">
               {mode === "practice" && "One approval: it opens the table, a session key and 3 bots. Unused SOL comes back after the hand."}
@@ -226,43 +232,13 @@ export function Lobby() {
             </p>
             {err && <div className="rise mt-3 rounded-2xl border border-down/40 bg-down/10 px-3 py-2 text-xs text-down break-words">{err}</div>}
           </section>
-          {/* how it works */}
-          <section id="how" className="scroll-mt-24 lg:pt-2">
-            <div className="eyebrow text-accent">How a hand works</div>
-            <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-ink-50">
-              Four steps, <span className="text-grad">three minutes.</span>
-            </h2>
-            <ol className="mt-5 grid sm:grid-cols-2 gap-3">
-              {[
-                ["Get dealt", "Three random tokens from a 16-token deck. Only you can see yours.", "🂠"],
-                ["Bet", "Three rounds: check, bet, call, raise or fold. Each bet is a fixed size.", "◆"],
-                ["Watch the market", "Live prices move your hand's score: the average % change of your three tokens.", "↗"],
-                ["Showdown", "Cards flip. The best score among players still in wins the whole pot.", "★"],
-              ].map(([h, d, g], i) => (
-                <li key={h} className="surface rounded-3xl p-5 transition-transform hover:-translate-y-0.5">
-                  <div className="flex items-center justify-between">
-                    <span className="btn-primary !shadow-none grid place-items-center w-9 h-9 rounded-xl text-sm">{g}</span>
-                    <span className="num text-xs text-ink-400">0{i + 1}</span>
-                  </div>
-                  <div className="mt-4 font-bold text-ink-50">{h}</div>
-                  <div className="mt-1 text-xs text-ink-300 leading-relaxed">{d}</div>
-                </li>
-              ))}
-            </ol>
-            <div className="mt-4 flex flex-wrap gap-2 text-xs">
-              {["Hands stay private", "Provably fair deal", "No popups while betting", "Live market prices"].map((x) => (
-                <span key={x} className="chip text-ink-100">
-                  <span className="text-up">✓</span> {x}
-                </span>
-              ))}
-            </div>
-          </section>
+          <HowToPlay prices={prices} history={history} />
         </div>
 
         <div className="grid lg:grid-cols-3 gap-6 mt-14">
           <section id="tables" className="scroll-mt-24 lg:col-span-3">
             <div className="flex flex-wrap items-center gap-2 mb-3">
-              <h3 className="text-xl font-bold text-ink-50 mr-3">Open tables</h3>
+              <h3 className="text-2xl font-semibold text-ink-50 mr-3">open tables</h3>
               {FILTERS.map((f) => (
                 <button
                   key={f.v}
@@ -315,7 +291,7 @@ export function Lobby() {
               })}
             </div>
 
-            <h3 className="text-xl font-bold text-ink-50 mb-3 mt-10">Your recent tables</h3>
+            <h3 className="text-2xl font-semibold text-ink-50 mb-3 mt-10">your recent tables</h3>
             <div className="surface rounded-3xl p-3 flex flex-wrap gap-2">
               {recent.length === 0 && <div className="p-2 text-sm text-ink-400">Tables you create or join show up here.</div>}
               {recent.slice(0, 12).map((id) => (
@@ -345,7 +321,7 @@ function friendly(e: any) {
 function Check({ ok, label, children }: { ok: boolean; label: string; children?: React.ReactNode }) {
   return (
     <li className="flex items-center gap-2">
-      <span className={`grid place-items-center w-5 h-5 rounded-full text-[10px] ${ok ? "bg-up/15 text-up shadow-[inset_0_0_0_1px_rgba(79,240,176,0.35)]" : "bg-white/[0.05] text-ink-400"}`}>{ok ? "✓" : "·"}</span>
+      <span className={`grid place-items-center w-5 h-5 rounded-full text-[10px] ${ok ? "bg-accent/15 text-accent shadow-[inset_0_0_0_1px_rgba(166,240,140,0.35)]" : "bg-white/[0.05] text-ink-400"}`}>{ok ? "✓" : "·"}</span>
       <span className={`flex-1 text-xs ${ok ? "text-ink-100" : "text-ink-300"} num`}>{label}</span>
       {children}
     </li>
@@ -363,17 +339,20 @@ function Seats({ n }: { n: number }) {
   );
 }
 
-function Picker<T extends number>({ label, options, value, onChange }: { label: string; options: { v: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+function Picker<T extends number>({ label, hint, options, value, onChange }: { label: string; hint?: string; options: { v: T; label: string }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div className="mt-4">
-      <div className="text-xs text-ink-300 mb-2">{label}</div>
+    <div className="mt-5">
+      <div className="text-xs text-ink-300 mb-2">
+        {label}
+        {hint && <span className="text-ink-500"> · {hint}</span>}
+      </div>
       <div className="flex gap-2">
         {options.map((o) => (
           <button
             key={o.v}
             onClick={() => onChange(o.v)}
             className={`flex-1 rounded-full border py-2 text-sm num transition-colors ${
-              value === o.v ? "chip-brand" : "border-white/[0.08] text-ink-300 hover:text-ink-50"
+              value === o.v ? "border-accent/50 bg-accent/10 text-accent" : "border-white/[0.08] text-ink-300 hover:text-ink-50"
             }`}
           >
             {o.label}
