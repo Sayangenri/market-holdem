@@ -15,7 +15,10 @@
     "typecheck": "tsc -p sdk && tsc -p bots && tsc -p scripts && tsc --noEmit -p app",
     "smoke": "tsx scripts/smoke.ts",
     "sync-sdk": "tsx scripts/sync-sdk.ts",
-    "app": "npm -w app run dev"
+    "app": "npm -w app run dev",
+    "ai:setup": "tsx scripts/ai-setup.ts",
+    "e2e:ai": "tsx scripts/e2e-ai.ts",
+    "ai:ledger": "tsx scripts/ai-ledger.ts"
   },
   "devDependencies": {
     "@sqds/multisig": "^2.1.4",
