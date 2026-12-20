@@ -9,6 +9,8 @@
   ],
   "scripts": {
     "e2e": "tsx scripts/e2e.ts",
+    "e2e:usdc": "tsx scripts/e2e-usdc.ts",
+    "setup:usdc": "tsx scripts/usdc-setup.ts",
     "bots": "npm -w bots run start --",
     "typecheck": "tsc -p sdk && tsc -p bots && tsc -p scripts && tsc --noEmit -p app",
     "smoke": "tsx scripts/smoke.ts",
@@ -16,6 +18,7 @@
     "app": "npm -w app run dev"
   },
   "devDependencies": {
+    "@sqds/multisig": "^2.1.4",
     "@types/node": "^24.0.0",
     "tsx": "^4.20.0",
     "typescript": "^5.9.0"

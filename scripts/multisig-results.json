@@ -1,0 +1,71 @@
+{
+  "at": "2026-12-19T21:11:08.946Z",
+  "cluster": "devnet",
+  "squadsProgram": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+  "checks": [
+    {
+      "name": "multisig is 2-of-3 with no config authority and no time lock",
+      "ok": true,
+      "detail": {
+        "threshold": 2,
+        "members": [
+          "3uJ9yV8BoPybVeu6oSbAJvDaoMa5Sz4q4zswZ2AZvTDx",
+          "887ViuRUPdRCXDjSUp7WgC4ZrAUmXhf4ARK2nBmwvrP6",
+          "FmqFFC37PS7Uvj8f5Nqrhc1hpxqJ5XJK9zZtGftzV9C1"
+        ]
+      }
+    },
+    {
+      "name": "config admin is the multisig vault",
+      "ok": true,
+      "detail": {
+        "admin": "9a1SYqWGY1bBSFf58CpvgAygXXVSXRhiwcUJKM9mPHkt"
+      }
+    },
+    {
+      "name": "the CLI wallet alone can no longer change the config",
+      "ok": true,
+      "detail": "Simulation failed. \nMessage: solana rpc request error: RPC response error -32002: Transaction simula"
+    },
+    {
+      "name": "pause: one approval is not enough to execute",
+      "ok": true,
+      "detail": "Invalid proposal status Program SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf invoke [1] Program log: "
+    },
+    {
+      "name": "2 of 3 (CLI wallet + key A) paused new games",
+      "ok": true
+    },
+    {
+      "name": "2 of 3 without the CLI wallet (keys A + B) unpaused",
+      "ok": true
+    }
+  ],
+  "txs": {
+    "create": "p2RUQC3zMSwM3HNUouMMtKYgLnXKifn1AAc84goRmocoBy9WcxNzaXPuEct9irqKneKyii5gPFKKEHeDQTtn1Sg",
+    "handOver": "m2bKgbPpLQM6UkhYqWTcTrF3KVk7tEH2YzzA8an8bsrYoh5P7Wtafs5GAWQF5N5Yn6WYPEeFLZCsrAkEuJJJRNG",
+    "pause": {
+      "index": "1",
+      "create": "3CUxkfx9hwrjnWs71b4i1aY4DTYGPr2YKjjoT9a8NeGM58PAP2qZJQbnSkFLAYzVXaEhFF4qsGr4F1zXf3gEZemq",
+      "propose": "5TT9pjbZGU2vLpa3uBnBxeV2LRA5JnBcCU7MHwuxwuqwWCCLL7qZL5A8936sSkEMGoLipczsy8XMCpSxB3at5G9n",
+      "approve1": "124peVhCyNL3WAKnJSxKdQQhumiHmnkh2u5Mu96L9Xbrw6wmibHjAdCspjZzkp8iEHsFrcjVrmJZX4upq9hg6Dqy",
+      "approve2": "2jepsJzRv7iwSUH2Lg2tAuw1szK6n9HpkeRQpzu23m7H54TWuoNuUvQBX2HrZRsBcA5TNZCqXhc7kpBgE9g5uQCB",
+      "execute": "62no1zDGp18iYYKgPLraRybCscW9GLGF6ykLjy1EFVVx7h8Uk77Zb16vgLBSMktHoQHrWJWbSRjv3uZh29SUMszk"
+    },
+    "unpause": {
+      "index": "2",
+      "create": "67niX6D6sNQJAvXZ8kV76BrT4BYKu5q77Q1Sdn3LpeqKbVweHzpHxSR52fAQxnHzehLwtwFotKWmVu5xjvsFCVuq",
+      "propose": "61k53xQWP29pGVPkFPhf9eEikTMseGr3tbtGqfWsbtnDF6KnPPAfeiefmqQycv7XXmr51UYthFPk66W79iohGkEt",
+      "approve1": "aDpK27gwUuZjn8QkFxshX7nbNGnTU8CvcANrp49MMzjtyEGbVpAPob2gZR4yEiRREGBTwkfsZTRFKx2KTXpWNBT",
+      "approve2": "PeFqzoSvyAQ4uScV7ciajYnhNnBVJ8GUTuuz7iRYyb6hjzs6FUXEyKu1RdXN9mVp17YunW8UBd19Pxmu3Bxas3q",
+      "execute": "2qFXSWvFmQXLV2APvwJdaQE18RG8BLJ8TqwEaW7HMjv9pVXHYszTnpbduXtvqJkP3MtBZQTLstFy8bgQ32Aa5jRZ"
+    }
+  },
+  "multisig": "7XJEjRfGb3sSTiXpv1i2h88CZnhUQTvuYLjAp3Tto8Q",
+  "vault": "9a1SYqWGY1bBSFf58CpvgAygXXVSXRhiwcUJKM9mPHkt",
+  "members": [
+    "FmqFFC37PS7Uvj8f5Nqrhc1hpxqJ5XJK9zZtGftzV9C1",
+    "3uJ9yV8BoPybVeu6oSbAJvDaoMa5Sz4q4zswZ2AZvTDx",
+    "887ViuRUPdRCXDjSUp7WgC4ZrAUmXhf4ARK2nBmwvrP6"
+  ]
+}
