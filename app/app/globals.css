@@ -1,23 +1,27 @@
 @import "tailwindcss";
 
-/* Casino-meets-trading-terminal: near-black ink, one gold accent; green/red only for price moves. */
+/*
+ * Near-black with lavender-tinted neutrals, one periwinkle accent, mint/rose only for price moves.
+ * Type: Archivo for text and headlines (tight tracking), IBM Plex Mono for numbers and labels.
+ */
 @theme {
-  --color-ink-950: #06080b;
-  --color-ink-900: #0b0e13;
-  --color-ink-850: #10141a;
-  --color-ink-800: #151a22;
-  --color-ink-700: #1e252f;
-  --color-ink-600: #2a3340;
-  --color-ink-400: #5d6878;
-  --color-ink-300: #8a95a5;
-  --color-ink-100: #d9e0ea;
-  --color-ink-50: #f1f4f8;
-  --color-gold: #f0b94a;
-  --color-gold-dim: #8a6a2a;
-  --color-up: #3ddc97;
-  --color-down: #ff5c6c;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink-950: #050508;
+  --color-ink-900: #0b0b10;
+  --color-ink-850: #111118;
+  --color-ink-800: #17161f;
+  --color-ink-700: #22212d;
+  --color-ink-600: #33313f;
+  --color-ink-400: #6f6d80;
+  --color-ink-300: #a4a2b8;
+  --color-ink-100: #e4e2f4;
+  --color-ink-50: #f7f6fd;
+  --color-accent: #86a2ff;
+  --color-accent-dim: #3a4a8c;
+  --color-violet: #9b6bff;
+  --color-up: #55e9ab;
+  --color-down: #ff5c7a;
+  --font-sans: var(--font-archivo);
+  --font-mono: var(--font-plex-mono);
 }
 
 html,
@@ -28,7 +32,22 @@ body {
 
 body {
   font-family: var(--font-sans), ui-sans-serif, system-ui;
-  font-feature-settings: "ss01", "cv11";
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, rgba(155, 107, 255, 0.14), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgba(134, 162, 255, 0.1), transparent 60%);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+/* labels: small caps-style mono, like a terminal readout */
+.uppercase {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-weight: 500;
 }
 
 .num {
@@ -38,10 +57,10 @@ body {
 
 .felt {
   background:
-    radial-gradient(ellipse at 50% 40%, rgba(240, 185, 74, 0.07), transparent 60%),
-    radial-gradient(ellipse at 50% 50%, #121820 0%, #0a0d12 70%);
+    radial-gradient(ellipse at 50% 40%, rgba(134, 162, 255, 0.07), transparent 60%),
+    radial-gradient(ellipse at 50% 50%, #15142a 0%, #09090f 70%);
   box-shadow:
-    inset 0 0 0 1px rgba(240, 185, 74, 0.18),
+    inset 0 0 0 1px rgba(134, 162, 255, 0.18),
     inset 0 0 80px rgba(0, 0, 0, 0.8),
     0 30px 80px -30px rgba(0, 0, 0, 0.9);
 }
@@ -55,8 +74,8 @@ body {
 
 .card-back {
   background:
-    repeating-linear-gradient(45deg, rgba(240, 185, 74, 0.07) 0 6px, transparent 6px 12px),
-    linear-gradient(160deg, #18202b, #0d1117);
+    repeating-linear-gradient(45deg, rgba(134, 162, 255, 0.07) 0 6px, transparent 6px 12px),
+    linear-gradient(160deg, #1d1a33, #0c0b14);
 }
 
 /* 3D flip for the showdown reveal */
@@ -80,10 +99,10 @@ body {
 @keyframes pulse-ring {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(240, 185, 74, 0.45);
+    box-shadow: 0 0 0 0 rgba(134, 162, 255, 0.45);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(240, 185, 74, 0);
+    box-shadow: 0 0 0 8px rgba(134, 162, 255, 0);
   }
 }
 .to-act {
@@ -107,10 +126,10 @@ body {
 @keyframes winner-glow {
   0%,
   100% {
-    box-shadow: 0 0 0 1px rgba(240, 185, 74, 0.6), 0 0 30px rgba(240, 185, 74, 0.25);
+    box-shadow: 0 0 0 1px rgba(134, 162, 255, 0.6), 0 0 30px rgba(134, 162, 255, 0.25);
   }
   50% {
-    box-shadow: 0 0 0 1px rgba(240, 185, 74, 1), 0 0 50px rgba(240, 185, 74, 0.45);
+    box-shadow: 0 0 0 1px rgba(134, 162, 255, 1), 0 0 50px rgba(134, 162, 255, 0.45);
   }
 }
 .winner {
@@ -123,6 +142,14 @@ body {
   border: 1px solid var(--color-ink-700);
 }
 .wallet-adapter-button-trigger {
-  background: var(--color-gold) !important;
-  color: #1a1305 !important;
+  background: var(--color-accent) !important;
+  color: #07091a !important;
+  font-family: var(--font-sans) !important;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

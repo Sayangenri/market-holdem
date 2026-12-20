@@ -1,5 +1,7 @@
 "use client";
+import { useState } from "react";
 import { TOKENS } from "@market-holdem/sdk";
+import { TOKEN_LOGOS } from "@/lib/logos";
 import { fmtPct, fmtPrice, human, pctChange } from "@/lib/format";
 
 /** A deterministic hue per token so cards are recognisable at a glance. */
@@ -8,6 +10,22 @@ export const tokenHue = (i: number) => (i * 137.5 + 30) % 360;
 export function TokenGlyph({ index, size = 28 }: { index: number; size?: number }) {
   const t = TOKENS[index];
   const hue = tokenHue(index);
+  const [broken, setBroken] = useState(false);
+  const logo = TOKEN_LOGOS[t.symbol];
+  if (logo && !broken)
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={logo}
+        alt={t.symbol}
+        width={size}
+        height={size}
+        loading="lazy"
+        onError={() => setBroken(true)}
+        className="rounded-full shrink-0 bg-ink-800 ring-1 ring-white/10 object-cover"
+        style={{ width: size, height: size }}
+      />
+    );
   return (
     <div
       className="grid place-items-center rounded-full font-semibold text-ink-950 shrink-0"
@@ -44,19 +62,24 @@ export function TokenCard({
   return (
     <div
       className={`${dims} relative rounded-xl border bg-gradient-to-b from-ink-800 to-ink-900 p-2.5 flex flex-col justify-between overflow-hidden ${
-        highlight ? "border-gold/70 shadow-[0_0_24px_-6px_rgba(240,185,74,0.5)]" : "border-ink-600"
+        highlight ? "border-accent/70 shadow-[0_0_24px_-6px_rgba(134,162,255,0.5)]" : "border-ink-600"
       }`}
     >
       <div
         className="absolute -right-6 -top-6 w-20 h-20 rounded-full opacity-20 blur-xl"
         style={{ background: `hsl(${tokenHue(index)} 80% 60%)` }}
       />
-      <div className="flex items-center justify-between relative">
-        <span className={`font-semibold tracking-tight ${size === "sm" ? "text-[11px]" : size === "lg" ? "text-lg" : "text-sm"}`}>
-          {t.symbol}
-        </span>
-        {size !== "sm" && <TokenGlyph index={index} size={size === "lg" ? 30 : 20} />}
-      </div>
+      {size === "sm" ? (
+        <div className="relative flex flex-col items-start gap-1 min-w-0">
+          <TokenGlyph index={index} size={16} />
+          <span className="font-semibold tracking-tight text-[10px] leading-none truncate max-w-full">{t.symbol}</span>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between gap-1 relative min-w-0">
+          <span className={`font-semibold tracking-tight truncate ${size === "lg" ? "text-lg" : "text-sm"}`}>{t.symbol}</span>
+          <TokenGlyph index={index} size={size === "lg" ? 30 : 22} />
+        </div>
+      )}
       {size === "sm" ? (
         <div className={`num text-[10px] ${up ? "text-up" : down ? "text-down" : "text-ink-300"}`}>
           {pct === null ? "" : fmtPct(pct, 2)}

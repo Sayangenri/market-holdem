@@ -48,12 +48,12 @@ export function MarketBoard({
           <div
             key={t.index}
             className={`grid grid-cols-[28px_1fr_auto_84px_68px] items-center gap-2 px-4 py-1.5 ${
-              isMine ? "bg-gold/[0.06]" : held ? "" : "opacity-45"
+              isMine ? "bg-accent/[0.06]" : held ? "" : "opacity-45"
             }`}
           >
             <TokenGlyph index={t.index} size={22} />
             <div className="min-w-0">
-              <div className={`text-sm leading-tight ${isMine ? "text-gold font-semibold" : "text-ink-100"}`}>{t.symbol}</div>
+              <div className={`text-sm leading-tight ${isMine ? "text-accent font-semibold" : "text-ink-100"}`}>{t.symbol}</div>
               <div className="text-[10px] text-ink-400 leading-tight">
                 {isMine ? "your hand" : held ? "someone holds this" : start > 0n ? "out of play" : "not dealt"}
               </div>
