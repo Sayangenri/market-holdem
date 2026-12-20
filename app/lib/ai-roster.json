@@ -1,0 +1,24 @@
+{
+  "cluster": "devnet",
+  "treasury": "EWAyBxeCfJeTzSdyzGhyRX3SvnnUEbRZzZVpSTbQzzMx",
+  "ais": [
+    {
+      "id": "p1",
+      "name": "Marcus",
+      "username": "marcus_k",
+      "pubkey": "3DwGMhBiG92tEBK41rJR8reExxvinbZjB4RAbqyWUrFF"
+    },
+    {
+      "id": "p2",
+      "name": "Priya",
+      "username": "priya.v",
+      "pubkey": "6tf8MbFM92TqEP3mfKVsx5tCfJJPX3BohDmJCc9AnXdM"
+    },
+    {
+      "id": "p3",
+      "name": "Leo",
+      "username": "leo_ash",
+      "pubkey": "EQrS9s9KXgjdNxmAonngYePzvGKx5DKodbWNsvfa6wVC"
+    }
+  ]
+}
