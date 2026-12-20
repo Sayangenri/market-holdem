@@ -1,17 +1,30 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActionName, payouts, scoreToPct, Session, TOKENS, TURN_SLOTS, vaultPda, handScore } from "@market-holdem/sdk";
+import {
+  ActionName,
+  formatChip,
+  formatUsdc,
+  handScore,
+  payouts,
+  scoreToPct,
+  Session,
+  TokenPayoutState,
+  TOKENS,
+  TURN_SLOTS,
+  vaultPda,
+} from "@market-holdem/sdk";
 import { usePlayer } from "@/lib/providers";
-import { useActivity, useErClock, useHelpers, useMyHand, usePrices, useRevealedHands, useTable } from "@/lib/hooks";
-import { ensureSession, fillWithBots, joinTable, mySession, teeSignIn } from "@/lib/game";
-import { BOT_NAMES, fmtPct, short, sol } from "@/lib/format";
+import { BOT_STYLES, useActivity, useErClock, useHelpers, useMyHand, usePrices, useRevealedHands, useTable } from "@/lib/hooks";
+import { botsAllowed, ensureSession, fillWithBots, joinTable, mySession, teeSignIn } from "@/lib/game";
+import { BOT_NAMES, explorerTx, fmtPct, money, short, stake } from "@/lib/format";
 import { PokerTable, SeatView } from "./PokerTable";
 import { ActionBar } from "./ActionBar";
 import { MarketBoard } from "./MarketBoard";
 import { ActivityFeed, MagicPanel } from "./Panels";
 import { Showdown } from "./Showdown";
 import { TokenCard } from "./cards";
+import { useConnect } from "./ConnectWallet";
 
 export function TableScreen({ id }: { id: string }) {
   const tableId = useMemo(() => {
@@ -35,6 +48,18 @@ export function TableScreen({ id }: { id: string }) {
   const [privacy, setPrivacy] = useState<string | null>(null);
   const [payoutSig, setPayoutSig] = useState<string | null>(null);
   const [commitSig, setCommitSig] = useState<string | null>(null);
+  const [record, setRecord] = useState<(TokenPayoutState & { where: string }) | null>(null);
+  const [claimSig, setClaimSig] = useState<string | null>(null);
+  const [inviteCopied, setInviteCopied] = useState(false);
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 520px)");
+    const f = () => setNarrow(m.matches);
+    f();
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+  const { open: openConnect } = useConnect();
   const [, tick] = useState(0);
   const bettingStartedAt = useRef<number | null>(null);
   const showdownSeenAt = useRef<number | null>(null);
@@ -82,6 +107,22 @@ export function TableScreen({ id }: { id: string }) {
     if (!table || !settledOnBase || payoutSig) return;
     let stop = false;
     const run = async () => {
+      if (table.kind === "demo") return;
+      if (table.kind === "usdc") {
+        // the CHIP is settled on the TEE (pay_chips); the evidence on Solana is the TokenPayout
+        // record committed back with paid = true. Then every seat claims its USDC.
+        for (let i = 0; i < 600 && !stop; i++) {
+          const c = await reader.fetchPayout(table.address).catch(() => null);
+          if (c) setRecord(c);
+          if (c?.where === "base" && c.paid && !payoutSig) {
+            const sigs = await reader.base.getSignaturesForAddress(c.address, { limit: 1 }, "confirmed").catch(() => []);
+            if (sigs[0]) setPayoutSig(sigs[0].signature);
+          }
+          if (c?.where === "base" && c.paid && (c.claimed & 0b1111) === 0b1111) return;
+          await new Promise((r) => setTimeout(r, 3000));
+        }
+        return;
+      }
       const vault = vaultPda(table.address);
       for (let i = 0; i < 60 && !stop; i++) {
         const [bal, sigs, tsigs] = await Promise.all([
@@ -101,13 +142,13 @@ export function TableScreen({ id }: { id: string }) {
     return () => {
       stop = true;
     };
-  }, [settledOnBase, table, payoutSig, reader]);
+  }, [settledOnBase, table?.address.toBase58(), reader]);
 
   const live = TOKENS.map((t, i) => prices[i]?.raw ?? table?.startPrices[i] ?? 0n);
   const seatViews: SeatView[] = (table?.seats ?? []).map((p, s) => {
     if (player && p.equals(player.pubkey)) return { name: "You", tag: s === 0 ? "host" : undefined };
     const bi = helpers.botKeys.indexOf(p.toBase58());
-    if (bi >= 0) return { name: BOT_NAMES[bi % BOT_NAMES.length], tag: "bot" };
+    if (bi >= 0) return { name: BOT_NAMES[bi % BOT_NAMES.length], tag: `bot · ${BOT_STYLES[bi % BOT_STYLES.length]}` };
     return { name: short(p), tag: s === 0 ? "host" : undefined };
   });
   const nameOf = (s: number) => seatViews[s]?.name ?? `Seat ${s + 1}`;
@@ -123,6 +164,11 @@ export function TableScreen({ id }: { id: string }) {
   const isHost = !!player && table.host.equals(player.pubkey);
   const seated = mySeat >= 0;
   const settled = table.phaseName === "Settled" && table.where === "base";
+  const usdc = table.kind === "usdc";
+  const recordPaid = usdc && record?.where === "base" && record.paid;
+  const myClaimed = recordPaid && mySeat >= 0 && (record!.claimed & (1 << mySeat)) !== 0;
+  const cancellable =
+    table.phaseName === "Waiting" && table.where === "base" && (isHostOf(table, player?.pubkey) || Date.now() / 1000 >= table.createdAt + 600);
   // Live score while the hand runs; the program's own score once it is settled.
   const myScore = !myHand?.dealt || !table.startPrices.some((p) => p > 0n)
     ? null
@@ -136,7 +182,7 @@ export function TableScreen({ id }: { id: string }) {
     setBusy(a);
     setActErr(null);
     try {
-      await client.act(table.tableId, a, session ?? undefined);
+      await client.act(table.tableId, a, session ?? undefined, table);
       setMyActions((n) => n + 1);
     } catch (e: any) {
       setActErr(String(e?.message ?? e).slice(0, 200));
@@ -154,6 +200,124 @@ export function TableScreen({ id }: { id: string }) {
     }
   };
 
+  const claim = () =>
+    guarded("Claiming your USDC…", async () => {
+      const sig = await client!.claimUsdc(table.tableId);
+      if (sig) setClaimSig(sig);
+      const c = await reader.fetchPayout(table.address);
+      if (c) setRecord(c);
+    });
+  const join = () =>
+    guarded("Joining…", async () => (await joinTable(client!, table.tableId), await teeSignIn(client!), setAuthed(true), setSession(mySession(client!))));
+  const copyInvite = async () => {
+    await navigator.clipboard.writeText(window.location.href).catch(() => {});
+    setInviteCopied(true);
+    setTimeout(() => setInviteCopied(false), 1500);
+  };
+  const secs = (x: number | null) => (x === null ? "" : `${Math.max(0, Math.ceil(x))}s`);
+  const mmss = (x: number) => `${Math.floor(Math.max(0, x) / 60)}:${String(Math.floor(Math.max(0, x) % 60)).padStart(2, "0")}`;
+  const iFolded = seated && (table.folded & (1 << mySeat)) !== 0;
+  const iWon = seated && (table.winners & (1 << mySeat)) !== 0;
+  const myTurn = seated && table.phaseName === "Betting" && table.toAct === mySeat;
+  const btn = "rounded-xl px-4 py-2 text-sm font-semibold";
+  const primaryBtn = `${btn} bg-accent text-ink-950 hover:brightness-110`;
+  const ghostBtn = `${btn} border border-ink-600 text-ink-50 font-normal hover:bg-ink-800`;
+  const step: Step = (() => {
+    if (table.phaseName === "Cancelled") return { tone: "info", title: "This table was cancelled", detail: "Every buy-in was refunded in full.", actions: <Link href="/" className={primaryBtn}>Back to the lobby</Link> };
+    if (table.phaseName === "Waiting") {
+      const left = 4 - table.seatCount;
+      const actions = (
+        <>
+          {!client && <button onClick={openConnect} className={primaryBtn}>Connect a wallet to join</button>}
+          {client && !seated && left > 0 && (
+            <button onClick={join} className={primaryBtn}>
+              {usdc ? `Deposit ${stake(table, table.buyIn)} & join` : `Join · ${stake(table, table.buyIn)}`}
+            </button>
+          )}
+          <button onClick={copyInvite} className={seated ? primaryBtn : ghostBtn}>
+            {inviteCopied ? "Link copied ✓" : "Copy invite link"}
+          </button>
+          {client && isHost && left > 0 && botsAllowed(table.kind) && (
+            <button
+              onClick={() =>
+                guarded("Funding bots…", async () => {
+                  await fillWithBots(client, table.tableId, table.buyIn, left, table.kind);
+                  helpers.restart();
+                })
+              }
+              className={ghostBtn}
+            >
+              Fill {left} seat{left > 1 ? "s" : ""} with bots
+            </button>
+          )}
+          {client && cancellable && (
+            <button onClick={() => guarded("Cancelling and refunding every seat…", () => client.cancelTable(table.tableId))} className={`${ghostBtn} text-ink-300`}>
+              Cancel & refund everyone
+            </button>
+          )}
+        </>
+      );
+      if (left === 0) return { tone: "live", title: "Everyone's here, starting the game…", detail: "Moving the table to the private rollup and dealing.", actions: null };
+      return {
+        tone: seated ? "wait" : "action",
+        title: seated ? `Waiting for ${left} more player${left > 1 ? "s" : ""}` : `${table.seatCount} of 4 seated — take a seat`,
+        detail: seated
+          ? `Send the invite link to friends${botsAllowed(table.kind) ? " or fill the seats with bots" : ""}. The game starts when the table is full.`
+          : usdc
+            ? `You deposit ${stake(table, table.buyIn)} and play with 24 chips. If the table never fills, everyone gets a full refund.`
+            : "Join to play, or watch from here.",
+        actions,
+        progress: table.seatCount / 4,
+      };
+    }
+    if (table.phaseName === "Dealing") return { tone: "live", title: "Dealing", detail: "Shuffling with verifiable randomness. Your three tokens are dealt privately.", actions: null };
+    if (table.phaseName === "Betting") {
+      if (myTurn)
+        return {
+          tone: "action",
+          title: `Your turn · ${secs(turnLeft)}`,
+          detail: session ? "Choose an action below. It's signed by your session key, so no popup." : "Choose an action below.",
+          actions: <a href="#actions" className={primaryBtn}>Go to my actions ↓</a>,
+        };
+      if (iFolded) return { tone: "wait", title: "You folded", detail: usdc ? "Whatever you didn't bet comes back to you after the hand." : "Watch the rest of the hand.", actions: null };
+      return {
+        tone: "wait",
+        title: `Waiting for ${nameOf(table.toAct)} · ${secs(turnLeft)}`,
+        detail: `Betting round ${table.bettingRound} of 3. Idle players are checked or folded automatically when their timer runs out.`,
+        actions: null,
+      };
+    }
+    if (table.phaseName === "MarketRun")
+      return { tone: "live", title: `Betting's over — the market decides in ${mmss(marketLeft)}`, detail: "Live prices keep moving every hand's score until the showdown.", actions: null };
+    if (table.phaseName === "Showdown") return { tone: "live", title: "Showdown", detail: "Reading the final prices and revealing the hands…", actions: null };
+    // Settled
+    if (!settled) return { tone: "live", title: "Settling", detail: "Committing the result back to Solana…", actions: null };
+    const again = <Link href="/#play" className={ghostBtn}>Play again</Link>;
+    if (usdc && seated) {
+      if (!recordPaid) return { tone: "live", title: iWon ? "You won! Settling the chips…" : "Settling the chips…", detail: "Takes a few seconds on the private rollup.", actions: null };
+      const amt = formatUsdc(record!.amounts[mySeat]);
+      if (myClaimed) return { tone: "done", title: `${amt} USDC is in your wallet ✓`, detail: iWon ? "Nice hand." : "Thanks for playing.", actions: again };
+      return {
+        tone: "action",
+        title: record!.voided ? `Game voided — claim your ${amt} USDC` : iWon ? `You won! Claim ${amt} USDC` : `Claim your ${amt} USDC`,
+        detail: "One approval sends it straight from the table's escrow to your wallet.",
+        actions: (
+          <>
+            <button onClick={claim} className={primaryBtn}>Claim {amt} USDC</button>
+            {again}
+          </>
+        ),
+      };
+    }
+    const winnerNames = [0, 1, 2, 3].filter((x) => table.winners & (1 << x)).map(nameOf).join(" & ");
+    return {
+      tone: "done",
+      title: iWon ? `You won ${money(table, table.pot)}!` : table.voided ? "Game voided — everyone was refunded" : `${winnerNames} won ${money(table, table.pot)}`,
+      detail: seated ? (table.kind === "sol" ? "Winnings were paid to your wallet automatically." : "See the showdown below.") : "See the showdown below.",
+      actions: again,
+    };
+  })();
+
   return (
     <main className="grid-bg flex-1">
       <div className="mx-auto max-w-[1400px] px-5 py-6">
@@ -165,50 +329,21 @@ export function TableScreen({ id }: { id: string }) {
             Table <span className="num">#{table.tableId.toString().slice(-6)}</span>
           </h1>
           <span className="num text-xs text-ink-400">
-            {sol(table.buyIn)} SOL buy-in · 1u = {sol(table.unit, 4)} SOL · {Math.round(table.marketSecs / 60) || "<1"}-min hands · on{" "}
+            {stake(table, table.buyIn)} buy-in · 1u = {usdc ? `1 CHIP (${formatUsdc(table.unit)} USDC)` : stake(table, table.unit, 4)} · {Math.round(table.marketSecs / 60) || "<1"}-min hands · on{" "}
             {table.where === "tee" ? "the private rollup (TEE)" : "Solana devnet"}
           </span>
           <div className="flex-1" />
           {helpers.status === "running" && <span className="text-[11px] text-ink-400">this browser runs the dealer{helpers.botKeys.length ? ` + ${helpers.botKeys.length} bots` : ""}</span>}
-          {helpers.status === "sweeping" && <span className="text-[11px] text-gold">sweeping bot & dealer SOL back to you…</span>}
+          {helpers.status === "sweeping" && <span className="text-[11px] text-accent">sweeping bot & dealer SOL back to you…</span>}
           {helpers.status === "done" && <span className="text-[11px] text-ink-400">bot & dealer SOL returned</span>}
         </div>
 
-        {table.phaseName === "Waiting" && (
-          <div className="mb-5 rounded-2xl border border-ink-700 bg-ink-900/80 p-4 flex flex-wrap items-center gap-3">
-            <span className="text-sm text-ink-100">
-              Waiting for players · {table.seatCount}/4 seated
-            </span>
-            <span className="text-xs text-ink-400">Share this page&apos;s link, or fill the empty seats with bots.</span>
-            <div className="flex-1" />
-            {client && !seated && table.seatCount < 4 && (
-              <button
-                onClick={() => guarded("Joining…", async () => (await joinTable(client, table.tableId), await teeSignIn(client), setAuthed(true), setSession(mySession(client))))}
-                className="rounded-xl bg-gold px-4 py-2 text-sm font-semibold text-ink-950"
-              >
-                Join · {sol(table.buyIn)} SOL
-              </button>
-            )}
-            {client && isHost && table.seatCount < 4 && (
-              <button
-                onClick={() =>
-                  guarded("Funding bots…", async () => {
-                    await fillWithBots(client, table.tableId, table.buyIn, 4 - table.seatCount);
-                    helpers.restart();
-                  })
-                }
-                className="rounded-xl border border-ink-600 px-4 py-2 text-sm text-ink-50 hover:bg-ink-800"
-              >
-                Fill {4 - table.seatCount} seat{4 - table.seatCount > 1 ? "s" : ""} with bots
-              </button>
-            )}
-          </div>
-        )}
-        {notice && <div className="mb-4 text-sm text-gold">{notice}</div>}
+        <NextStepBanner step={step} />
+        {notice && <div className={`mb-4 text-sm ${notice.startsWith("Failed") ? "text-down" : "text-accent"}`}>{notice}</div>}
         {client && seated && !authed && table.dealt && table.where === "tee" && (
-          <div className="mb-4 rounded-2xl border border-gold/40 bg-gold/5 p-3 flex items-center gap-3">
+          <div className="mb-4 rounded-2xl border border-accent/40 bg-accent/5 p-3 flex items-center gap-3">
             <span className="text-sm text-ink-100">Sign in to the private rollup to see your hand (one message signature).</span>
-            <button onClick={() => guarded("Waiting for the signature…", async () => (await teeSignIn(client), setAuthed(true)))} className="rounded-lg bg-gold px-3 py-1.5 text-xs font-semibold text-ink-950">
+            <button onClick={() => guarded("Waiting for the signature…", async () => (await teeSignIn(client), setAuthed(true)))} className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-ink-950">
               Sign in
             </button>
           </div>
@@ -222,13 +357,51 @@ export function TableScreen({ id }: { id: string }) {
           </div>
         )}
 
+        {usdc && settled && (
+          <div className="mb-6 rounded-2xl border border-accent/40 bg-ink-900/90 p-4">
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="text-xs uppercase tracking-[0.18em] text-ink-300">USDC settlement</div>
+              {!recordPaid && <span className="text-sm text-accent animate-pulse">Settling the CHIP on the private rollup…</span>}
+              {recordPaid && record!.voided && <span className="text-sm text-ink-100">Game voided: every seat gets its whole buy-in back.</span>}
+              <div className="flex-1" />
+              {payoutSig && (
+                <a href={explorerTx(payoutSig)} target="_blank" className="text-xs text-accent underline">
+                  record on Solana
+                </a>
+              )}
+            </div>
+            {recordPaid && (
+              <>
+                <div className="grid sm:grid-cols-4 gap-3 mt-3">
+                  {[0, 1, 2, 3].map((s) => (
+                    <div key={s} className={`rounded-xl border p-3 ${s === mySeat ? "border-accent/60" : "border-ink-700"}`}>
+                      <div className="text-xs text-ink-300">{nameOf(s)}</div>
+                      <div className="num text-sm text-ink-50 mt-1">{formatUsdc(record!.amounts[s])} USDC</div>
+                      <div className="num text-[11px] text-ink-400">
+                        {formatChip(record!.chips[s])} CHIP · bet {(record!.totalContrib[s] / record!.unit).toString()}
+                      </div>
+                      <div className="text-[11px] mt-1">{record!.claimed & (1 << s) ? <span className="text-up">claimed</span> : <span className="text-ink-400">unclaimed</span>}</div>
+                    </div>
+                  ))}
+                </div>
+                {record!.rake > 0n && <div className="text-[11px] text-ink-400 mt-2">Commission: {formatUsdc(record!.rake)} USDC</div>}
+                {claimSig && (
+                  <a href={explorerTx(claimSig)} target="_blank" className="inline-block mt-3 text-xs text-accent underline">
+                    your claim transaction ↗
+                  </a>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
         {settled && revealed && (
           <div className="mb-6">
             <Showdown
               table={table}
               hands={revealed}
               seatViews={seatViews}
-              payout={payouts(table.buyIn, table.totalContrib, table.pot, table.winners, table.buyIn * 4n)}
+              payout={recordPaid ? record!.amounts : table.voided ? [0, 1, 2, 3].map(() => table.buyIn) : payouts(table.buyIn, table.totalContrib, table.pot, table.winners, table.buyIn * 4n)}
               payoutSig={payoutSig}
               history={history}
               bettingStartedAt={bettingStartedAt.current}
@@ -239,7 +412,7 @@ export function TableScreen({ id }: { id: string }) {
 
         <div className="grid xl:grid-cols-[1fr_380px] gap-6">
           <div className="space-y-6 min-w-0">
-            <div className="py-8 px-6">
+            <div className="py-2 sm:py-8 sm:px-6">
               <PokerTable
                 table={table}
                 mySeat={mySeat}
@@ -255,10 +428,10 @@ export function TableScreen({ id }: { id: string }) {
 
             {seated && (
               <div className="grid lg:grid-cols-[auto_1fr] gap-6 items-start">
-                <div className="rounded-2xl border border-gold/30 bg-ink-900/80 p-4">
+                <div className="rounded-2xl border border-accent/30 bg-ink-900/80 p-4">
                   <div className="flex items-baseline justify-between gap-6">
                     <h3 className="text-xs uppercase tracking-[0.18em] text-ink-300">Your hand</h3>
-                    {myScore !== null && (
+                    {myScore !== null && !iFolded && (
                       <span className={`num text-sm font-semibold ${myScore > 0 ? "text-up" : myScore < 0 ? "text-down" : "text-ink-300"}`}>
                         score {fmtPct(myScore, 4)}
                       </span>
@@ -266,7 +439,7 @@ export function TableScreen({ id }: { id: string }) {
                   </div>
                   <div className="flex gap-3 mt-3">
                     {myHand?.dealt ? (
-                      myHand.tokens.map((k) => <TokenCard key={k} index={k} start={table.startPrices[k] || undefined} live={settled ? table.endPrices[k] : live[k]} size="lg" highlight />)
+                      myHand.tokens.map((k) => <TokenCard key={k} index={k} start={table.startPrices[k] || undefined} live={settled ? table.endPrices[k] : live[k]} size={narrow ? "md" : "lg"} highlight />)
                     ) : (
                       <div className="text-sm text-ink-400 py-10 px-4">
                         {table.dealt ? (authed ? "Reading your hand from the TEE…" : "Sign in to see your hand") : "Cards are dealt by VRF once the table is delegated."}
@@ -275,7 +448,9 @@ export function TableScreen({ id }: { id: string }) {
                   </div>
                   <div className="text-[10px] text-ink-400 mt-3">Only you can read these: the hand account&apos;s permission lists you as the only member.</div>
                 </div>
-                <ActionBar table={table} mySeat={mySeat} busy={busy} hasSession={!!session} onAct={act} error={actErr} />
+                <div id="actions" className="scroll-mt-24">
+                  <ActionBar table={table} mySeat={mySeat} busy={busy} hasSession={!!session} onAct={act} error={actErr} />
+                </div>
               </div>
             )}
             <ActivityFeed items={activity} />
@@ -304,6 +479,39 @@ export function TableScreen({ id }: { id: string }) {
         </div>
       </div>
     </main>
+  );
+}
+
+const isHostOf = (t: { host: { equals(k: any): boolean } }, me?: { toBase58(): string } | null) => !!me && t.host.equals(me);
+
+type Step = { tone: "action" | "wait" | "live" | "done" | "info"; title: string; detail: string; actions: React.ReactNode; progress?: number };
+
+/** The one thing to do (or wait for) right now, with its button. */
+function NextStepBanner({ step }: { step: Step }) {
+  const ring = {
+    action: "border-accent/60 bg-accent/[0.07]",
+    wait: "border-ink-700 bg-ink-900/80",
+    live: "border-violet/40 bg-violet/[0.06]",
+    done: "border-up/40 bg-up/[0.06]",
+    info: "border-ink-700 bg-ink-900/80",
+  }[step.tone];
+  const dot = { action: "bg-accent", wait: "bg-ink-400", live: "bg-violet animate-pulse", done: "bg-up", info: "bg-ink-400" }[step.tone];
+  return (
+    <div className={`mb-5 rounded-2xl border p-4 sm:p-5 ${ring}`} role="status" aria-live="polite">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${dot}`} />
+        <div className="flex-1 min-w-[220px]">
+          <div className="text-base sm:text-lg font-semibold text-ink-50">{step.title}</div>
+          <div className="text-xs sm:text-sm text-ink-300 mt-0.5">{step.detail}</div>
+        </div>
+        {step.actions && <div className="flex flex-wrap gap-2">{step.actions}</div>}
+      </div>
+      {step.progress !== undefined && (
+        <div className="mt-3 h-1.5 rounded-full bg-ink-800 overflow-hidden">
+          <div className="h-full bg-accent transition-all" style={{ width: `${step.progress * 100}%` }} />
+        </div>
+      )}
+    </div>
   );
 }
 

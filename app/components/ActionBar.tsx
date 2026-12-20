@@ -31,10 +31,10 @@ export function ActionBar({
   const order: ActionName[] = ["fold", "check", "call", "bet", "raise"];
   return (
     <div className="rounded-2xl border border-ink-700 bg-ink-900/90 p-3">
-      <div className="flex items-center justify-between mb-2 px-1">
+      <div className="flex flex-wrap items-center justify-between gap-1 mb-2 px-1">
         <span className="text-xs text-ink-300">
           {myTurn ? (
-            <span className="text-gold font-medium">Your turn</span>
+            <span className="text-accent font-medium">Your turn</span>
           ) : table.phaseName === "Betting" ? (
             "Waiting for the other players"
           ) : table.phaseName === "MarketRun" ? (
@@ -50,7 +50,7 @@ export function ActionBar({
           {hasSession ? "⚡ signed by your session key — no popups" : "no session key: actions need a wallet signature"}
         </span>
       </div>
-      <div className="grid grid-cols-5 gap-2">
+      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
         {order.map((a) => {
           const ok = legal.includes(a);
           const primary = a === "raise" || a === "bet";
@@ -59,11 +59,11 @@ export function ActionBar({
               key={a}
               disabled={!ok || !!busy}
               onClick={() => onAct(a)}
-              className={`rounded-xl py-3 text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
+              className={`${ok ? "" : "hidden sm:block"} rounded-xl py-3.5 text-sm font-semibold transition-all disabled:opacity-30 disabled:cursor-not-allowed ${
                 !ok
                   ? "border border-ink-700 text-ink-400"
                   : primary
-                  ? "bg-gold text-ink-950 hover:brightness-110"
+                  ? "bg-accent text-ink-950 hover:brightness-110"
                   : a === "fold"
                     ? "border border-down/40 text-down hover:bg-down/10"
                     : "border border-ink-600 text-ink-50 hover:bg-ink-800"

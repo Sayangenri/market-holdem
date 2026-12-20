@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import { HandState, scoreToPct } from "@market-holdem/sdk";
-import { explorerTx, fmtPct, pctChange, sol } from "@/lib/format";
+import { explorerTx, fmtPct, money, pctChange, stake } from "@/lib/format";
 import type { LiveTable, PricePoint } from "@/lib/hooks";
 import type { SeatView } from "./PokerTable";
 import { FlipCard, TokenCard } from "./cards";
 
-const SEAT_COLORS = ["#f0b94a", "#7cc4ff", "#c79bff", "#ff9f7a"];
+const SEAT_COLORS = ["#86a2ff", "#ffcf6e", "#c79bff", "#ff9f7a"];
 
 /** Showdown: cards flip one by one, scores count up, the winner lights up, payout tx linked. */
 export function Showdown({
@@ -37,36 +37,44 @@ export function Showdown({
   const winners = [0, 1, 2, 3].filter((s) => table.winners & (1 << s));
   const live = (s: number) => !(table.folded & (1 << s));
   return (
-    <div className="rounded-3xl border border-gold/40 bg-gradient-to-b from-ink-850 to-ink-900 p-5 shadow-[0_0_60px_-20px_rgba(240,185,74,0.45)]">
+    <div className="rounded-3xl border border-accent/40 bg-gradient-to-b from-ink-850 to-ink-900 p-5 shadow-[0_0_60px_-20px_rgba(240,185,74,0.45)]">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="text-[10px] uppercase tracking-[0.3em] text-gold">Showdown</div>
+          <div className="text-[10px] uppercase tracking-[0.3em] text-accent">Showdown</div>
           <div className="text-2xl font-semibold text-ink-50 mt-1">
-            {winners.map((s) => seatViews[s]?.name).join(" & ")} {winners.length > 1 ? "split" : "wins"} {sol(table.pot)} SOL
+            {winners.map((s) => seatViews[s]?.name).join(" & ")}{" "}
+            {winners.length > 1 ? "split" : winners.length === 1 && seatViews[winners[0]]?.name === "You" ? "win" : "wins"} {money(table, table.pot)}
           </div>
           <div className="text-xs text-ink-300 mt-1">
             Score = average % change of the hand&apos;s 3 tokens from the start price to the showdown price.
           </div>
         </div>
         {payoutSig ? (
-          <a href={explorerTx(payoutSig)} target="_blank" rel="noreferrer" className="rounded-xl border border-gold/50 px-3 py-2 text-xs text-gold hover:bg-gold/10">
-            Payout on Solana devnet ↗
+          <a href={explorerTx(payoutSig)} target="_blank" rel="noreferrer" className="rounded-xl border border-accent/50 px-3 py-2 text-xs text-accent hover:bg-accent/10">
+            {table.kind === "usdc" ? "Settlement on Solana devnet ↗" : "Payout on Solana devnet ↗"}
           </a>
-        ) : (
+        ) : table.kind === "sol" ? (
           <span className="text-xs text-ink-400">waiting for the payout action…</span>
-        )}
+        ) : table.kind === "usdc" ? (
+          <span className="text-xs text-ink-400">settling the chips…</span>
+        ) : null}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mt-5">
         {[0, 1, 2, 3].map((s) => {
           const h = hands[s];
           const win = winners.includes(s);
           return (
-            <div key={s} className={`rounded-2xl border p-3 ${win ? "winner border-gold bg-gold/[0.05]" : "border-ink-700 bg-ink-900"} ${live(s) ? "" : "opacity-60"}`}>
+            <div key={s} className={`rounded-2xl border p-3 ${win ? "winner border-accent bg-accent/[0.05]" : "border-ink-700 bg-ink-900"} ${live(s) ? "" : "opacity-60"}`}>
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium" style={{ color: SEAT_COLORS[s] }}>
                   {seatViews[s]?.name}
                 </span>
-                {payout && <span className="num text-xs text-ink-300">{payout[s] >= table.buyIn ? "+" : ""}{sol(payout[s] - table.buyIn)} SOL</span>}
+                {payout && (
+                  <span className="num text-xs text-ink-300">
+                    {payout[s] >= table.buyIn ? "+" : "−"}
+                    {stake(table, payout[s] >= table.buyIn ? payout[s] - table.buyIn : table.buyIn - payout[s], 4)}
+                  </span>
+                )}
               </div>
               <div className="flex gap-1.5 mt-2">
                 {[0, 1, 2].map((c) => (

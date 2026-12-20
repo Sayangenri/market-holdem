@@ -12,9 +12,11 @@ import {
   TOKENS,
   Where,
 } from "@market-holdem/sdk";
-import { Bot } from "@market-holdem/bots/browser";
+import { Bot, Style, STYLES } from "@market-holdem/bots/browser";
 import { helpers } from "./storage";
 import { BOT_NAMES } from "./format";
+
+export const BOT_STYLES: Style[] = ["aggressive", "conservative", "bluffing"];
 
 export type LiveTable = TableState & { where: Where };
 
@@ -195,7 +197,9 @@ export function useHelpers(owner: PublicKey | null, tableId: bigint | null) {
     const bots = h.bots.map(
       (kp, i) =>
         new Bot(kp, {
-          name: BOT_NAMES[i % BOT_NAMES.length],
+          // one of each: aggressive, conservative, bluffing
+          name: `${BOT_NAMES[i % BOT_NAMES.length]} (${BOT_STYLES[i % BOT_STYLES.length]})`,
+          strategy: STYLES[BOT_STYLES[i % BOT_STYLES.length]],
           useSession: false,
           thinkMs: [900, 2600],
           log: (bot, msg) => console.debug(`[bot ${bot}] ${msg}`),
@@ -211,6 +215,7 @@ export function useHelpers(owner: PublicKey | null, tableId: bigint | null) {
           if (t.seats.slice(0, t.seatCount).some((s) => s.equals(b.pubkey))) break;
           if (t.seatCount >= 4) break;
           try {
+            if (t.kind === "usdc") break; // bots never hold USDC
             const sig = await b.client.joinTable(tableId);
             record({ step: `${b.name} joined`, sig, at: Date.now(), layer: "base" });
             break;
@@ -250,7 +255,7 @@ export function useHelpers(owner: PublicKey | null, tableId: bigint | null) {
           const r = await advance(dealer, tableId, { claimAfterMs: 20_000 });
           if (r.step === "done") break;
           if (r.step !== "wait") {
-            const layer = r.step === "start" || r.step === "claim_payout" ? "base" : "tee";
+            const layer = r.step === "start" || r.step === "claim_payout" ? "base" : "tee"; // pay_chips, void: tee
             record({ step: r.step, sig: r.sig, at: Date.now(), layer });
           }
         } catch (e) {
@@ -259,6 +264,12 @@ export function useHelpers(owner: PublicKey | null, tableId: bigint | null) {
         await new Promise((r) => setTimeout(r, 900));
       }
       if (stop) return;
+      // SOAR: record registered winners before the dealer's SOL is swept back (it pays the receipt rent).
+      try {
+        for (const r of await dealer.submitLeaderboard(tableId)) record({ step: "leaderboard", sig: r.sig, at: Date.now(), layer: "base" });
+      } catch (e) {
+        console.debug("leaderboard submit skipped", e);
+      }
       await Promise.race([Promise.all(playing), new Promise((r) => setTimeout(r, 5000))]);
       await sweep();
     };
@@ -317,7 +328,15 @@ export function useActivity(table: LiveTable | null, nameOf: (seat: number) => s
       }
       // Settle runs on the TEE; the table only reappears on Solana once the commit + undelegation land.
       if (table.phaseName === "Settled" && table.where === "base" && !(p.phaseName === "Settled" && p.where === "base"))
-        out.push({ text: "Settled · committed back to Solana · payout sent", tone: "win" });
+        out.push({
+          text:
+            table.kind === "usdc"
+              ? "Settled · committed back to Solana · claim your USDC"
+              : table.kind === "demo"
+                ? "Settled · committed back to Solana"
+                : "Settled · committed back to Solana · payout sent",
+          tone: "win",
+        });
     }
     if (out.length) {
       const now = Date.now();

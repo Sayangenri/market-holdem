@@ -1,14 +1,14 @@
 "use client";
 import { HandState, TOKENS } from "@market-holdem/sdk";
-import { sol } from "@/lib/format";
+import { money } from "@/lib/format";
 import type { LiveTable } from "@/lib/hooks";
 import { CardBack, FlipCard, TokenCard } from "./cards";
 
 const POS = [
-  "left-1/2 -translate-x-1/2 bottom-[-18px]", // you
-  "left-[-28px] top-1/2 -translate-y-1/2", // left
-  "left-1/2 -translate-x-1/2 top-[-18px]", // top
-  "right-[-28px] top-1/2 -translate-y-1/2", // right
+  "sm:left-1/2 sm:-translate-x-1/2 sm:bottom-[-18px]", // you
+  "sm:left-[-28px] sm:top-1/2 sm:-translate-y-1/2", // left
+  "sm:left-1/2 sm:-translate-x-1/2 sm:top-[-18px]", // top
+  "sm:right-[-28px] sm:top-1/2 sm:-translate-y-1/2", // right
 ];
 
 export interface SeatView {
@@ -42,18 +42,18 @@ export function PokerTable({
   const settled = table.phaseName === "Settled";
   const betting = table.phaseName === "Betting";
   return (
-    <div className="relative mx-auto w-full max-w-[760px] aspect-[16/10]">
-      <div className="felt absolute inset-[7%] rounded-[999px]" />
+    <div className="relative mx-auto w-full max-w-[760px] grid grid-cols-1 gap-2 sm:block sm:aspect-[16/10]">
+      <div className="felt hidden sm:block absolute inset-[7%] rounded-[999px]" />
       {/* center */}
-      <div className="absolute inset-0 grid place-items-center pointer-events-none">
+      <div className="rounded-2xl border border-ink-700 bg-ink-900/80 py-4 sm:py-0 sm:border-0 sm:bg-transparent sm:absolute sm:inset-0 grid place-items-center pointer-events-none">
         <div className="text-center">
           <div className="text-[10px] uppercase tracking-[0.25em] text-ink-400">Pot</div>
-          <div className="num text-4xl font-semibold text-gold">{unitsOf(table.pot)}u</div>
-          <div className="num text-xs text-ink-300">{sol(table.pot)} SOL</div>
+          <div className="num text-4xl font-semibold text-accent">{unitsOf(table.pot)}u</div>
+          <div className="num text-xs text-ink-300">{money(table, table.pot)}</div>
           <div className="mt-3 flex items-center justify-center gap-2 text-[11px]">
             {table.phaseName === "MarketRun" ? (
               <span
-                className="rounded-full border border-gold/50 bg-gold/10 px-3 py-1 text-gold"
+                className="rounded-full border border-accent/50 bg-accent/10 px-3 py-1 text-accent"
                 title="Betting is over. The market keeps moving until the minimum hand length; then the Hydra crank calls showdown."
               >
                 market run · showdown in <span className="num font-semibold">{fmtClock(marketSecsLeft)}</span>
@@ -75,30 +75,30 @@ export function PokerTable({
         const toAct = betting && table.toAct === s;
         const winner = settled && !!(table.winners & (1 << s));
         const isMe = s === mySeat;
-        const stack = filled ? table.buyIn - table.totalContrib[s] : 0n;
+        const stack = filled ? (table.kind === "usdc" ? 24n * table.unit : table.buyIn) - table.totalContrib[s] : 0n;
         const hand = isMe ? myHand : revealed?.[s] ?? null;
         const showFace = !!hand?.dealt && (isMe || (settled && !!revealed));
         return (
-          <div key={s} className={`absolute ${POS[rel]} z-10`}>
+          <div key={s} className={`sm:absolute ${POS[rel]} z-10`}>
             <div
-              className={`rounded-2xl border bg-ink-900/95 px-3 py-2 min-w-[180px] ${
-                winner ? "winner border-gold" : toAct ? "to-act border-gold/70" : isMe ? "border-gold/30" : "border-ink-700"
+              className={`rounded-2xl border bg-ink-900/95 px-3 py-2 sm:min-w-[180px] h-full ${
+                winner ? "winner border-accent" : toAct ? "to-act border-accent/70" : isMe ? "border-accent/30" : "border-ink-700"
               } ${folded ? "opacity-45" : ""}`}
             >
               <div className="flex items-center gap-2">
                 <TurnRing active={toAct} left={turnSecsLeft} total={turnSecsTotal} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className={`text-sm font-medium truncate ${isMe ? "text-gold" : "text-ink-50"}`}>{filled ? view?.name : "Empty seat"}</span>
+                    <span className={`text-sm font-medium truncate ${isMe ? "text-accent" : "text-ink-50"}`}>{filled ? view?.name : "Empty seat"}</span>
                     {view?.tag && filled && <span className="text-[9px] uppercase tracking-wider text-ink-400 border border-ink-600 rounded px-1">{view.tag}</span>}
                   </div>
                   <div className="num text-[11px] text-ink-300">
                     {filled ? (
                       <>
                         stack {unitsOf(stack)}u
-                        {table.roundContrib[s] > 0n && betting && <span className="text-gold"> · bet {unitsOf(table.roundContrib[s])}u</span>}
+                        {table.roundContrib[s] > 0n && betting && <span className="text-accent"> · bet {unitsOf(table.roundContrib[s])}u</span>}
                         {folded && <span className="text-down"> · folded</span>}
-                        {winner && <span className="text-gold"> · wins</span>}
+                        {winner && <span className="text-accent"> · wins</span>}
                       </>
                     ) : (
                       "waiting…"
@@ -148,7 +148,7 @@ function TurnRing({ active, left, total }: { active: boolean; left: number | nul
             cy={16}
             r={r}
             fill="none"
-            stroke={urgent ? "var(--color-down)" : "var(--color-gold)"}
+            stroke={urgent ? "var(--color-down)" : "var(--color-accent)"}
             strokeWidth={3}
             strokeDasharray={c}
             strokeDashoffset={c * (1 - frac)}

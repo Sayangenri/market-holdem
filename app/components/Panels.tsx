@@ -14,7 +14,7 @@ export function ActivityFeed({ items }: { items: FeedItem[] }) {
             <span className="num text-ink-400 shrink-0">{new Date(i.at).toLocaleTimeString([], { hour12: false })}</span>
             <span
               className={
-                i.tone === "win" ? "text-gold" : i.tone === "phase" ? "text-ink-50" : i.tone === "action" ? "text-ink-100" : "text-ink-300"
+                i.tone === "win" ? "text-accent" : i.tone === "phase" ? "text-ink-50" : i.tone === "action" ? "text-ink-100" : "text-ink-300"
               }
             >
               {i.text}
@@ -57,6 +57,7 @@ export function MagicPanel({
   const settledOnBase = table.where === "base" && table.phaseName === "Settled";
   const step = (name: string) => steps.find((s) => s.step === name);
   const startSig = step("start")?.sig;
+  const lbSig = step("leaderboard")?.sig;
   const dealt = table.dealt;
   const crankLive = table.ticks > 0n;
   const rows: Row[] = [
@@ -105,16 +106,43 @@ export function MagicPanel({
       ok: true,
       detail: "Base-layer txs (create, join, delegate, claim) routed via devnet-router; game txs go to the TEE",
     },
-    {
-      feature: "Magic Action",
-      ok: !!payoutSig,
-      detail: settledOnBase
-        ? payoutSig
-          ? "Settle committed + undelegated; the post-commit action paid the vault out on Solana"
-          : "Committed — waiting for the payout action…"
-        : "Settle commits the hand and triggers the payout on Solana",
-      link: payoutSig ? { href: explorerTx(payoutSig), label: "payout tx" } : commitSig ? { href: explorerTx(commitSig), label: "commit tx" } : undefined,
-    },
+    ...(table.kind === "usdc"
+      ? [
+          {
+            feature: "Ephemeral SPL Token",
+            ok: !!payoutSig,
+            detail: payoutSig
+              ? "The CHIP pot was settled on the private rollup and the result committed to Solana; each seat claims its USDC from escrow"
+              : settledOnBase
+                ? "Settling the CHIP pot on the private rollup…"
+                : "Each seat's 24 CHIP and the pot are delegated to the private rollup through eSPL; USDC stays in escrow on Solana",
+            link: payoutSig ? { href: explorerTx(payoutSig), label: "settlement tx" } : undefined,
+          },
+        ]
+      : table.kind === "demo"
+        ? []
+        : [
+            {
+              feature: "Magic Action",
+              ok: !!payoutSig,
+              detail: settledOnBase
+                ? payoutSig
+                  ? "Settle committed + undelegated; the post-commit action paid the vault out on Solana"
+                  : "Committed — waiting for the payout action…"
+                : "Settle commits the hand and triggers the payout on Solana",
+              link: payoutSig ? { href: explorerTx(payoutSig), label: "payout tx" } : commitSig ? { href: explorerTx(commitSig), label: "commit tx" } : undefined,
+            },
+            {
+              feature: "SOAR leaderboard",
+              ok: !!lbSig,
+              detail: lbSig
+                ? "The winner's net profit was submitted to the SOAR leaderboard by the program's PDA"
+                : settledOnBase
+                  ? "Winners who joined the leaderboard are recorded after the payout"
+                  : "Wins go to the on-chain SOAR leaderboard (join it in the lobby)",
+              link: lbSig ? { href: explorerTx(lbSig), label: "score tx" } : undefined,
+            },
+          ]),
   ];
   return (
     <div className="rounded-2xl border border-ink-700 bg-ink-900/80">
@@ -125,7 +153,7 @@ export function MagicPanel({
       <div className="divide-y divide-ink-800">
         {rows.map((r) => (
           <div key={r.feature} className="flex gap-3 px-4 py-2">
-            <span className={`mt-0.5 h-4 w-4 shrink-0 rounded-full grid place-items-center text-[10px] ${r.ok ? "bg-gold text-ink-950" : "border border-ink-600 text-ink-400"}`}>
+            <span className={`mt-0.5 h-4 w-4 shrink-0 rounded-full grid place-items-center text-[10px] ${r.ok ? "bg-accent text-ink-950" : "border border-ink-600 text-ink-400"}`}>
               {r.ok ? "✓" : ""}
             </span>
             <div className="min-w-0">
@@ -135,7 +163,7 @@ export function MagicPanel({
                 {r.link && (
                   <>
                     {" "}
-                    <a href={r.link.href} target="_blank" rel="noreferrer" className="text-gold hover:underline">
+                    <a href={r.link.href} target="_blank" rel="noreferrer" className="text-accent hover:underline">
                       {r.link.label} ↗
                     </a>
                   </>

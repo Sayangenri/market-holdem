@@ -1,5 +1,5 @@
 import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
-import { TOKENS } from "@market-holdem/sdk";
+import { formatUsdc, TableKind, TOKENS } from "@market-holdem/sdk";
 
 export const short = (k: PublicKey | string, n = 4) => {
   const s = typeof k === "string" ? k : k.toBase58();
@@ -7,6 +7,24 @@ export const short = (k: PublicKey | string, n = 4) => {
 };
 
 export const sol = (lamports: bigint | number, digits = 3) => (Number(lamports) / LAMPORTS_PER_SOL).toFixed(digits);
+
+type Priced = { kind: TableKind; unit: bigint };
+const units = (t: Priced, v: bigint | number) => {
+  const u = Number(t.unit) || 1;
+  const n = Number(v) / u;
+  return Number.isInteger(n) ? n.toString() : n.toFixed(2);
+};
+
+/**
+ * An in-game amount (pot, bets, contributions): lamports on SOL tables; on USDC tables the CHIP
+ * it is played with (1 unit = 1 CHIP); on demo tables virtual credits, never called USDC.
+ */
+export const money = (t: Priced, v: bigint | number, digits = 3) =>
+  t.kind === "usdc" ? `${units(t, v)} CHIP` : t.kind === "demo" ? `${units(t, v)} credits` : `${sol(v, digits)} SOL`;
+
+/** A real deposit or payout: devnet SOL, devnet USDC, or demo credits. */
+export const stake = (t: Priced, v: bigint | number, digits = 3) =>
+  t.kind === "usdc" ? `${formatUsdc(BigInt(v))} USDC` : t.kind === "demo" ? `${units(t, v)} demo credits` : `${sol(v, digits)} SOL`;
 
 /** Raw oracle integer → human price for a token. */
 export const human = (tokenIndex: number, raw: bigint | number) => Number(raw) * 10 ** TOKENS[tokenIndex].exponent;
