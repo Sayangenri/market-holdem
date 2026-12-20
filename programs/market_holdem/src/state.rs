@@ -33,6 +33,13 @@ pub const PAYOUT_ACTION_CU: u32 = 200_000;
 pub const ACTION_ESCROW_INDEX: u8 = 255;
 /// Longest minimum hand length a table may ask for (the Hydra crank runs for an hour).
 pub const MAX_MARKET_SECS: u32 = 30 * 60;
+/// A started game that has not settled this long after `start_game` (VRF never answered, the
+/// crank stopped, or the price feeds went stale) may be voided by anyone: every seat gets its
+/// full buy-in back. Longer than any real hand: 30 min market + 3 rounds of 30 s turns + margin.
+pub const VOID_AFTER_SECS: i64 = 60 * 60;
+/// Demo tables: virtual credits only. Every seat starts with the same 24 credits; no tokens or
+/// SOL move for the stakes.
+pub const DEMO_BUY_IN: u64 = 24_000_000;
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug, InitSpace)]
 pub enum Phase {
@@ -110,6 +117,20 @@ pub struct Table {
     pub market_secs: u32,
     /// Unix time (ER clock) before which the hand cannot reach showdown with ≥2 seats live.
     pub showdown_at: i64,
+    /// What the table is played for: `Pubkey::default()` = devnet SOL, `escrow::DEMO_CREDITS`
+    /// = virtual demo credits (nothing is escrowed), anything else = the SPL mint of a token
+    /// table (USDC, see `escrow.rs`). Appended fields: tables from older versions don't decode.
+    pub token_mint: Pubkey,
+    /// Unix time of `start_game` (0 before). Starts the `VOID_AFTER_SECS` clock.
+    pub started_at: i64,
+    /// Set by `settle` when the game was voided and every seat refunded in full.
+    pub voided: bool,
+    /// Token tables: the CHIP mint, and CHIP base units per betting unit (1 CHIP).
+    pub chip_mint: Pubkey,
+    pub chip_unit: u64,
+    /// Token tables: CHIP base units each seat has moved from its stack into the pot so far.
+    /// `act` moves the acting seat's contribution; `pay_chips` catches up antes and timeouts.
+    pub chips_in: [u64; MAX_SEATS],
 }
 
 impl Table {

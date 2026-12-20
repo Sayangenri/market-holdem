@@ -64,4 +64,36 @@ pub enum HoldemError {
     BadMarketSecs,
     #[msg("The market is still running: showdown is not due yet")]
     MarketRunning,
+    #[msg("This seat did not win anything to record")]
+    NoWinToRecord,
+    #[msg("This instruction is for another kind of table (SOL, token or demo)")]
+    WrongTableKind,
+    #[msg("Token accounts missing or wrong")]
+    BadTokenAccounts,
+    #[msg("The token escrow is not delegated to the table's validator")]
+    TokensNotDelegated,
+    #[msg("This table's tokens were already paid")]
+    TokensAlreadyPaid,
+    #[msg("New games are paused")]
+    Paused,
+    #[msg("Only the config admin may do this")]
+    NotAdmin,
+    #[msg("Only the program's upgrade authority may create the config")]
+    NotUpgradeAuthority,
+    #[msg("Config values out of range")]
+    BadConfig,
+    #[msg("Tables must use the validator set in the config")]
+    WrongValidator,
+    #[msg("This mint is not the configured table token")]
+    WrongMint,
+    #[msg("The game can't be voided yet")]
+    VoidTooEarly,
+    #[msg("Not every CHIP stack is in eSPL on the table's validator yet")]
+    ChipsNotReady,
+    #[msg("An eSPL account of this table was created or delegated by someone else; cancel the table")]
+    ChipsGriefed,
+    #[msg("The CHIP payout has not reached the base layer yet")]
+    NotPaid,
+    #[msg("Already claimed")]
+    AlreadyClaimed,
 }

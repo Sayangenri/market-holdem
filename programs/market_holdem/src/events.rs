@@ -93,6 +93,8 @@ pub struct Settled {
     pub scores: [i64; MAX_SEATS],
     pub winners: u8,
     pub pot: u64,
+    /// The game timed out and every seat was refunded its buy-in.
+    pub voided: bool,
 }
 
 #[event]
@@ -100,4 +102,47 @@ pub struct Paid {
     pub table: Pubkey,
     pub amounts: [u64; MAX_SEATS],
     pub via_action: bool,
+}
+
+#[event]
+pub struct LeaderboardScore {
+    pub table: Pubkey,
+    pub seat: u8,
+    pub player: Pubkey,
+    /// Net profit in lamports, as submitted to SOAR.
+    pub score: u64,
+}
+
+/// A token table's CHIP was settled on the ER and the USDC each seat may claim was fixed.
+#[event]
+pub struct ChipsSettled {
+    pub table: Pubkey,
+    /// CHIP base units in each seat's stack after the pot was paid out.
+    pub chips: [u64; MAX_SEATS],
+    /// USDC base units each seat may claim with `claim_usdc`.
+    pub amounts: [u64; MAX_SEATS],
+    /// USDC commission the treasury may claim (seat index 4).
+    pub rake: u64,
+    pub voided: bool,
+}
+
+#[event]
+pub struct UsdcClaimed {
+    pub table: Pubkey,
+    /// 0–3 a seat, 4 the treasury.
+    pub seat: u8,
+    pub to: Pubkey,
+    pub amount: u64,
+}
+
+#[event]
+pub struct ConfigUpdated {
+    pub admin: Pubkey,
+    pub paused: bool,
+    pub token_mint: Pubkey,
+    pub rake_bps: u16,
+    pub rake_cap: u64,
+    pub treasury: Pubkey,
+    pub validator: Pubkey,
+    pub chip_mint: Pubkey,
 }

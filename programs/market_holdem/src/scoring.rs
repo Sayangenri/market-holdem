@@ -23,6 +23,12 @@ pub fn winners(scores: &[i64; MAX_SEATS], live: u8) -> u8 {
         .fold(0u8, |m, s| m | (1 << s))
 }
 
+/// House commission on a pot: `rake_bps` basis points, at most `rake_cap` base units.
+pub fn rake_amount(pot: u64, rake_bps: u16, rake_cap: u64) -> u64 {
+    let r = (pot as u128 * rake_bps as u128 / 10_000) as u64;
+    r.min(rake_cap).min(pot)
+}
+
 /// Lamports owed to each seat out of a vault holding `vault_balance`: everyone gets back what they
 /// did not put in the pot, winners split the pot, and the remainder (odd lamports, plus anything
 /// sent to the vault by mistake) goes to the lowest-numbered winner. Sums to `vault_balance`.
@@ -33,6 +39,21 @@ pub fn payouts(
     winners: u8,
     vault_balance: u64,
 ) -> Option<[u64; MAX_SEATS]> {
+    payouts_after_rake(buy_in, total_contrib, pot, winners, vault_balance, 0)
+}
+
+/// `payouts` with `rake` taken off the pot before the winners split it. The seats' amounts plus
+/// `rake` sum to `vault_balance`; unbet chips are never raked.
+pub fn payouts_after_rake(
+    buy_in: u64,
+    total_contrib: &[u64; MAX_SEATS],
+    pot: u64,
+    winners: u8,
+    vault_balance: u64,
+    rake: u64,
+) -> Option<[u64; MAX_SEATS]> {
+    let pot = pot.checked_sub(rake)?;
+    let vault_balance = vault_balance.checked_sub(rake)?;
     let n = winners.count_ones() as u64;
     if n == 0 {
         return None;
@@ -71,6 +92,36 @@ mod tests {
         start[5] = 777;
         end[5] = 777;
         assert_eq!(hand_score(&[0, 3, 5], &start, &end), (100_000 - 50_000) / 3);
+    }
+
+    #[test]
+    fn rake_comes_off_the_pot_only() {
+        // 0.5 USDC buy-ins (500_000 units), pot 200_000, 5 % rake, no cap
+        let contrib = [50_000, 50_000, 50_000, 50_000];
+        let rake = rake_amount(200_000, 500, u64::MAX);
+        assert_eq!(rake, 10_000);
+        let out = payouts_after_rake(500_000, &contrib, 200_000, 0b0010, 2_000_000, rake).unwrap();
+        assert_eq!(out, [450_000, 640_000, 450_000, 450_000]);
+        assert_eq!(out.iter().sum::<u64>() + rake, 2_000_000);
+        // the cap holds, and a 0 % config pays exactly what `payouts` pays
+        assert_eq!(rake_amount(200_000, 1000, 5_000), 5_000);
+        assert_eq!(rake_amount(200_000, 0, 5_000), 0);
+        assert_eq!(
+            payouts_after_rake(500_000, &contrib, 200_000, 0b0110, 2_000_001, 0),
+            payouts(500_000, &contrib, 200_000, 0b0110, 2_000_001)
+        );
+        // split pot after rake: 190_000 / 2 each, odd unit to the lowest winner
+        let out = payouts_after_rake(500_000, &contrib, 200_000, 0b0110, 2_000_001, rake).unwrap();
+        assert_eq!(out, [450_000, 545_001, 545_000, 450_000]);
+        // a rake larger than the pot or the vault is refused
+        assert_eq!(payouts_after_rake(500_000, &contrib, 200_000, 0b0001, 2_000_000, 200_001), None);
+    }
+
+    #[test]
+    fn void_refunds_every_buy_in() {
+        // settle voids by zeroing the pot and contributions and naming every seat a winner
+        let out = payouts(500_000, &[0; 4], 0, 0b1111, 2_000_000).unwrap();
+        assert_eq!(out, [500_000; 4]);
     }
 
     #[test]

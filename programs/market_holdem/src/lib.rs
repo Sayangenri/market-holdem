@@ -1,11 +1,16 @@
 //! Market Hold'em — poker where the cards are tokens and the market is the dealer.
 //!
-//! Base layer: `create_table`, `join_table`, `delegate_hand`, `start_game`, `cancel_table`,
-//!             `payout` (Magic Action), `claim_payout` (fallback).
+//! Base layer: `init_config` / `set_config` / `set_paused` (admin = the multisig),
+//!             `create_table` (SOL), `create_token_table` / `join_token_table` /
+//!             `delegate_chips` / `claim_usdc` (USDC played as CHIP, see `escrow.rs`),
+//!             `create_demo_table` (virtual credits),
+//!             `join_table`, `delegate_hand`, `start_game`, `cancel_table`,
+//!             `payout` (Magic Action), `claim_payout` (fallback), `submit_leaderboard` (SOAR).
 //! TEE ER:     `deal` (creates private hand permissions + requests VRF), `callback_deal`,
 //!             `open_betting` (snapshots oracle start prices, collects antes, starts the Hydra
 //!             crank), `act` (wallet or session key), `tick` (crank only: turn timeouts),
-//!             `settle` (scores, reveals, cancels the crank, commit+undelegate + payout action).
+//!             `settle` (scores — or voids a game stuck past `VOID_AFTER_SECS` — reveals, cancels
+//!             the crank, commit+undelegate + payout action), `pay_chips` (token tables).
 //!
 //! Patterns follow magicblock-engine-examples (sealed-auction for ER-local permissions,
 //! crank-counter for delegation/Hydra, rewards-delegated-vrf for scoped VRF) on
@@ -27,7 +32,7 @@ use ephemeral_rollups_sdk::crank::hydra::{
 use ephemeral_rollups_sdk::ephem::{CallHandler, MagicIntentBundleBuilder};
 use ephemeral_rollups_sdk::pda::{ephemeral_balance_pda_from_payer, magic_fee_vault_pda_from_validator};
 use ephemeral_rollups_sdk::{ActionArgs, ShortAccountMeta};
-use ephemeral_rollups_sdk::consts::{EPHEMERAL_VAULT_ID, MAGIC_PROGRAM_ID, PERMISSION_PROGRAM_ID};
+use ephemeral_rollups_sdk::consts::{EPHEMERAL_VAULT_ID, ESPL_TOKEN_PROGRAM_ID, MAGIC_PROGRAM_ID, PERMISSION_PROGRAM_ID};
 use ephemeral_rollups_sdk::cpi::DelegateConfig;
 use ephemeral_rollups_sdk::ephemeral_accounts::rent as ephemeral_rent;
 use ephemeral_rollups_sdk::vrf::{
@@ -41,17 +46,23 @@ use hydra_api::state::{crank_account_size, region_len_for};
 use session_keys::{session_auth_or, Session, SessionError, SessionTokenV2};
 
 pub mod betting;
+pub mod config;
 pub mod deal;
 pub mod errors;
+pub mod escrow;
 pub mod events;
+pub mod leaderboard;
 pub mod oracle;
 pub mod scoring;
 pub mod state;
 pub mod tokens;
 
 use betting::{Action, Outcome};
+use config::*;
 use errors::HoldemError;
+use escrow::*;
 use events::*;
+use leaderboard::*;
 use state::*;
 use tokens::{DECK_SIZE, TOKENS};
 
@@ -80,75 +91,246 @@ pub mod market_holdem {
     // ------------------------------------------------------------------ base layer
 
     /// Create a table; the host takes seat 0 and deposits the buy-in into the vault.
-    pub fn create_table(ctx: Context<CreateTable>, table_id: u64, buy_in: u64, market_secs: u32) -> Result<()> {
+    pub fn create_table(mut ctx: Context<CreateTable>, table_id: u64, buy_in: u64, market_secs: u32) -> Result<()> {
         require!((MIN_BUY_IN..=MAX_BUY_IN).contains(&buy_in), HoldemError::BadBuyIn);
-        require!(market_secs <= MAX_MARKET_SECS, HoldemError::BadMarketSecs);
-        let host = ctx.accounts.host.key();
-        let table_key = ctx.accounts.table.key();
-
-        let t = &mut ctx.accounts.table;
-        t.table_id = table_id;
-        t.host = host;
-        t.buy_in = buy_in;
-        t.unit = buy_in / BUY_IN_UNITS;
-        t.market_secs = market_secs;
-        t.created_at = Clock::get()?.unix_timestamp;
-        t.phase = Phase::Waiting;
-        t.to_act = u8::MAX;
-        t.last_aggressor = u8::MAX;
-        t.bump = ctx.bumps.table;
-        t.vault_bump = ctx.bumps.vault;
-
-        // The delegated table sponsors the Hydra crank's ephemeral rent on the ER and is the
-        // delegated payer of the settle intent (Base Action fee).
-        pay(
-            &ctx.accounts.host,
-            &ctx.accounts.table.to_account_info(),
-            crank_rent() + SETTLE_RESERVE,
-            &ctx.accounts.system_program,
+        let a = &mut ctx.accounts;
+        init_table(
+            &mut a.table,
+            table_id,
+            &a.host,
+            buy_in,
+            market_secs,
+            (ctx.bumps.table, ctx.bumps.vault),
+            Pubkey::default(),
+            &a.system_program,
         )?;
-        seat_player(
-            &mut ctx.accounts.table,
-            &mut ctx.accounts.hand,
-            ctx.bumps.hand,
-            table_key,
-            &ctx.accounts.host,
-            &ctx.accounts.vault.to_account_info(),
-            &ctx.accounts.system_program,
-        )?;
-        emit!(TableCreated { table: table_key, table_id, host, buy_in });
-        Ok(())
+        let table_key = a.table.key();
+        seat_player(&mut a.table, &mut a.hand, ctx.bumps.hand, table_key, &a.host, &a.system_program)?;
+        pay(&a.host, &a.vault.to_account_info(), buy_in, &a.system_program)
     }
 
-    /// Take the next free seat and deposit the buy-in.
-    pub fn join_table(ctx: Context<JoinTable>) -> Result<()> {
-        let table_key = ctx.accounts.table.key();
-        seat_player(
-            &mut ctx.accounts.table,
-            &mut ctx.accounts.hand,
-            ctx.bumps.hand,
-            table_key,
-            &ctx.accounts.player,
-            &ctx.accounts.vault.to_account_info(),
-            &ctx.accounts.system_program,
+    /// Take the next free seat and deposit the buy-in (SOL tables), or just sit down (demo).
+    pub fn join_table(mut ctx: Context<JoinTable>) -> Result<()> {
+        let a = &mut ctx.accounts;
+        require!(!is_token_table(&a.table), HoldemError::WrongTableKind);
+        let table_key = a.table.key();
+        seat_player(&mut a.table, &mut a.hand, ctx.bumps.hand, table_key, &a.player, &a.system_program)?;
+        // demo tables play for virtual credits: nothing is escrowed
+        if is_demo_table(&a.table) {
+            return Ok(());
+        }
+        let buy_in = a.table.buy_in;
+        pay(&a.player, &a.vault.to_account_info(), buy_in, &a.system_program)
+    }
+
+    // ------------------------------------------------------------------ config (base layer)
+
+    /// Create the program config. Only the program's upgrade authority can, once.
+    pub fn init_config(ctx: Context<InitConfig>, args: ConfigArgs) -> Result<()> {
+        config::init(ctx, args)
+    }
+
+    /// Admin (the multisig): change the settings. Running tables keep the terms they started with.
+    pub fn set_config(ctx: Context<AdminConfig>, args: ConfigArgs) -> Result<()> {
+        config::set(ctx, args)
+    }
+
+    /// Admin (the multisig): emergency pause of new tables, joins and starts. Refunds, settlement,
+    /// payouts and withdrawals keep working; while paused anyone may cancel a waiting table.
+    pub fn set_paused(ctx: Context<AdminConfig>, paused: bool) -> Result<()> {
+        config::set_paused(ctx, paused)
+    }
+
+    // ------------------------------------------------------------------ token + demo tables (base)
+
+    /// `create_table` for USDC: the buy-in goes into the vault's USDC ATA (where it stays until
+    /// claimed or refunded) and mints the host's 24 CHIP stack. The commission terms are copied
+    /// from the config.
+    pub fn create_token_table(mut ctx: Context<CreateTokenTable>, table_id: u64, buy_in: u64, market_secs: u32) -> Result<()> {
+        let a = &mut ctx.accounts;
+        let cfg = &a.config;
+        require!((cfg.min_token_buy_in..=cfg.max_token_buy_in).contains(&buy_in), HoldemError::BadBuyIn);
+        init_table(&mut a.table, table_id, &a.host, buy_in, market_secs, (ctx.bumps.table, ctx.bumps.vault), cfg.token_mint, &a.system_program)?;
+        let chip_unit = escrow::chip_unit(&a.chip_mint)?;
+        a.table.chip_mint = cfg.chip_mint;
+        a.table.chip_unit = chip_unit;
+        let table_key = a.table.key();
+        let p = &mut a.payout;
+        p.table = table_key;
+        p.mint = cfg.token_mint;
+        p.chip_mint = cfg.chip_mint;
+        p.buy_in = buy_in;
+        p.unit = a.table.unit;
+        p.chip_unit = chip_unit;
+        p.rake_bps = cfg.rake_bps;
+        p.rake_cap = cfg.rake_cap;
+        p.treasury = cfg.treasury;
+        p.bump = ctx.bumps.payout;
+        p.vault_bump = ctx.bumps.vault;
+        seat_player(&mut a.table, &mut a.hand, ctx.bumps.hand, table_key, &a.host, &a.system_program)?;
+        escrow::buy_in(
+            a.token_program.as_ref(),
+            a.host.as_ref(),
+            a.host_ata.as_ref().as_ref(),
+            a.vault_ata.as_ref().as_ref(),
+            a.chip_mint.as_ref().as_ref(),
+            a.chip_mint_authority.as_ref(),
+            ctx.bumps.chip_mint_authority,
+            a.stack_ata.as_ref().as_ref(),
+            buy_in,
+            chip_unit,
         )
     }
 
-    /// Delegate one seat's `Hand` to the ER validator given as remaining account 0 (the TEE).
-    /// Permissionless once the table is full.
+    /// `join_table` for a token table: the same deposit, the same 24 CHIP. One seat per wallet
+    /// (the hand and stack accounts are per wallet and created here, so a second join fails).
+    pub fn join_token_table(mut ctx: Context<JoinTokenTable>) -> Result<()> {
+        let a = &mut ctx.accounts;
+        require!(is_token_table(&a.table), HoldemError::WrongTableKind);
+        let table_key = a.table.key();
+        seat_player(&mut a.table, &mut a.hand, ctx.bumps.hand, table_key, &a.player, &a.system_program)?;
+        let (buy_in, chip_unit) = (a.table.buy_in, a.table.chip_unit);
+        escrow::buy_in(
+            a.token_program.as_ref(),
+            a.player.as_ref(),
+            a.player_ata.as_ref().as_ref(),
+            a.vault_ata.as_ref().as_ref(),
+            a.chip_mint.as_ref().as_ref(),
+            a.chip_mint_authority.as_ref(),
+            ctx.bumps.chip_mint_authority,
+            a.stack_ata.as_ref().as_ref(),
+            buy_in,
+            chip_unit,
+        )
+    }
+
+    /// A practice table for virtual credits: every seat starts with the same 24 credits and no
+    /// stake is escrowed (players still pay rent and fees in SOL). Joined with `join_table`.
+    pub fn create_demo_table(mut ctx: Context<CreateTable>, table_id: u64, market_secs: u32) -> Result<()> {
+        let a = &mut ctx.accounts;
+        init_table(&mut a.table, table_id, &a.host, DEMO_BUY_IN, market_secs, (ctx.bumps.table, ctx.bumps.vault), DEMO_CREDITS, &a.system_program)?;
+        let table_key = a.table.key();
+        seat_player(&mut a.table, &mut a.hand, ctx.bumps.hand, table_key, &a.host, &a.system_program)
+    }
+
+    /// Once a token table is full: put one CHIP account into eSPL on the configured validator.
+    /// `index` 0–3 is that seat's stack (its 24 CHIP are deposited into the stack's eATA, which
+    /// is then delegated); 4 is the pot (the vault's empty CHIP eATA). The call that completes
+    /// all five also delegates the table's `TokenPayout`. Permissionless and idempotent; all five
+    /// must be done before `start_game`. If someone else created or delegated one of these eATAs
+    /// first, it fails with `ChipsGriefed`: cancel the table (every USDC is refunded).
+    pub fn delegate_chips(ctx: Context<DelegateChips>, index: u8) -> Result<()> {
+        let t = &ctx.accounts.table;
+        require!(is_token_table(t), HoldemError::WrongTableKind);
+        require!(t.phase == Phase::Waiting, HoldemError::WrongPhase);
+        require!(t.seat_count as usize == MAX_SEATS, HoldemError::TableNotFull);
+        require!(index <= POT, HoldemError::BadSeat);
+        let a = &ctx.accounts;
+        // a delegated record means all five are done
+        if a.payout.owner != &crate::ID {
+            return Ok(());
+        }
+        let table_key = t.key();
+        let validator = a.config.validator;
+        let mut p = {
+            let data = a.payout.try_borrow_data()?;
+            TokenPayout::try_deserialize(&mut &data[..])?
+        };
+        let bit = 1u8 << index;
+        if p.chips_ready & bit == 0 {
+            let (owner, seeds): (Pubkey, Vec<Vec<u8>>) = if index == POT {
+                (a.vault_or_stack.key(), vec![VAULT_SEED.to_vec(), table_key.to_bytes().to_vec(), vec![t.vault_bump]])
+            } else {
+                let player = t.seats[index as usize];
+                let (k, b) = stack_pda(&table_key, &player);
+                (k, vec![STACK_SEED.to_vec(), table_key.to_bytes().to_vec(), player.to_bytes().to_vec(), vec![b]])
+            };
+            require_keys_eq!(a.vault_or_stack.key(), owner, HoldemError::BadTokenAccounts);
+            if index == POT {
+                require_keys_eq!(owner, Pubkey::create_program_address(&[VAULT_SEED, table_key.as_ref(), &[t.vault_bump]], &crate::ID).map_err(|_| error!(HoldemError::BadAccount))?, HoldemError::BadTokenAccounts);
+                // the pot's canonical ATA must exist on base for the ER to show the eATA there
+                anchor_spl::associated_token::create_idempotent(CpiContext::new(
+                    a.associated_token_program.key(),
+                    anchor_spl::associated_token::Create {
+                        payer: a.payer.to_account_info(),
+                        associated_token: a.owner_ata.to_account_info(),
+                        authority: a.vault_or_stack.to_account_info(),
+                        mint: a.chip_mint.to_account_info(),
+                        system_program: a.system_program.to_account_info(),
+                        token_program: a.token_program.to_account_info(),
+                    },
+                ))?;
+            }
+            require_keys_eq!(a.owner_ata.key(), anchor_spl::associated_token::get_associated_token_address(&owner, &t.chip_mint), HoldemError::BadTokenAccounts);
+            require_keys_eq!(a.owner_eata.key(), escrow::eata(&owner, &t.chip_mint), HoldemError::BadTokenAccounts);
+            // ours from the start, or someone else's: then the table can only be cancelled
+            require!(a.owner_eata.data_is_empty(), HoldemError::ChipsGriefed);
+            espl::initialize_ephemeral_ata(a.owner_eata.as_ref(), a.payer.as_ref(), a.vault_or_stack.as_ref(), a.chip_mint.as_ref().as_ref(), a.system_program.as_ref())?;
+            let amount = if index == POT {
+                0
+            } else {
+                let d = a.owner_ata.try_borrow_data()?;
+                u64::from_le_bytes(d[64..72].try_into().unwrap())
+            };
+            if amount > 0 {
+                let seeds: Vec<&[u8]> = seeds.iter().map(|v| v.as_slice()).collect();
+                espl::deposit_spl_tokens(
+                    a.owner_eata.as_ref(),
+                    a.espl_vault.as_ref(),
+                    a.chip_mint.as_ref().as_ref(),
+                    a.owner_ata.as_ref(),
+                    a.espl_vault_ata.as_ref(),
+                    a.vault_or_stack.as_ref(),
+                    &seeds,
+                    a.token_program.as_ref(),
+                    amount,
+                )?;
+            }
+            espl::delegate_ephemeral_ata(
+                a.payer.as_ref(),
+                a.owner_eata.as_ref(),
+                a.espl_program.as_ref(),
+                a.eata_buffer.as_ref(),
+                a.eata_record.as_ref(),
+                a.eata_metadata.as_ref(),
+                a.delegation_program.as_ref(),
+                a.system_program.as_ref(),
+                &validator,
+            )?;
+            p.chips_ready |= bit;
+        }
+        if p.chips_ready == ALL_CHIPS {
+            p.seats = t.seats;
+        }
+        {
+            let mut data = a.payout.try_borrow_mut_data()?;
+            let mut out: &mut [u8] = &mut data[..];
+            p.try_serialize(&mut out)?;
+        }
+        if p.chips_ready == ALL_CHIPS {
+            a.delegate_payout(
+                &a.payer,
+                &[PAYOUT_SEED, table_key.as_ref()],
+                DelegateConfig { validator: Some(validator), ..Default::default() },
+            )?;
+        }
+        Ok(())
+    }
+
+    /// Delegate one seat's `Hand` to the ER validator given as remaining account 0, which must be
+    /// the configured one (the TEE). Permissionless once the table is full.
     pub fn delegate_hand(ctx: Context<DelegateHand>, seat: u8) -> Result<()> {
         let t = &ctx.accounts.table;
         require!(t.phase == Phase::Waiting, HoldemError::WrongPhase);
         require!(t.seat_count as usize == MAX_SEATS, HoldemError::TableNotFull);
         let player = t.seats[seat as usize];
         let table_key = t.key();
+        let validator = ctx.remaining_accounts.first().map(|a| a.key()).ok_or(HoldemError::MissingValidator)?;
+        ctx.accounts.config.check_validator(&validator)?;
         ctx.accounts.delegate_hand(
             &ctx.accounts.payer,
             &[HAND_SEED, table_key.as_ref(), player.as_ref()],
-            DelegateConfig {
-                validator: ctx.remaining_accounts.first().map(|a| a.key()),
-                ..Default::default()
-            },
+            DelegateConfig { validator: Some(validator), ..Default::default() },
         )?;
         Ok(())
     }
@@ -172,7 +354,20 @@ pub mod market_holdem {
             require_keys_eq!(*hand.owner, ephemeral_rollups_sdk::cpi::DELEGATION_PROGRAM_ID, HoldemError::HandNotDelegated);
         }
         let validator = ctx.remaining_accounts.first().map(|a| a.key()).ok_or(HoldemError::MissingValidator)?;
+        ctx.accounts.config.check_validator(&validator)?;
+        if is_token_table(&t) {
+            // remaining: [validator, payout, payout record]. `delegate_chips` delegates the
+            // record only once all five CHIP eATAs are in eSPL on the configured validator.
+            let r = ctx.remaining_accounts;
+            require!(r.len() >= 3, HoldemError::BadTokenAccounts);
+            let table_key = table_info.key();
+            require_keys_eq!(r[1].key(), token_payout_pda(&table_key), HoldemError::BadTokenAccounts);
+            require_delegated_to(&r[1], &r[2], &validator).map_err(|_| error!(HoldemError::ChipsNotReady))?;
+            let p = TokenPayout::try_deserialize(&mut &r[1].try_borrow_data()?[..])?;
+            require!(p.chips_ready == ALL_CHIPS, HoldemError::ChipsNotReady);
+        }
         t.validator = validator;
+        t.started_at = Clock::get()?.unix_timestamp;
         t.phase = Phase::Dealing;
         {
             let mut data = table_info.try_borrow_mut_data()?;
@@ -188,34 +383,91 @@ pub mod market_holdem {
         Ok(())
     }
 
-    /// Refund everyone if the table never filled. Host: any time while waiting.
-    /// Anyone: after `CANCEL_TIMEOUT_SECS`. Remaining accounts: (wallet, hand) per seat, in order.
+    /// Refund everyone if the table never started. Host: any time while waiting. Anyone: after
+    /// `CANCEL_TIMEOUT_SECS`, or at once while new games are paused. Remaining accounts: (wallet,
+    /// hand) per seat, in order; (wallet, hand, token ATA) on a token table, which also passes
+    /// the optional token accounts. Demo tables have nothing to refund but the hands' rent.
     pub fn cancel_table<'info>(ctx: Context<'info, CancelTable<'info>>) -> Result<()> {
         let t = &ctx.accounts.table;
         require!(t.phase == Phase::Waiting, HoldemError::WrongPhase);
         let now = Clock::get()?.unix_timestamp;
         require!(
-            ctx.accounts.caller.key() == t.host || now >= t.created_at + CANCEL_TIMEOUT_SECS,
+            ctx.accounts.caller.key() == t.host || now >= t.created_at + CANCEL_TIMEOUT_SECS || ctx.accounts.config.paused,
             HoldemError::CancelTooEarly
         );
         let n = t.seat_count as usize;
-        require!(ctx.remaining_accounts.len() == 2 * n, HoldemError::BadRefundAccounts);
+        let token = is_token_table(t);
+        // token tables: (wallet, hand, USDC ATA, stack, stack CHIP ATA) per seat
+        let per_seat = if token { 5 } else { 2 };
+        require!(ctx.remaining_accounts.len() == per_seat * n, HoldemError::BadRefundAccounts);
         let table_key = t.key();
         let vault_seeds: &[&[u8]] = &[VAULT_SEED, table_key.as_ref(), &[t.vault_bump]];
+        let a = &ctx.accounts;
         for s in 0..n {
-            let wallet = &ctx.remaining_accounts[2 * s];
-            let hand = &ctx.remaining_accounts[2 * s + 1];
+            let wallet = &ctx.remaining_accounts[per_seat * s];
+            let hand = &ctx.remaining_accounts[per_seat * s + 1];
             require_keys_eq!(wallet.key(), t.seats[s], HoldemError::BadRefundAccounts);
             require_keys_eq!(hand.key(), hand_pda(&table_key, &t.seats[s]).0, HoldemError::BadRefundAccounts);
-            transfer(
-                CpiContext::new_with_signer(
-                    ctx.accounts.system_program.key(),
-                    Transfer { from: ctx.accounts.vault.to_account_info(), to: wallet.clone() },
-                    &[vault_seeds],
-                ),
-                t.buy_in,
-            )?;
-            // close the hand, rent (incl. the permission pre-fund) back to its player
+            if token {
+                let (Some(mint), Some(vault_ata), Some(token_program), Some(ata_program), Some(chip_mint)) =
+                    (&a.mint, &a.vault_ata, &a.token_program, &a.associated_token_program, &a.chip_mint)
+                else {
+                    return err!(HoldemError::BadTokenAccounts);
+                };
+                require_keys_eq!(mint.key(), t.token_mint, HoldemError::BadTokenAccounts);
+                require_keys_eq!(
+                    vault_ata.key(),
+                    anchor_spl::associated_token::get_associated_token_address(&a.vault.key(), &t.token_mint),
+                    HoldemError::BadTokenAccounts
+                );
+                let ata = &ctx.remaining_accounts[per_seat * s + 2];
+                require_keys_eq!(
+                    ata.key(),
+                    anchor_spl::associated_token::get_associated_token_address(wallet.key, &t.token_mint),
+                    HoldemError::BadRefundAccounts
+                );
+                // the player may have closed it since joining
+                anchor_spl::associated_token::create_idempotent(CpiContext::new(
+                    ata_program.key(),
+                    anchor_spl::associated_token::Create {
+                        payer: a.caller.to_account_info(),
+                        associated_token: ata.clone(),
+                        authority: wallet.clone(),
+                        mint: mint.to_account_info(),
+                        system_program: a.system_program.to_account_info(),
+                        token_program: token_program.to_account_info(),
+                    },
+                ))?;
+                pda_transfer(token_program.as_ref(), vault_ata.as_ref(), ata, a.vault.as_ref(), vault_seeds, t.buy_in)?;
+                // the unused CHIP goes away with the stake (if it reached eSPL it stays locked in
+                // a program-owned eATA, where it can't be redeemed for anything)
+                require_keys_eq!(chip_mint.key(), t.chip_mint, HoldemError::BadTokenAccounts);
+                let (stack, bump) = stack_pda(&table_key, &t.seats[s]);
+                let stack_ai = &ctx.remaining_accounts[per_seat * s + 3];
+                let stack_ata = &ctx.remaining_accounts[per_seat * s + 4];
+                require_keys_eq!(stack_ai.key(), stack, HoldemError::BadRefundAccounts);
+                require_keys_eq!(
+                    stack_ata.key(),
+                    anchor_spl::associated_token::get_associated_token_address(&stack, &t.chip_mint),
+                    HoldemError::BadRefundAccounts
+                );
+                burn_stack(token_program.as_ref(), chip_mint.as_ref(), stack_ata, stack_ai, &[STACK_SEED, table_key.as_ref(), t.seats[s].as_ref(), &[bump]])?;
+            } else if is_sol_table(t) {
+                transfer(
+                    CpiContext::new_with_signer(
+                        a.system_program.key(),
+                        Transfer { from: a.vault.to_account_info(), to: wallet.clone() },
+                        &[vault_seeds],
+                    ),
+                    t.buy_in,
+                )?;
+            }
+        }
+        // Close the hands, rent (incl. the permission pre-fund) back to each player. After all
+        // refund CPIs: a CPI after direct lamport edits to other accounts is rejected as unbalanced.
+        for s in 0..n {
+            let wallet = &ctx.remaining_accounts[per_seat * s];
+            let hand = &ctx.remaining_accounts[per_seat * s + 1];
             if hand.owner == &crate::ID {
                 let lamports = hand.lamports();
                 **hand.try_borrow_mut_lamports()? -= lamports;
@@ -406,6 +658,17 @@ pub mod market_holdem {
         let seat = t.to_act;
         let outcome = betting::apply(t, action, clock.slot)?;
         betting::hold_for_market(t, clock.unix_timestamp);
+        if is_token_table(t) {
+            // the bet moves in CHIP: acting seat's stack → pot
+            let a = &ctx.accounts;
+            let (Some(stack), Some(stack_ata), Some(pot_ata), Some(token_program)) = (&a.stack, &a.stack_ata, &a.pot_ata, &a.token_program) else {
+                return err!(HoldemError::BadTokenAccounts);
+            };
+            let chips = ActChips { stack: stack.clone(), stack_ata: stack_ata.clone(), pot_ata: pot_ata.clone(), token_program: token_program.clone() };
+            let t = &mut ctx.accounts.table;
+            move_contribution(t, &table_key, seat as usize, &chips)?;
+        }
+        let t = &ctx.accounts.table;
         emit_outcome(t, table_key, seat, action, false, outcome);
         Ok(())
     }
@@ -448,15 +711,30 @@ pub mod market_holdem {
         let clock = Clock::get()?;
         let table_info = ctx.accounts.table.to_account_info();
         let table_key = table_info.key();
-        {
+        // A game that ran past VOID_AFTER_SECS without settling is voided: every seat gets its
+        // whole buy-in back. That covers a VRF that never answered (Dealing), a crank that
+        // stopped (Betting), and price feeds that went stale (no end prices at showdown).
+        let (ready, timed_out) = {
             let t = &ctx.accounts.table;
-            // An expired market run settles directly, so settlement never depends on the crank.
-            require!(t.phase != Phase::MarketRun || betting::market_done(t, clock.unix_timestamp), HoldemError::MarketRunning);
             require!(
-                t.phase == Phase::Showdown || t.phase == Phase::MarketRun,
+                matches!(t.phase, Phase::Dealing | Phase::Betting | Phase::MarketRun | Phase::Showdown),
                 HoldemError::WrongPhase
             );
-            require_keys_eq!(ctx.accounts.crank.key(), t.crank, HoldemError::BadCrank);
+            // An expired market run settles directly, so settlement never depends on the crank.
+            let ready = t.phase == Phase::Showdown || (t.phase == Phase::MarketRun && betting::market_done(t, clock.unix_timestamp));
+            let timed_out = t.started_at > 0 && clock.unix_timestamp >= t.started_at + VOID_AFTER_SECS;
+            if !ready && !timed_out {
+                return err!(if t.phase == Phase::MarketRun { HoldemError::MarketRunning } else { HoldemError::VoidTooEarly });
+            }
+            (ready, timed_out)
+        };
+        {
+            let t = &ctx.accounts.table;
+            // the crank exists from open_betting on; a game voided while dealing has none
+            match &ctx.accounts.crank {
+                Some(c) => require_keys_eq!(c.key(), t.crank, HoldemError::BadCrank),
+                None => require_keys_eq!(t.crank, Pubkey::default(), HoldemError::BadCrank),
+            }
             require_keys_eq!(
                 ctx.accounts.magic_fee_vault.key(),
                 magic_fee_vault_pda_from_validator(&t.validator),
@@ -470,34 +748,68 @@ pub mod market_holdem {
             ctx.accounts.hand3.tokens,
         ];
 
-        // ---- score
+        // ---- score (or void)
         let t = &mut ctx.accounts.table;
         let live = betting::live_mask(t);
-        if live.count_ones() > 1 {
-            let prices = oracle::read_dealt_prices(t.dealt_mask, ctx.remaining_accounts, clock.unix_timestamp)?;
-            for (i, p) in prices {
-                require!(p.exponent == t.start_expos[i], HoldemError::BadFeed);
-                t.end_prices[i] = p.price;
-            }
-            for s in 0..MAX_SEATS {
-                if live & (1 << s) != 0 {
-                    t.scores[s] = scoring::hand_score(&hand_tokens[s], &t.start_prices, &t.end_prices);
+        let mut void = !ready;
+        if ready && live.count_ones() > 1 {
+            let read = oracle::read_dealt_prices(t.dealt_mask, ctx.remaining_accounts, clock.unix_timestamp);
+            match read {
+                Ok(prices) => {
+                    for (i, p) in prices {
+                        require!(p.exponent == t.start_expos[i], HoldemError::BadFeed);
+                        t.end_prices[i] = p.price;
+                    }
+                    for s in 0..MAX_SEATS {
+                        if live & (1 << s) != 0 {
+                            t.scores[s] = scoring::hand_score(&hand_tokens[s], &t.start_prices, &t.end_prices);
+                        }
+                    }
+                    t.winners = scoring::winners(&t.scores, live);
                 }
+                // no usable end prices: retry until the void deadline, then refund
+                Err(e) if !timed_out => return Err(e),
+                Err(_) => void = true,
             }
-            t.winners = scoring::winners(&t.scores, live);
-        } else {
+        } else if ready {
             t.winners = live;
+        }
+        let pot_before_void = t.pot;
+        let contrib_before_void = t.total_contrib;
+        if void {
+            // payouts() then returns exactly each seat's buy-in
+            t.pot = 0;
+            t.total_contrib = [0; MAX_SEATS];
+            t.winners = (1u8 << MAX_SEATS) - 1;
+            t.voided = true;
         }
         t.phase = Phase::Settled;
         t.to_act = u8::MAX;
         let (table_id, bump, vault_bump, seats, winners, pot) = (t.table_id, t.bump, t.vault_bump, t.seats, t.winners, t.pot);
+        let token_table = is_token_table(t);
+        let sol_table = is_sol_table(t);
+        if token_table {
+            // the CHIP payout runs on the ER after this (`pay_chips`): settle has no room for it.
+            // The record keeps the real contributions; `voided` says to hand them back.
+            let chips_in = t.chips_in;
+            let p = ctx.accounts.payout.as_mut().ok_or(HoldemError::BadTokenAccounts)?;
+            require_keys_eq!(p.table, table_key, HoldemError::BadTokenAccounts);
+            p.pot = pot_before_void;
+            p.total_contrib = contrib_before_void;
+            p.chips_in = chips_in;
+            p.winners = winners;
+            p.voided = void;
+            p.settled = true;
+        }
+        let t = &ctx.accounts.table;
         emit!(Settled {
             table: table_key,
             end_prices: t.end_prices,
             hands: hand_tokens,
             scores: t.scores,
             winners,
-            pot,
+            pot: if void { pot_before_void } else { pot },
+            voided: void,
         });
         let table_seeds: &[&[u8]] = &[TABLE_SEED, &table_id.to_le_bytes(), &[bump]];
         let vault_seeds: &[&[u8]] = &[VAULT_SEED, table_key.as_ref(), &[vault_bump]];
@@ -512,6 +824,7 @@ pub mod market_holdem {
             (&mut a.hand3, &a.permission3),
         ] {
             hand.revealed = true;
+            let Some(permission) = permission.as_ref() else { continue };
             if permission.owner == &PERMISSION_PROGRAM_ID && !permission.data_is_empty() {
                 let hand_seeds: &[&[u8]] = &[HAND_SEED, table_key.as_ref(), hand.player.as_ref(), &[hand.bump]];
                 CloseEphemeralPermissionCpi {
@@ -528,15 +841,17 @@ pub mod market_holdem {
             }
         }
 
-        // ---- stop the crank (refund to the table)
-        hydra_cpi::cancel(
-            &table_info,
-            &a.crank.to_account_info(),
-            &table_info,
-            &a.ephemeral_vault.to_account_info(),
-            &a.magic_program.to_account_info(),
-            &[table_seeds],
-        )?;
+        // ---- stop the crank (refund to the table); none exists before betting opened
+        if let Some(crank) = a.crank.as_ref().filter(|c| !c.data_is_empty()) {
+            hydra_cpi::cancel(
+                &table_info,
+                &crank.to_account_info(),
+                &table_info,
+                &a.ephemeral_vault.to_account_info(),
+                &a.magic_program.to_account_info(),
+                &[table_seeds],
+            )?;
+        }
 
         // ---- commit + undelegate, then pay out on base
         a.table.exit(&crate::ID)?;
@@ -561,7 +876,7 @@ pub mod market_holdem {
             escrow_authority: as_signer(vault_info.clone()),
             compute_units: PAYOUT_ACTION_CU,
         };
-        MagicIntentBundleBuilder::new(
+        let cau = MagicIntentBundleBuilder::new(
             as_signer(table_info.clone()),
             a.magic_context.to_account_info(),
             a.magic_program.to_account_info(),
@@ -573,10 +888,29 @@ pub mod market_holdem {
             a.hand1.to_account_info(),
             a.hand2.to_account_info(),
             a.hand3.to_account_info(),
-        ])
-        .add_post_commit_actions([payout])
-        .build_and_invoke_signed(&[table_seeds, vault_seeds])?;
+        ]);
+        if sol_table {
+            cau.add_post_commit_actions([payout]).build_and_invoke_signed(&[table_seeds, vault_seeds])?;
+        } else {
+            // token tables pay on the ER (`pay_tokens`); demo tables have no stakes to pay
+            cau.build_and_invoke_signed(&[table_seeds])?;
+        }
         Ok(())
+    }
+
+    /// Pay a settled token table's CHIP on the ER: what antes and timeouts still owe moves to
+    /// the pot, the pot goes to the winners' stacks (back to everyone on a void), and the USDC
+    /// each seat may claim is fixed in `TokenPayout`, which is committed to base. Permissionless;
+    /// once per table.
+    pub fn pay_chips(ctx: Context<PayChips>) -> Result<()> {
+        escrow::pay(ctx)
+    }
+
+    /// Base layer, after `pay_chips` reached base: send seat `seat` (0–3; 4 = the treasury's
+    /// commission) its USDC from the escrow, once. Anyone may call it; the USDC only goes to
+    /// that seat's own wallet.
+    pub fn claim_usdc(ctx: Context<ClaimUsdc>, seat: u8) -> Result<()> {
+        escrow::claim(ctx, seat)
     }
 
     /// Base layer, Magic Action only (post-commit action scheduled by `settle`). Idempotent.
@@ -590,6 +924,17 @@ pub mod market_holdem {
     pub fn claim_payout<'info>(ctx: Context<'info, ClaimPayout<'info>>) -> Result<()> {
         let a = &ctx.accounts;
         do_payout(&a.table, &a.vault, [&a.seat0, &a.seat1, &a.seat2, &a.seat3], &a.system_program, false)
+    }
+
+    /// Base layer, permissionless: record a winner's net profit on the SOAR leaderboard. The
+    /// winner must have a SOAR player profile registered for it; each (table, seat) counts once.
+    pub fn submit_leaderboard(ctx: Context<SubmitLeaderboard>, seat: u8) -> Result<()> {
+        let table = ctx.accounts.table.key();
+        let t = load_committed_table(&ctx.accounts.table)?;
+        let player = t.seats.get(seat as usize).copied().unwrap_or_default();
+        let score = leaderboard::submit(ctx, seat, &t)?;
+        emit!(LeaderboardScore { table, seat, player, score });
+        Ok(())
     }
 }
 
@@ -669,23 +1014,13 @@ fn do_payout<'info>(
     system: &Program<'info, System>,
     via_action: bool,
 ) -> Result<()> {
-    // Committed table data: owned by us once undelegated, by the delegation program before that.
-    require!(
-        table.owner == &crate::ID || table.owner == &ephemeral_rollups_sdk::cpi::DELEGATION_PROGRAM_ID,
-        HoldemError::BadAccount
-    );
-    let t = {
-        let data = table.try_borrow_data()?;
-        Table::try_deserialize(&mut &data[..])?
-    };
-    let expected_table = Pubkey::create_program_address(&[TABLE_SEED, &t.table_id.to_le_bytes(), &[t.bump]], &crate::ID)
-        .map_err(|_| error!(HoldemError::BadAccount))?;
-    require_keys_eq!(table.key(), expected_table, HoldemError::BadAccount);
+    let t = load_committed_table(table)?;
     let table_key = table.key();
     let vault_seeds: &[&[u8]] = &[VAULT_SEED, table_key.as_ref(), &[t.vault_bump]];
     let expected_vault = Pubkey::create_program_address(vault_seeds, &crate::ID).map_err(|_| error!(HoldemError::BadAccount))?;
     require_keys_eq!(vault.key(), expected_vault, HoldemError::BadAccount);
     require!(t.phase == Phase::Settled, HoldemError::NotSettled);
+    require!(is_sol_table(&t), HoldemError::WrongTableKind);
     for s in 0..MAX_SEATS {
         require_keys_eq!(seats[s].key(), t.seats[s], HoldemError::BadPayoutAccounts);
     }
@@ -712,6 +1047,23 @@ fn do_payout<'info>(
     Ok(())
 }
 
+/// Read a table's committed state on the base layer: owned by us once undelegated, by the
+/// delegation program before that. Checks the address is the table PDA it claims to be.
+fn load_committed_table(table: &UncheckedAccount) -> Result<Table> {
+    require!(
+        table.owner == &crate::ID || table.owner == &ephemeral_rollups_sdk::cpi::DELEGATION_PROGRAM_ID,
+        HoldemError::BadAccount
+    );
+    let t = {
+        let data = table.try_borrow_data()?;
+        Table::try_deserialize(&mut &data[..])?
+    };
+    let expected_table = Pubkey::create_program_address(&[TABLE_SEED, &t.table_id.to_le_bytes(), &[t.bump]], &crate::ID)
+        .map_err(|_| error!(HoldemError::BadAccount))?;
+    require_keys_eq!(table.key(), expected_table, HoldemError::BadAccount);
+    Ok(t)
+}
+
 fn pay<'info>(from: &Signer<'info>, to: &AccountInfo<'info>, lamports: u64, system: &Program<'info, System>) -> Result<()> {
     if lamports == 0 {
         return Ok(());
@@ -722,13 +1074,43 @@ fn pay<'info>(from: &Signer<'info>, to: &AccountInfo<'info>, lamports: u64, syst
     )
 }
 
+fn init_table<'info>(
+    t: &mut Box<Account<'info, Table>>,
+    table_id: u64,
+    host: &Signer<'info>,
+    buy_in: u64,
+    market_secs: u32,
+    (bump, vault_bump): (u8, u8),
+    token_mint: Pubkey,
+    system: &Program<'info, System>,
+) -> Result<()> {
+    require!(market_secs <= MAX_MARKET_SECS, HoldemError::BadMarketSecs);
+    t.table_id = table_id;
+    t.host = host.key();
+    t.buy_in = buy_in;
+    t.unit = buy_in / BUY_IN_UNITS;
+    t.market_secs = market_secs;
+    t.created_at = Clock::get()?.unix_timestamp;
+    t.phase = Phase::Waiting;
+    t.to_act = u8::MAX;
+    t.last_aggressor = u8::MAX;
+    t.bump = bump;
+    t.vault_bump = vault_bump;
+    t.token_mint = token_mint;
+    // The delegated table sponsors the Hydra crank's ephemeral rent on the ER and is the
+    // delegated payer of the settle intent (Base Action fee).
+    pay(host, &t.to_account_info(), crank_rent() + SETTLE_RESERVE, system)?;
+    emit!(TableCreated { table: t.key(), table_id, host: host.key(), buy_in });
+    Ok(())
+}
+
+/// Seat `player` and pre-fund its hand's ER permission. The caller deposits the buy-in.
 fn seat_player<'info>(
     table: &mut Box<Account<'info, Table>>,
-    hand: &mut Account<'info, Hand>,
+    hand: &mut Box<Account<'info, Hand>>,
     hand_bump: u8,
     table_key: Pubkey,
     player: &Signer<'info>,
-    vault: &AccountInfo<'info>,
     system: &Program<'info, System>,
 ) -> Result<()> {
     require!(table.phase == Phase::Waiting, HoldemError::WrongPhase);
@@ -746,7 +1128,6 @@ fn seat_player<'info>(
     hand.revealed = false;
     hand.bump = hand_bump;
 
-    pay(player, vault, table.buy_in, system)?;
     // the delegated hand pays for its own ER-local permission
     pay(player, &hand.to_account_info(), hand_permission_rent(), system)?;
     emit!(Joined { table: table_key, player: player.key(), seat });
@@ -789,13 +1170,15 @@ fn create_hand_permission<'info>(
 pub struct CreateTable<'info> {
     #[account(mut)]
     pub host: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, constraint = !config.paused @ HoldemError::Paused)]
+    pub config: Box<Account<'info, Config>>,
     #[account(init, payer = host, space = 8 + Table::INIT_SPACE, seeds = [TABLE_SEED, &table_id.to_le_bytes()], bump)]
     pub table: Box<Account<'info, Table>>,
     /// CHECK: system-owned escrow PDA holding the buy-ins; never delegated.
     #[account(mut, seeds = [VAULT_SEED, table.key().as_ref()], bump)]
     pub vault: UncheckedAccount<'info>,
     #[account(init, payer = host, space = 8 + Hand::INIT_SPACE, seeds = [HAND_SEED, table.key().as_ref(), host.key().as_ref()], bump)]
-    pub hand: Account<'info, Hand>,
+    pub hand: Box<Account<'info, Hand>>,
     pub system_program: Program<'info, System>,
 }
 
@@ -803,13 +1186,15 @@ pub struct CreateTable<'info> {
 pub struct JoinTable<'info> {
     #[account(mut)]
     pub player: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, constraint = !config.paused @ HoldemError::Paused)]
+    pub config: Box<Account<'info, Config>>,
     #[account(mut, seeds = [TABLE_SEED, &table.table_id.to_le_bytes()], bump = table.bump)]
     pub table: Box<Account<'info, Table>>,
     /// CHECK: escrow PDA
     #[account(mut, seeds = [VAULT_SEED, table.key().as_ref()], bump = table.vault_bump)]
     pub vault: UncheckedAccount<'info>,
     #[account(init, payer = player, space = 8 + Hand::INIT_SPACE, seeds = [HAND_SEED, table.key().as_ref(), player.key().as_ref()], bump)]
-    pub hand: Account<'info, Hand>,
+    pub hand: Box<Account<'info, Hand>>,
     pub system_program: Program<'info, System>,
 }
 
@@ -819,6 +1204,8 @@ pub struct JoinTable<'info> {
 pub struct DelegateHand<'info> {
     #[account(mut)]
     pub payer: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, constraint = !config.paused @ HoldemError::Paused)]
+    pub config: Box<Account<'info, Config>>,
     #[account(seeds = [TABLE_SEED, &table.table_id.to_le_bytes()], bump = table.bump)]
     pub table: Box<Account<'info, Table>>,
     /// CHECK: the seat's hand PDA, delegated by this instruction
@@ -828,10 +1215,59 @@ pub struct DelegateHand<'info> {
 
 #[delegate]
 #[derive(Accounts)]
+pub struct DelegateChips<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, constraint = !config.paused @ HoldemError::Paused)]
+    pub config: Box<Account<'info, Config>>,
+    #[account(seeds = [TABLE_SEED, &table.table_id.to_le_bytes()], bump = table.bump)]
+    pub table: Box<Account<'info, Table>>,
+    /// CHECK: the table's `TokenPayout`; delegated by the call that completes the five
+    #[account(mut, del, seeds = [PAYOUT_SEED, table.key().as_ref()], bump)]
+    pub payout: UncheckedAccount<'info>,
+    /// CHECK: the stack PDA of seat `index`, or the vault PDA for the pot (checked in the handler)
+    pub vault_or_stack: UncheckedAccount<'info>,
+    /// CHECK: its CHIP ATA (checked in the handler; created here for the pot)
+    #[account(mut)]
+    pub owner_ata: UncheckedAccount<'info>,
+    /// CHECK: its eATA under eSPL (checked in the handler)
+    #[account(mut)]
+    pub owner_eata: UncheckedAccount<'info>,
+    #[account(address = table.chip_mint @ HoldemError::WrongMint)]
+    pub chip_mint: Box<Account<'info, anchor_spl::token::Mint>>,
+    /// CHECK: eSPL global vault `[chip mint]`
+    #[account(seeds = [table.chip_mint.as_ref()], bump, seeds::program = ESPL_TOKEN_PROGRAM_ID)]
+    pub espl_vault: UncheckedAccount<'info>,
+    /// CHECK: the global vault's ATA
+    #[account(
+        mut,
+        address = anchor_spl::associated_token::get_associated_token_address(&espl_vault.key(), &table.chip_mint) @ HoldemError::BadTokenAccounts
+    )]
+    pub espl_vault_ata: UncheckedAccount<'info>,
+    /// CHECK: delegation buffer of the eATA (under eSPL; checked by the delegation program)
+    #[account(mut)]
+    pub eata_buffer: UncheckedAccount<'info>,
+    /// CHECK: delegation record of the eATA (checked by the delegation program)
+    #[account(mut)]
+    pub eata_record: UncheckedAccount<'info>,
+    /// CHECK: delegation metadata of the eATA (checked by the delegation program)
+    #[account(mut)]
+    pub eata_metadata: UncheckedAccount<'info>,
+    /// CHECK: fixed id
+    #[account(address = ESPL_TOKEN_PROGRAM_ID)]
+    pub espl_program: UncheckedAccount<'info>,
+    pub token_program: Program<'info, anchor_spl::token::Token>,
+    pub associated_token_program: Program<'info, anchor_spl::associated_token::AssociatedToken>,
+}
+
+#[delegate]
+#[derive(Accounts)]
 #[instruction(table_id: u64)]
 pub struct StartGame<'info> {
     #[account(mut)]
     pub payer: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, constraint = !config.paused @ HoldemError::Paused)]
+    pub config: Box<Account<'info, Config>>,
     /// CHECK: the table PDA; deserialized and updated by hand before delegation
     #[account(mut, del, seeds = [TABLE_SEED, &table_id.to_le_bytes()], bump)]
     pub table: UncheckedAccount<'info>,
@@ -847,13 +1283,29 @@ pub struct StartGame<'info> {
 
 #[derive(Accounts)]
 pub struct CancelTable<'info> {
+    /// Pays for any token ATA a player closed since joining.
+    #[account(mut)]
     pub caller: Signer<'info>,
+    /// Read for `paused` (a pause lets anyone cancel at once).
+    #[account(seeds = [CONFIG_SEED], bump = config.bump)]
+    pub config: Box<Account<'info, Config>>,
     #[account(mut, seeds = [TABLE_SEED, &table.table_id.to_le_bytes()], bump = table.bump)]
     pub table: Box<Account<'info, Table>>,
     /// CHECK: escrow PDA
     #[account(mut, seeds = [VAULT_SEED, table.key().as_ref()], bump = table.vault_bump)]
     pub vault: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
+    // ---- token tables only (checked against the table in the handler)
+    /// CHECK: the table's mint
+    pub mint: Option<UncheckedAccount<'info>>,
+    /// CHECK: the vault's ATA holding the buy-ins
+    #[account(mut)]
+    pub vault_ata: Option<UncheckedAccount<'info>>,
+    pub token_program: Option<Program<'info, anchor_spl::token::Token>>,
+    pub associated_token_program: Option<Program<'info, anchor_spl::associated_token::AssociatedToken>>,
+    /// CHECK: the table's CHIP mint (burns the unused stacks)
+    #[account(mut)]
+    pub chip_mint: Option<UncheckedAccount<'info>>,
 }
 
 #[vrf]
@@ -941,6 +1393,16 @@ pub struct Act<'info> {
     pub table: Box<Account<'info, Table>>,
     #[session(signer = signer, authority = table.to_act_player())]
     pub session_token: Option<Account<'info, SessionTokenV2>>,
+    // ---- token tables: the acting seat's CHIP moves to the pot (checked in the handler)
+    /// CHECK: the acting seat's stack PDA
+    pub stack: Option<UncheckedAccount<'info>>,
+    /// CHECK: its CHIP account on the ER
+    #[account(mut)]
+    pub stack_ata: Option<UncheckedAccount<'info>>,
+    /// CHECK: the pot (the vault's CHIP account on the ER)
+    #[account(mut)]
+    pub pot_ata: Option<UncheckedAccount<'info>>,
+    pub token_program: Option<Program<'info, anchor_spl::token::Token>>,
 }
 
 #[derive(Accounts)]
@@ -967,27 +1429,28 @@ pub struct Settle<'info> {
     pub hand2: Box<Account<'info, Hand>>,
     #[account(mut, seeds = [HAND_SEED, table.key().as_ref(), table.seats[3].as_ref()], bump = hand3.bump)]
     pub hand3: Box<Account<'info, Hand>>,
-    /// CHECK: [PERMISSION_SEED, hand0] under the permission program
+    /// CHECK: [PERMISSION_SEED, hand0] under the permission program. None when it was never
+    /// created (a game voided before `deal`): the ER rejects a missing writable account.
     #[account(mut, seeds = [PERMISSION_SEED, hand0.key().as_ref()], bump, seeds::program = PERMISSION_PROGRAM_ID)]
-    pub permission0: UncheckedAccount<'info>,
+    pub permission0: Option<UncheckedAccount<'info>>,
     /// CHECK: as above
     #[account(mut, seeds = [PERMISSION_SEED, hand1.key().as_ref()], bump, seeds::program = PERMISSION_PROGRAM_ID)]
-    pub permission1: UncheckedAccount<'info>,
+    pub permission1: Option<UncheckedAccount<'info>>,
     /// CHECK: as above
     #[account(mut, seeds = [PERMISSION_SEED, hand2.key().as_ref()], bump, seeds::program = PERMISSION_PROGRAM_ID)]
-    pub permission2: UncheckedAccount<'info>,
+    pub permission2: Option<UncheckedAccount<'info>>,
     /// CHECK: as above
     #[account(mut, seeds = [PERMISSION_SEED, hand3.key().as_ref()], bump, seeds::program = PERMISSION_PROGRAM_ID)]
-    pub permission3: UncheckedAccount<'info>,
+    pub permission3: Option<UncheckedAccount<'info>>,
     /// CHECK: fixed id
     #[account(address = PERMISSION_PROGRAM_ID)]
     pub permission_program: UncheckedAccount<'info>,
     /// CHECK: fixed id
     #[account(mut, address = EPHEMERAL_VAULT_ID)]
     pub ephemeral_vault: UncheckedAccount<'info>,
-    /// CHECK: must equal table.crank (checked in the handler)
+    /// CHECK: must equal table.crank (checked in the handler); None before betting opened
     #[account(mut)]
-    pub crank: UncheckedAccount<'info>,
+    pub crank: Option<UncheckedAccount<'info>>,
     /// CHECK: Hydra ephemeral program, invoked via CPI
     #[account(address = hydra_api::ephemeral::ID)]
     pub hydra_program: UncheckedAccount<'info>,
@@ -999,6 +1462,9 @@ pub struct Settle<'info> {
     /// authority
     #[account(seeds = [VAULT_SEED, table.key().as_ref()], bump = table.vault_bump)]
     pub vault: UncheckedAccount<'info>,
+    /// Token tables only: the delegated `TokenPayout` record that receives the result.
+    #[account(mut, seeds = [PAYOUT_SEED, table.key().as_ref()], bump = payout.bump)]
+    pub payout: Option<Box<Account<'info, TokenPayout>>>,
 }
 
 /// Account order = the `CallHandler` accounts scheduled in `settle`, then what DLP
