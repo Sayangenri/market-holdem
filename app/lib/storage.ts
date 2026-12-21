@@ -62,15 +62,21 @@ export interface TableHelpers {
   dealer: number[];
   bots: number[][];
   swept?: boolean;
+  /** Where leftover helper SOL is swept: the fee sponsor if it funded them, else the owner. */
+  refundTo?: string;
 }
 export const helpers = {
-  load(tableId: bigint): { owner: PublicKey; dealer: Keypair; bots: Keypair[]; swept: boolean } | null {
+  load(tableId: bigint): { owner: PublicKey; dealer: Keypair; bots: Keypair[]; swept: boolean; refundTo: PublicKey } | null {
     const h = read<TableHelpers>(`mh:helpers:${tableId}`);
     if (!h) return null;
-    return { owner: new PublicKey(h.owner), dealer: kp(h.dealer), bots: h.bots.map(kp), swept: !!h.swept };
+    return { owner: new PublicKey(h.owner), dealer: kp(h.dealer), bots: h.bots.map(kp), swept: !!h.swept, refundTo: new PublicKey(h.refundTo ?? h.owner) };
   },
-  save(tableId: bigint, owner: PublicKey, dealer: Keypair, bots: Keypair[]) {
-    write(`mh:helpers:${tableId}`, { owner: owner.toBase58(), dealer: secretOf(dealer), bots: bots.map(secretOf) });
+  save(tableId: bigint, owner: PublicKey, dealer: Keypair, bots: Keypair[], refundTo: PublicKey = owner) {
+    write(`mh:helpers:${tableId}`, { owner: owner.toBase58(), dealer: secretOf(dealer), bots: bots.map(secretOf), refundTo: refundTo.toBase58() });
+  },
+  setRefundTo(tableId: bigint, to: PublicKey) {
+    const h = read<TableHelpers>(`mh:helpers:${tableId}`);
+    if (h) write(`mh:helpers:${tableId}`, { ...h, refundTo: to.toBase58() });
   },
   addBots(tableId: bigint, bots: Keypair[]) {
     const h = read<TableHelpers>(`mh:helpers:${tableId}`);

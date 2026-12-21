@@ -5,6 +5,7 @@ import { WalletError } from "@solana/wallet-adapter-base";
 import { ConnectProvider } from "@/components/ConnectWallet";
 import { Keypair, PublicKey, Transaction, VersionedTransaction } from "@solana/web3.js";
 import { DEVNET, keypairWallet, MarketHoldemClient, WalletSigner } from "@market-holdem/sdk";
+import { currentSponsor } from "./sponsor";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { burner, teeTokenStore } from "./storage";
 
@@ -38,9 +39,11 @@ function readOnlySigner(): WalletSigner {
   return { publicKey, signTransaction: no as any, signAllTransactions: no as any, signMessage: no as any };
 }
 
-function makeClient(signer: WalletSigner) {
+function makeClient(signer: WalletSigner, sponsored = false) {
   const c = new MarketHoldemClient(signer);
   c.teeAuth.store = teeTokenStore;
+  // The player's own base-layer transactions are fee-sponsored when /api/sponsor says it's on.
+  if (sponsored) void currentSponsor().then((sp) => (c.sponsor = sp));
   return c;
 }
 
@@ -79,10 +82,10 @@ function PlayerProvider({ children }: { children: ReactNode }) {
           : undefined,
         signMessage: wallet.signMessage,
       };
-      return { pubkey: wallet.publicKey, kind: "wallet", label: wallet.wallet?.adapter.name ?? "Wallet", client: makeClient(signer) };
+      return { pubkey: wallet.publicKey, kind: "wallet", label: wallet.wallet?.adapter.name ?? "Wallet", client: makeClient(signer, true) };
     }
     if (burnerOn && burnerKp) {
-      return { pubkey: burnerKp.publicKey, kind: "burner", label: "Test wallet", client: makeClient(keypairWallet(burnerKp)) };
+      return { pubkey: burnerKp.publicKey, kind: "burner", label: "Test wallet", client: makeClient(keypairWallet(burnerKp), true) };
     }
     return null;
     // eslint-disable-next-line react-hooks/exhaustive-deps

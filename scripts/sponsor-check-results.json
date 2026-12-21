@@ -1,0 +1,70 @@
+{
+  "at": "2026-12-21T03:04:00.035Z",
+  "sponsor": "85SrA5TkfywrMNp2NshyxLwmAvsdBsdvQwsjH4FL4TB1",
+  "results": [
+    {
+      "check": "sponsorship is on",
+      "ok": true,
+      "detail": "{\"enabled\":true,\"feePayer\":\"85SrA5TkfywrMNp2NshyxLwmAvsdBsdvQwsjH4FL4TB1\",\"balance\":0.289511237}"
+    },
+    {
+      "check": "a bare transfer out of the sponsor is refused",
+      "ok": true,
+      "detail": "not a game transaction"
+    },
+    {
+      "check": "a transfer above the cap is refused even with a game instruction",
+      "ok": true,
+      "detail": "Transaction simulation failed: {\"InstructionError\":[0,{\"Custom\":1}]}"
+    },
+    {
+      "check": "assigning the sponsor account is refused",
+      "ok": true,
+      "detail": "the sponsor may only appear as a transfer source"
+    },
+    {
+      "check": "the sponsor inside a game instruction is refused",
+      "ok": true,
+      "detail": "the sponsor may only appear as a transfer source"
+    },
+    {
+      "check": "a transaction not paid by the sponsor is refused",
+      "ok": true,
+      "detail": "the sponsor must be the fee payer"
+    },
+    {
+      "check": "a transaction the player didn't sign is refused",
+      "ok": true,
+      "detail": "missing a player signature"
+    },
+    {
+      "check": "an instruction for another program is refused",
+      "ok": true,
+      "detail": "program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr is not sponsored"
+    },
+    {
+      "check": "the new player wallet starts with 0 SOL",
+      "ok": true
+    },
+    {
+      "check": "a 0-SOL wallet can open a practice table",
+      "ok": true,
+      "detail": "table 4419618244079015731 · 5wpFBG1BMHnJPfWkPhc5maJhRf5tawjkoukpWCZyax4uQjzr8SgGPR17DBPb11JTPyuv6WYniH1BjoHbCKs9wCBC"
+    },
+    {
+      "check": "the player keeps only the rent-exempt minimum",
+      "ok": true,
+      "detail": "890880 lamports"
+    },
+    {
+      "check": "the sponsor paid fees, rent and the helpers' funding",
+      "ok": true,
+      "detail": "0.096739037 SOL"
+    },
+    {
+      "check": "after sweeping the helpers back, a table cost the sponsor little",
+      "ok": true,
+      "detail": "0.010759037 SOL net"
+    }
+  ]
+}

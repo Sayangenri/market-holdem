@@ -235,7 +235,7 @@ export function useHelpers(owner: PublicKey | null, tableId: bigint | null) {
           try {
             const bal = await c.base.getBalance(kp.publicKey, "confirmed");
             if (bal <= 5000) break;
-            await c.sendBase([SystemProgram.transfer({ fromPubkey: kp.publicKey, toPubkey: owner, lamports: bal - 5000 })]);
+            await c.sendBase([SystemProgram.transfer({ fromPubkey: kp.publicKey, toPubkey: h.refundTo, lamports: bal - 5000 })]);
             break;
           } catch (e) {
             console.debug("sweep retry", e);
@@ -286,6 +286,9 @@ export interface FeedItem {
   at: number;
   text: string;
   tone: "info" | "action" | "phase" | "win";
+  /** For a player's move: which move, and a second line (amount put in, the pot after it). */
+  move?: "fold" | "check" | "call" | "bet" | "raise";
+  detail?: string;
 }
 
 /** Activity feed derived from table changes (works for spectators too; no log subscriptions). */
@@ -308,16 +311,24 @@ export function useActivity(table: LiveTable | null, nameOf: (seat: number) => s
         const s = p.toAct;
         const put = table.totalContrib[s] - p.totalContrib[s];
         const sameRound = table.bettingRound === p.bettingRound && table.phaseName === "Betting";
+        let move: NonNullable<FeedItem["move"]> = "check";
         let what = "checks";
-        if (table.folded & (1 << s) && !(p.folded & (1 << s))) what = "folds";
-        else if (put === 0n) what = "checks";
-        else if (p.currentBet === 0n) what = `bets ${unitStr(put, p.unit)}`;
-        else if (sameRound && table.currentBet > p.currentBet) what = `raises to ${unitStr(table.currentBet, p.unit)}`;
-        else what = `calls ${unitStr(put, p.unit)}`;
+        if (table.folded & (1 << s) && !(p.folded & (1 << s))) (move = "fold"), (what = "folds");
+        else if (put === 0n) (move = "check"), (what = "checks");
+        else if (p.currentBet === 0n) (move = "bet"), (what = `bets ${unitStr(put, p.unit)}`);
+        else if (sameRound && table.currentBet > p.currentBet)
+          (move = "raise"), (what = `raises by ${unitStr(table.currentBet - p.currentBet, p.unit)} to ${unitStr(table.currentBet, p.unit)}`);
+        else (move = "call"), (what = `calls ${unitStr(put, p.unit)}`);
         if (table.actionCount - p.actionCount > 1) what += " (+more)";
         const who = nameOf(s);
+        const detail =
+          move === "fold"
+            ? `out of this hand · pot ${unitStr(table.pot, p.unit)}`
+            : move === "check"
+              ? `no chips added · pot ${unitStr(table.pot, p.unit)}`
+              : `put in ${unitStr(put, p.unit)} · pot now ${unitStr(table.pot, p.unit)}`;
         // "You call 2u", "Vega calls 2u"
-        out.push({ text: `${who} ${who === "You" ? what.replace(/^(\w+?)s\b/, "$1") : what}`, tone: "action" });
+        out.push({ text: `${who} ${who === "You" ? what.replace(/^(\w+?)s\b/, "$1") : what}`, tone: "action", move, detail });
         if (table.bettingRound > p.bettingRound) out.push({ text: `Round ${table.bettingRound} · bets are now 2 units`, tone: "phase" });
       }
       if (p.phaseName !== table.phaseName) {

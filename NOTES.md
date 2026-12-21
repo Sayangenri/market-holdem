@@ -619,3 +619,23 @@ USDC: 0.5 per seat per game. AI float of 2 USDC each covers ~4 worst-case hands 
 (0.05 SOL dealer fund), about 6× a 0.5 USDC buy-in. Unconfirmed: mainnet priority-fee levels and whether the
 MagicBlock mainnet ERs charge the same per-session fees as devnet (`fees-and-commit-economics` says the protocol is
 the same; not measured on mainnet). Practice-on-devnet + USDC-on-mainnet needs the app to talk to two clusters.
+
+## Fee sponsorship (devnet, 2026-12-21)
+
+Players need 0 SOL: a server-held sponsor wallet pays network fees, the player's rent and session top-up,
+and funds the dealer/bots; their leftovers are swept back to the sponsor.
+
+- Sponsor: `85SrA5TkfywrMNp2NshyxLwmAvsdBsdvQwsjH4FL4TB1`, funded 0.5 devnet SOL from the CLI wallet
+  (`scripts/sponsor-funding.json`). Key: AES-256-GCM keystore in `SPONSOR_KEYSTORE` / `SPONSOR_KEYSTORE_KEY`
+  (app/.env.local, mode 600, git-ignored; on Vercel as sensitive env vars). Server code only (`app/lib/server/sponsor.ts`).
+- Flow: SDK `sendBase` (when `client.sponsor` is set) simulates the tx to measure the player's cost, adds an exact
+  sponsor → player top-up, the wallet signs, `POST /api/sponsor` checks + co-signs. On refusal it falls back to the
+  wallet paying (old behaviour).
+- Server checks: sponsor must be fee payer; programs limited to ours, session keys, System, Compute Budget, ATA, Token;
+  the sponsor may appear only as the source of a System transfer; at least one game/session instruction; all other
+  signatures present; simulated with sigVerify and must cost the sponsor ≤ 0.12 SOL; refuses below a 0.03 SOL floor.
+  Rate limits (40/h per IP, 30/day per signer) are in-memory per server instance: best-effort only.
+- Measured (`scripts/sponsor-check.ts`, 13/13; browser games): practice game ≈ 0.027 SOL, USDC table ≈ 0.045 SOL
+  (the player's SOL unchanged to the lamport). 0.5 SOL ≈ 10–18 games; top up with `npx tsx scripts/sponsor-setup.ts --fund`.
+- Known limits: per-instance rate limits can be bypassed by spreading requests; a wallet with 0 SOL keeps the
+  0.00089 SOL rent-exempt minimum. Devnet only; mainnet needs a KMS/remote signer and a real rate limiter.

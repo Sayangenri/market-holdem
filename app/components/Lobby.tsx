@@ -5,6 +5,7 @@ import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { ConfigState, DEFAULT_USDC_BUY_IN, DEMO_BUY_IN, formatUsdc, TableKind, TableState, TOKENS } from "@market-holdem/sdk";
 import { usePlayer } from "@/lib/providers";
 import { botFund, botsAllowed, createTable, DEALER_FUND, joinTable, playVsBots, teeSignIn } from "@/lib/game";
+import { useSponsored } from "@/lib/sponsor";
 import { usePrices } from "@/lib/hooks";
 import { myTables } from "@/lib/storage";
 import { short, stake } from "@/lib/format";
@@ -20,7 +21,7 @@ const MODES: { mode: Mode; kind: TableKind; title: string; tag: string; blurb: s
     mode: "usdc",
     kind: "usdc",
     title: "Play for USDC",
-    tag: "0.5 devnet USDC",
+    tag: "0.5 USDC",
     blurb: "24 chips each, winner takes the pot, everyone claims their USDC after. Open seats fill automatically after a few seconds.",
   },
 ];
@@ -86,7 +87,8 @@ export function Lobby() {
   const withBots = botsAllowed(kind);
   const vsBotsCost = botFund(amount, kind) * 3 + DEALER_FUND;
   const solNeeded = (withBots ? vsBotsCost : 0) + 0.02 * LAMPORTS_PER_SOL;
-  const solOk = bal !== null && bal >= solNeeded;
+  const sponsored = useSponsored();
+  const solOk = sponsored || (bal !== null && bal >= solNeeded);
   const usdcOk = kind !== "usdc" || (usdc !== null && usdc >= amount);
   const paused = !!config?.paused && kind === "usdc";
   const ready = !!player && solOk && usdcOk && !paused;
@@ -117,7 +119,7 @@ export function Lobby() {
       await player.client.base.confirmTransaction(sig, "confirmed");
       refreshBal();
     } catch {
-      setErr("The devnet faucet is busy. Try again in a minute, or use faucet.solana.com.");
+      setErr("The faucet is busy. Try again in a minute, or use faucet.solana.com.");
     } finally {
       setDropping(false);
     }
@@ -175,7 +177,6 @@ export function Lobby() {
                 Your <span className="num text-ink-50">{formatUsdc(amount)} USDC</span> stays in the table&apos;s escrow and becomes{" "}
                 <span className="num text-ink-50">24 chips</span> (1 chip = {formatUsdc(amount / 24n)} USDC). After the hand, claim what you didn&apos;t
                 bet, plus the pot if you won. Commission <span className="num text-ink-50">{config ? `${(config.rakeBps / 100).toFixed(0)}%` : "…"}</span>.
-                Devnet test USDC only.
               </div>
             )}
 
@@ -186,16 +187,20 @@ export function Lobby() {
             <ul className="mt-5 space-y-2 text-sm rounded-2xl border border-white/[0.06] bg-white/[0.015] p-3">
               <Check ok label={`Wallet connected · ${short(player.pubkey)}`} />
               {(
-                <Check ok={solOk} label={`Devnet SOL for fees${withBots ? " and bots" : ""} · ${bal === null ? "…" : (bal / LAMPORTS_PER_SOL).toFixed(3)} / ${(solNeeded / LAMPORTS_PER_SOL).toFixed(3)}`}>
-                  {!solOk && (
-                    <button onClick={airdrop} disabled={dropping} className="text-xs text-accent hover:underline disabled:opacity-50">
-                      {dropping ? "Requesting…" : "Get 1 free"}
-                    </button>
-                  )}
-                </Check>
+                sponsored ? (
+                  <Check ok label="Network fees covered by Market Hold'em" />
+                ) : (
+                  <Check ok={solOk} label={`SOL for fees${withBots ? " and bots" : ""} · ${bal === null ? "…" : (bal / LAMPORTS_PER_SOL).toFixed(3)} / ${(solNeeded / LAMPORTS_PER_SOL).toFixed(3)}`}>
+                    {!solOk && (
+                      <button onClick={airdrop} disabled={dropping} className="text-xs text-accent hover:underline disabled:opacity-50">
+                        {dropping ? "Requesting…" : "Get 1 free"}
+                      </button>
+                    )}
+                  </Check>
+                )
               )}
               {player && kind === "usdc" && (
-                <Check ok={usdcOk} label={`Devnet USDC · ${usdc === null ? "…" : formatUsdc(usdc)} / ${formatUsdc(amount)}`}>
+                <Check ok={usdcOk} label={`USDC · ${usdc === null ? "…" : formatUsdc(usdc)} / ${formatUsdc(amount)}`}>
                   {!usdcOk && (
                     <button onClick={copyAddr} className="text-xs text-accent hover:underline">
                       {copied ? "Copied ✓" : "Copy my address"}
@@ -206,7 +211,7 @@ export function Lobby() {
             </ul>
             )}
             {player && kind === "usdc" && !usdcOk && (
-              <p className="text-[11px] text-ink-400 mt-1.5 ml-6">Send Circle&apos;s devnet USDC to your address, then come back. It updates by itself.</p>
+              <p className="text-[11px] text-ink-400 mt-1.5 ml-6">Send USDC from Circle&apos;s faucet to your address, then come back. It updates by itself.</p>
             )}
             {paused && <div className="mt-3 text-xs text-down">New USDC games are paused by the operator. Waiting tables can still be cancelled for a full refund.</div>}
 
@@ -226,7 +231,10 @@ export function Lobby() {
               )}
             </button>
             <p className="text-[11px] text-ink-400 mt-2 leading-relaxed">
-              {mode === "practice" && "One approval: it opens the table, a session key and 3 bots. Unused SOL comes back after the hand."}
+              {mode === "practice" &&
+                (sponsored
+                  ? "One approval: it opens the table, a session key and 3 bots. Network fees are on us."
+                  : "One approval: it opens the table, a session key and 3 bots. Unused SOL comes back after the hand.")}
               {mode === "usdc" &&
                 "One approval to deposit. Friends can join from the table link; seats still open after a few seconds are filled automatically."}
             </p>
@@ -311,7 +319,7 @@ export function Lobby() {
 function friendly(e: any) {
   const m = `${e?.message ?? e} ${(e?.logs ?? []).join(" ")}`;
   if (/reject|denied|cancel/i.test(m)) return "You declined the request in your wallet.";
-  if (/insufficient lamports|insufficient funds|0x1\b/i.test(m)) return "Not enough devnet SOL. Use “Get 1 free” above, then try again.";
+  if (/insufficient lamports|insufficient funds|0x1\b/i.test(m)) return "Not enough SOL. Use “Get 1 free” above, then try again.";
   if (/Paused/.test(m)) return "New games are paused right now.";
   if (/TableFull/.test(m)) return "That table just filled up. Pick another or start your own.";
   if (/AlreadySeated/.test(m)) return "You're already at that table.";

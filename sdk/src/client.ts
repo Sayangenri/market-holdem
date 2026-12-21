@@ -10,9 +10,11 @@ import {
   Connection,
   Keypair,
   PublicKey,
+  SystemInstruction,
   SystemProgram,
   Transaction,
   TransactionInstruction,
+  VersionedTransaction,
 } from "@solana/web3.js";
 import {
   createTopUpEscrowInstruction,
@@ -109,6 +111,24 @@ export class TxError extends Error {
 const randomBytes = (n: number) => Buffer.from(globalThis.crypto.getRandomValues(new Uint8Array(n)));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * Pays base-layer fees for this client's own transactions, plus the player's rent and session
+ * top-up (an extra transfer from the sponsor at the front of the transaction). `cosign` must
+ * throw `SponsorRefused` when it won't sign; `sendBase` then falls back to the wallet paying.
+ */
+export interface FeeSponsor {
+  feePayer: PublicKey;
+  cosign(tx: Transaction): Promise<Transaction>;
+}
+export class SponsorRefused extends Error {}
+/** The player's approval outlived the transaction's blockhash: build and sign it again (still sponsored). */
+export class SponsorExpired extends Error {}
+
+/** Lamports a 0-byte system account must keep once it holds any (rent exemption). */
+const RENT_EXEMPT_EMPTY = 890_880;
+/** Provisional sponsor → player transfer used only to measure what a transaction costs the player. */
+const PROBE_TOP_UP = 50_000_000;
+
 export class MarketHoldemClient {
   readonly ep: Endpoints;
   readonly base: Connection;
@@ -119,6 +139,10 @@ export class MarketHoldemClient {
   readonly events: EventParser;
   /** Send base-layer txs through the Magic Router (default) or straight to the base RPC. */
   useRouter = true;
+  /** When set, this client's own base-layer transactions are fee-sponsored. */
+  sponsor: FeeSponsor | null = null;
+  /** Whether the last `sendBase` was paid by the sponsor. */
+  lastSponsored = false;
 
   constructor(
     readonly wallet: WalletSigner,
@@ -168,8 +192,65 @@ export class MarketHoldemClient {
 
   /** Sign with the wallet (+ extra keypairs) and send on the base layer. */
   async sendBase(ixs: TransactionInstruction[], extraSigners: Keypair[] = []): Promise<string> {
+    const sp = this.sponsor;
+    if (sp) {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          const sig = await this.sendSponsored(ixs, extraSigners, sp);
+          this.lastSponsored = true;
+          return sig;
+        } catch (e) {
+          // A slow approval expires the blockhash: ask again, still sponsored. Never switch the bill to the player for that.
+          if (e instanceof SponsorExpired) {
+            if (attempt < 1) continue;
+            throw new TxError("The approval took too long and expired. Please try again.");
+          }
+          if (!(e instanceof SponsorRefused)) throw e;
+          console.warn("fee sponsor refused, paying from the wallet:", e.message);
+          break;
+        }
+      }
+    }
+    this.lastSponsored = false;
+    // Transfers the sponsor would have made (funding the dealer and bots) come from the wallet instead.
+    const own = sp
+      ? ixs.map((ix) => {
+          if (!ix.programId.equals(SystemProgram.programId) || SystemInstruction.decodeInstructionType(ix) !== "Transfer") return ix;
+          const t = SystemInstruction.decodeTransfer(ix);
+          return t.fromPubkey.equals(sp.feePayer) ? SystemProgram.transfer({ fromPubkey: this.me, toPubkey: t.toPubkey, lamports: t.lamports }) : ix;
+        })
+      : ixs;
+    return this.sendSigned(own, extraSigners, this.me);
+  }
+
+  /** The address that funds helper keys (dealer, bots) for this client's next transaction. */
+  get funder(): PublicKey {
+    return this.sponsor?.feePayer ?? this.me;
+  }
+
+  private async sendSponsored(ixs: TransactionInstruction[], extraSigners: Keypair[], sp: FeeSponsor): Promise<string> {
+    // Measure what the transaction costs the wallet (rent, session top-up) with a provisional top-up.
+    const pre = await this.base.getBalance(this.me, "confirmed");
+    const probe = new Transaction().add(SystemProgram.transfer({ fromPubkey: sp.feePayer, toPubkey: this.me, lamports: PROBE_TOP_UP }), ...ixs);
+    probe.feePayer = sp.feePayer;
+    probe.recentBlockhash = (await this.base.getLatestBlockhash("confirmed")).blockhash;
+    const sim = await this.base.simulateTransaction(new VersionedTransaction(probe.compileMessage()), {
+      sigVerify: false,
+      replaceRecentBlockhash: true,
+      commitment: "confirmed",
+      accounts: { encoding: "base64", addresses: [this.me.toBase58()] },
+    });
+    if (sim.value.err) throw new TxError(`Transaction simulation failed: ${JSON.stringify(sim.value.err)}`, undefined, sim.value.logs ?? []);
+    const post = sim.value.accounts?.[0]?.lamports ?? pre + PROBE_TOP_UP;
+    const spend = pre + PROBE_TOP_UP - post;
+    const topUp = spend > 0 ? spend + Math.max(0, RENT_EXEMPT_EMPTY - pre) : 0;
+    const all = topUp > 0 ? [SystemProgram.transfer({ fromPubkey: sp.feePayer, toPubkey: this.me, lamports: topUp }), ...ixs] : ixs;
+    return this.sendSigned(all, extraSigners, sp.feePayer, sp);
+  }
+
+  private async sendSigned(ixs: TransactionInstruction[], extraSigners: Keypair[], feePayer: PublicKey, sp?: FeeSponsor): Promise<string> {
     const tx = new Transaction().add(...ixs);
-    tx.feePayer = this.me;
+    tx.feePayer = feePayer;
     const conn = this.useRouter ? this.router : this.base;
     const { blockhash, lastValidBlockHeight } = this.useRouter
       ? await (this.router as any).getLatestBlockhashForTransaction(tx)
@@ -177,7 +258,8 @@ export class MarketHoldemClient {
     tx.recentBlockhash = blockhash;
     tx.lastValidBlockHeight = lastValidBlockHeight;
     if (extraSigners.length) tx.partialSign(...extraSigners);
-    const signed = await this.wallet.signTransaction(tx);
+    let signed = await this.wallet.signTransaction(tx);
+    if (sp) signed = await sp.cosign(signed);
     let sig: string;
     try {
       sig = await conn.sendRawTransaction(signed.serialize(), { skipPreflight: false, preflightCommitment: "confirmed" });

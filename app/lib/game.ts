@@ -56,12 +56,14 @@ export async function playVsBots(client: MarketHoldemClient, buyIn: bigint, mark
   const dealer = Keypair.generate();
   const bots = [Keypair.generate(), Keypair.generate(), Keypair.generate()];
   // Persist the keys before funding them so the SOL is always recoverable from this browser.
-  helpers.save(tableId, client.me, dealer, bots);
+  const funder = client.funder;
+  helpers.save(tableId, client.me, dealer, bots, funder);
   const sig = await send(
     client,
-    [create, sess, fundIx(client.me, dealer.publicKey, DEALER_FUND), ...bots.map((b) => fundIx(client.me, b.publicKey, botFund(buyIn, kind)))],
+    [create, sess, fundIx(funder, dealer.publicKey, DEALER_FUND), ...bots.map((b) => fundIx(funder, b.publicKey, botFund(buyIn, kind)))],
     session,
   );
+  if (!client.lastSponsored) helpers.setRefundTo(tableId, client.me);
   myTables.add(client.me, tableId);
   return { tableId, sig };
 }
@@ -71,8 +73,10 @@ export async function createTable(client: MarketHoldemClient, buyIn: bigint, mar
   const { ix: create, tableId } = await tableIx(client, buyIn, marketSecs, kind);
   const { ix: sess, session } = await sessionIx(client);
   const dealer = Keypair.generate();
-  helpers.save(tableId, client.me, dealer, []);
-  const sig = await send(client, [create, sess, fundIx(client.me, dealer.publicKey, DEALER_FUND)], session);
+  const funder = client.funder;
+  helpers.save(tableId, client.me, dealer, [], funder);
+  const sig = await send(client, [create, sess, fundIx(funder, dealer.publicKey, DEALER_FUND)], session);
+  if (!client.lastSponsored) helpers.setRefundTo(tableId, client.me);
   myTables.add(client.me, tableId);
   return { tableId, sig };
 }
@@ -89,7 +93,7 @@ export async function fillWithBots(client: MarketHoldemClient, tableId: bigint, 
   if (!botsAllowed(kind)) throw new Error("bots don't play USDC tables");
   const bots = Array.from({ length: n }, () => Keypair.generate());
   helpers.addBots(tableId, bots);
-  return client.sendBase(bots.map((b) => fundIx(client.me, b.publicKey, botFund(buyIn, kind))));
+  return client.sendBase(bots.map((b) => fundIx(client.funder, b.publicKey, botFund(buyIn, kind))));
 }
 
 export const mySession = (client: MarketHoldemClient) => sessions.load(client.me);
