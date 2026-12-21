@@ -2,6 +2,7 @@
 // server-managed (app/lib/server/ai.ts); the browser only ever sees their public addresses.
 // `ai-roster.json` is written by `scripts/ai-setup.ts` when the devnet wallets are created.
 import { PublicKey } from "@solana/web3.js";
+import { CLUSTER } from "@market-holdem/sdk";
 import roster from "./ai-roster.json";
 
 /** Public profile only. Each AI's playing style is server-only (server/ai-strategy.ts). */
@@ -77,7 +78,8 @@ export const AI_MAINNET: AiClusterConfig = {
   },
 };
 
-export const AI = AI_DEVNET;
+/** Mainnet stays disabled (`AI_MAINNET.enabled = false`) until the owner switches it on. */
+export const AI = CLUSTER === "mainnet" ? AI_MAINNET : AI_DEVNET;
 
 const byKey = new Map(AI.ais.map((a) => [a.pubkey.toBase58(), a]));
 export const aiOf = (pk: PublicKey | string) => byKey.get(typeof pk === "string" ? pk : pk.toBase58()) ?? null;

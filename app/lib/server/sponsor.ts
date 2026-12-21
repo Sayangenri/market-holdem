@@ -5,7 +5,7 @@
 import "server-only";
 import { ComputeBudgetProgram, Connection, Keypair, LAMPORTS_PER_SOL, PublicKey, SystemInstruction, SystemProgram, Transaction, VersionedTransaction } from "@solana/web3.js";
 import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
-import { DEVNET, PROGRAM_ID, SESSION_PROGRAM_ID } from "@market-holdem/sdk";
+import { endpointsFor, PROGRAM_ID, SESSION_PROGRAM_ID } from "@market-holdem/sdk";
 import { decodeKeystore, open } from "./keystore";
 
 /** Most the sponsor may lose in one transaction: dealer 0.05 + 3 bots 0.036 + rent/session ≈ 0.02 + fee. */
@@ -30,7 +30,7 @@ function sponsorKey(): Keypair | null {
   return cached;
 }
 
-const conn = () => new Connection(DEVNET.baseRpc, "confirmed");
+const conn = () => new Connection(endpointsFor().baseRpc, "confirmed");
 
 export async function sponsorStatus() {
   const kp = sponsorKey();

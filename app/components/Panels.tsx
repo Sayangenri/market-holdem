@@ -1,5 +1,5 @@
 "use client";
-import { DEVNET } from "@market-holdem/sdk";
+import { endpointsFor } from "@market-holdem/sdk";
 import { explorerAddr, explorerTx, short } from "@/lib/format";
 import type { FeedItem, HelperStep, LiveTable } from "@/lib/hooks";
 
@@ -89,7 +89,7 @@ export function MagicPanel({
       feature: "Ephemeral Rollup",
       ok: started,
       detail: started
-        ? `Table + 4 hands delegated to the TEE validator ${short(DEVNET.teeValidator)}`
+        ? `Table + 4 hands delegated to the TEE validator ${short(endpointsFor().teeValidator)}`
         : table.phaseName === "Waiting"
           ? "Waiting for 4 players, then delegate table + hands"
           : "Delegating table + 4 hands to the TEE validator…",

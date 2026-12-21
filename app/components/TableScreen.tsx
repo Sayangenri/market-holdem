@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  CLUSTER,
   ActionName,
   formatChip,
   formatUsdc,
@@ -155,8 +156,9 @@ export function TableScreen({ id }: { id: string }) {
     const seed = p.toBase58();
     if (player && p.equals(player.pubkey)) return { name: "You", tag: s === 0 ? "host" : undefined, seed };
     const ai = aiOf(p);
-    // devnet demo: AI seats are shown exactly like other players (see docs/AI_PLAYERS.md)
-    if (ai) return { name: ai.name, tag: s === 0 ? "host" : undefined, seed };
+    // devnet demo: AI seats look like other players (docs/AI_PLAYERS.md). With real money (mainnet)
+    // every AI seat is labelled as one, always.
+    if (ai) return { name: ai.name, tag: CLUSTER === "mainnet" ? "AI player" : s === 0 ? "host" : undefined, seed };
     const bi = helpers.botKeys.indexOf(p.toBase58());
     if (bi >= 0) return { name: BOT_NAMES[bi % BOT_NAMES.length], tag: `bot · ${BOT_STYLES[bi % BOT_STYLES.length]}`, seed };
     return { name: short(p), tag: s === 0 ? "host" : undefined, seed };

@@ -1,5 +1,5 @@
 import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
-import { formatUsdc, TableKind, TOKENS } from "@market-holdem/sdk";
+import { CLUSTER, formatUsdc, TableKind, TOKENS } from "@market-holdem/sdk";
 
 export const short = (k: PublicKey | string, n = 4) => {
   const s = typeof k === "string" ? k : k.toBase58();
@@ -50,8 +50,9 @@ export const bps = (pct: number) => `${pct >= 0 ? "+" : ""}${(pct * 100).toFixed
 export const pctChange = (start: bigint | number, now: bigint | number) =>
   Number(start) === 0 ? 0 : ((Number(now) - Number(start)) / Number(start)) * 100;
 
-export const explorerTx = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=devnet`;
+const CLUSTER_QS = CLUSTER === "mainnet" ? "" : "?cluster=devnet";
+export const explorerTx = (sig: string) => `https://explorer.solana.com/tx/${sig}${CLUSTER_QS}`;
 export const explorerAddr = (a: PublicKey | string) =>
-  `https://explorer.solana.com/address/${typeof a === "string" ? a : a.toBase58()}?cluster=devnet`;
+  `https://explorer.solana.com/address/${typeof a === "string" ? a : a.toBase58()}${CLUSTER_QS}`;
 
 export const BOT_NAMES = ["Vega", "Orion", "Lyra", "Nova", "Atlas", "Juno"];

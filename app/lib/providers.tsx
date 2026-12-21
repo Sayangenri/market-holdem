@@ -4,7 +4,7 @@ import { ConnectionProvider, useWallet, WalletProvider } from "@solana/wallet-ad
 import { WalletError } from "@solana/wallet-adapter-base";
 import { ConnectProvider } from "@/components/ConnectWallet";
 import { Keypair, PublicKey, Transaction, VersionedTransaction } from "@solana/web3.js";
-import { DEVNET, keypairWallet, MarketHoldemClient, WalletSigner } from "@market-holdem/sdk";
+import { endpointsFor, keypairWallet, MarketHoldemClient, WalletSigner } from "@market-holdem/sdk";
 import { currentSponsor } from "./sponsor";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { burner, teeTokenStore } from "./storage";
@@ -116,7 +116,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const [walletError, setWalletError] = useState<string | null>(null);
   const onError = useCallback((e: WalletError) => setWalletError(explain(e)), []);
   return (
-    <ConnectionProvider endpoint={DEVNET.baseRpc}>
+    <ConnectionProvider endpoint={endpointsFor().baseRpc}>
       <WalletProvider wallets={wallets} autoConnect onError={onError}>
         <PlayerProvider>
           <ConnectProvider walletError={walletError} clearError={() => setWalletError(null)}>
