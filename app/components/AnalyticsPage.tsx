@@ -11,12 +11,12 @@ const int = (n: number) => n.toLocaleString();
 /** Fees on 0.5 USDC tables are fractions of a cent: show 4 decimals below $1. */
 const fine = (n: number) => (n > 0 && n < 1 ? `$${n.toFixed(4)}` : usd(n));
 /** The tab being shown; set at the top of each AnalyticsPage render (one page, one network). */
-let shownNet: Network = "devnet";
+let shownNet: Network = "mainnet";
 const explorer = (kind: "address", a: string) => `https://explorer.solana.com/${kind}/${a}${shownNet === "mainnet" ? "" : "?cluster=devnet"}`;
 
 function Tile({ label, value, sub, big }: { label: string; value: string; sub?: string; big?: boolean }) {
   return (
-    <div className={`rounded-3xl p-5 flex flex-col justify-between ${big ? "surface-glow min-h-[220px] row-span-2" : "surface min-h-[104px]"}`}>
+    <div className={`rounded-3xl p-5 flex flex-col justify-between ${big ? "surface-glow min-h-[150px] lg:min-h-[220px] lg:row-span-2" : "surface min-h-[104px]"}`}>
       <div className="text-xs text-ink-300">{label}</div>
       <div>
         <div className={`num font-semibold ${big ? "text-5xl sm:text-6xl text-grad" : "text-2xl text-ink-50"} mt-2`}>{value}</div>
@@ -173,7 +173,8 @@ export function AnalyticsPage() {
   const router = useRouter();
   const path = usePathname();
   const params = useSearchParams();
-  const network: Network = params.get("network") === "mainnet" ? "mainnet" : "devnet";
+  // mainnet first; devnet only when asked for
+  const network: Network = params.get("network") === "devnet" ? "devnet" : "mainnet";
   shownNet = network;
   const [data, setData] = useState<Analytics | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -196,6 +197,10 @@ export function AnalyticsPage() {
   }, [network]);
 
   const pick = (n: Network) => router.replace(`${path}?network=${n}`, { scroll: false });
+  // plain /analytics shows mainnet; spell it out in the address so the tab is shareable
+  useEffect(() => {
+    if (!params.get("network")) router.replace(`${path}?network=mainnet`, { scroll: false });
+  }, [params, path, router]);
 
   return (
     <main className="grid-bg flex-1">
