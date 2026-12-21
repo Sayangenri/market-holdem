@@ -3,25 +3,46 @@ import { DEVNET } from "@market-holdem/sdk";
 import { explorerAddr, explorerTx, short } from "@/lib/format";
 import type { FeedItem, HelperStep, LiveTable } from "@/lib/hooks";
 
-export function ActivityFeed({ items }: { items: FeedItem[] }) {
+const MOVE_STYLE: Record<NonNullable<FeedItem["move"]>, string> = {
+  fold: "text-down bg-down/10 border-down/30",
+  check: "text-ink-200 bg-white/[0.04] border-white/10",
+  call: "text-ink-50 bg-white/[0.06] border-white/15",
+  bet: "text-accent bg-accent/10 border-accent/30",
+  raise: "text-[#08130a] bg-accent border-accent",
+};
+
+export function ActivityFeed({ items, tall, fill }: { items: FeedItem[]; tall?: boolean; fill?: boolean }) {
   return (
-    <div className="surface rounded-3xl flex flex-col min-h-0">
+    <div className={`surface rounded-3xl flex flex-col min-h-0 ${fill ? "flex-1" : ""}`}>
       <div className="flex items-center justify-between px-5 pt-4 pb-2">
-        <h3 className="eyebrow">Activity</h3>
-        <span className="flex items-center gap-1.5 text-[10px] text-ink-400"><span className="w-1.5 h-1.5 rounded-full bg-up animate-pulse" />live</span>
+        <h3 className="font-display text-base font-semibold text-ink-50">Activity</h3>
+        <span className="flex items-center gap-1.5 text-xs text-ink-400"><span className="w-1.5 h-1.5 rounded-full bg-up animate-pulse" />live</span>
       </div>
-      <div className="overflow-y-auto px-3 pb-3 space-y-1 max-h-64">
-        {items.length === 0 && <div className="text-xs text-ink-400">Nothing yet.</div>}
+      <div className={`overflow-y-auto overscroll-contain px-3 pb-3 space-y-1.5 ${fill ? "flex-1 min-h-0" : tall ? "max-h-[34rem]" : "max-h-72"}`}>
+        {items.length === 0 && <div className="text-sm text-ink-400 px-2">Nothing yet.</div>}
         {items.map((i) => (
-          <div key={i.id} className={`rise flex gap-2.5 text-xs rounded-xl px-2 py-1.5 ${i.tone === "win" ? "bg-accent/10" : i.tone === "phase" ? "bg-white/[0.03]" : ""}`}>
-            <span className="num text-ink-400 shrink-0">{new Date(i.at).toLocaleTimeString([], { hour12: false })}</span>
-            <span
-              className={
-                i.tone === "win" ? "text-grad font-semibold" : i.tone === "phase" ? "text-ink-50" : i.tone === "action" ? "text-ink-100" : "text-ink-300"
-              }
-            >
-              {i.text}
-            </span>
+          <div
+            key={i.id}
+            className={`rise flex gap-3 rounded-2xl px-3 py-2.5 ${
+              i.tone === "win" ? "bg-accent/10" : i.tone === "phase" ? "bg-white/[0.035]" : i.move ? "bg-white/[0.02] border border-white/[0.05]" : ""
+            }`}
+          >
+            <span className="num text-xs text-ink-400 shrink-0 pt-0.5">{new Date(i.at).toLocaleTimeString([], { hour12: false })}</span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-start justify-between gap-2">
+                <span
+                  className={`text-sm leading-snug ${
+                    i.tone === "win" ? "text-grad font-semibold" : i.tone === "phase" ? "text-ink-50 font-medium" : i.tone === "action" ? "text-ink-50 font-medium" : "text-ink-300"
+                  }`}
+                >
+                  {i.text}
+                </span>
+                {i.move && (
+                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${MOVE_STYLE[i.move]}`}>{i.move}</span>
+                )}
+              </div>
+              {i.detail && <div className="num text-xs text-ink-300 mt-0.5">{i.detail}</div>}
+            </div>
           </div>
         ))}
       </div>
@@ -107,7 +128,7 @@ export function MagicPanel({
     {
       feature: "Magic Router",
       ok: true,
-      detail: "Base-layer txs (create, join, delegate, claim) routed via devnet-router; game txs go to the TEE",
+      detail: "Base-layer txs (create, join, delegate, claim) routed via the Magic Router; game txs go to the TEE",
     },
     ...(table.kind === "usdc"
       ? [
@@ -151,7 +172,6 @@ export function MagicPanel({
     <div className="surface rounded-3xl">
       <div className="flex items-baseline justify-between px-5 pt-4 pb-2">
         <h3 className="eyebrow">Powered by MagicBlock</h3>
-        <span className="chip !py-0 text-[10px] text-ink-400">devnet</span>
       </div>
       <div className="divide-soft pb-1">
         {rows.map((r) => (

@@ -166,7 +166,7 @@ export function TableScreen({ id }: { id: string }) {
   const activity = useActivity(table, nameOf);
 
   if (tableId === null) return <Center>Bad table id.</Center>;
-  if (!table) return <Center>{missing ? "Table not found on devnet." : "Loading table…"}</Center>;
+  if (!table) return <Center>{missing ? "Table not found." : "Loading table…"}</Center>;
 
   const slotNow = clock.now();
   const msPerSlot = clock.msPerSlot();
@@ -297,8 +297,9 @@ export function TableScreen({ id }: { id: string }) {
         return {
           tone: "action",
           title: `Your turn · ${secs(turnLeft)}`,
-          detail: session ? "Choose an action below. It's signed by your session key, so no popup." : "Choose an action below.",
-          actions: <a href="#actions" className={primaryBtn}>Go to my actions ↓</a>,
+          detail: session ? "Pick your move in the actions panel. It's signed by your session key, so no popup." : "Pick your move in the actions panel.",
+          // on wide screens the actions are always in view; the jump link is only for stacked layouts
+          actions: <a href="#actions" className={`${primaryBtn} xl:hidden`}>Go to my actions ↓</a>,
         };
       if (iFolded) return { tone: "wait", title: "You folded", detail: usdc ? "Whatever you didn't bet comes back to you after the hand." : "Watch the rest of the hand.", actions: null };
       return {
@@ -369,10 +370,79 @@ export function TableScreen({ id }: { id: string }) {
     };
   })();
 
+  // Once the game starts, the live activity takes the right column; the MagicBlock evidence moves under the table.
+  const started = table.phaseName !== "Waiting" && table.phaseName !== "Cancelled";
+  const magic = (
+    <MagicPanel
+      table={table}
+      steps={helpers.steps}
+      privacy={privacy}
+      sessionSigner={session?.signer.publicKey.toBase58() ?? null}
+      myActions={myActions}
+      feedAgeMs={feedAge ? Math.max(0, Date.now() - feedAge) : null}
+      payoutSig={payoutSig}
+      commitSig={commitSig}
+    />
+  );
+  // A live hand with you in it: lay the page out to fit one screen on wide displays.
+  const focus = started && seated && !settled;
+  const tableView = (
+    <PokerTable
+      table={table}
+      mySeat={mySeat}
+      seatViews={seatViews}
+      myHand={myHand}
+      revealed={revealed}
+      turnSecsLeft={turnLeft}
+      turnSecsTotal={(TURN_SLOTS * msPerSlot) / 1000}
+      marketSecsLeft={marketLeft}
+      live={live}
+    />
+  );
+  const handPanel = (compact: boolean) => (
+    <div className={`surface-glow rounded-[28px] ${compact ? "p-4" : "p-5"}`}>
+      <div className="flex items-baseline justify-between gap-6">
+        <h3 className="eyebrow">Your hand</h3>
+        {myScore !== null && !iFolded && (
+          <span className={`pct-pill px-2.5 py-1 num text-sm font-semibold ${myScore > 0 ? "text-up" : myScore < 0 ? "text-down" : "text-ink-300"}`}>
+            score {fmtPct(myScore, 4)}
+          </span>
+        )}
+      </div>
+      <div className={`flex gap-3 ${compact ? "mt-2" : "mt-3"}`}>
+        {myHand?.dealt ? (
+          myHand.tokens.map((k) => (
+            <TokenCard key={k} index={k} start={table.startPrices[k] || undefined} live={settled ? table.endPrices[k] : live[k]} size={compact || narrow ? "md" : "lg"} highlight />
+          ))
+        ) : (
+          <div className={`text-sm text-ink-400 px-4 ${compact ? "py-4" : "py-10"}`}>
+            {table.dealt ? (authed ? "Reading your hand from the TEE…" : "Sign in to see your hand") : "Cards are dealt by VRF once the table is delegated."}
+          </div>
+        )}
+      </div>
+      {!compact && <div className="text-[10px] text-ink-400 mt-3">Only you can read these: the hand account&apos;s permission lists you as the only member.</div>}
+    </div>
+  );
+  const actions = (
+    <div id="actions" className="scroll-mt-24">
+      <ActionBar table={table} mySeat={mySeat} busy={busy} hasSession={!!session} onAct={act} error={actErr} />
+    </div>
+  );
+  const market = (
+    <MarketBoard
+      prices={prices}
+      history={history}
+      startPrices={table.startPrices.some((p) => p > 0n) ? table.startPrices : undefined}
+      dealtMask={table.dealtMask}
+      mine={myHand?.dealt ? myHand.tokens : []}
+      sinceMs={bettingStartedAt.current ?? undefined}
+    />
+  );
+
   return (
     <main className="grid-bg flex-1">
-      <div className="mx-auto max-w-[1400px] px-5 py-6">
-        <div className="flex flex-wrap items-center gap-3 mb-5">
+      <div className={`mx-auto max-w-[1400px] px-5 ${focus ? "py-4 xl:flex xl:flex-col xl:h-[calc(100dvh-4rem)] xl:min-h-[640px]" : "py-6"}`}>
+        <div className={`flex flex-wrap items-center gap-3 ${focus ? "mb-3" : "mb-5"}`}>
           <Link href="/" className="btn-ghost rounded-full px-3 py-1.5 text-xs text-ink-300">
             ← lobby
           </Link>
@@ -381,15 +451,15 @@ export function TableScreen({ id }: { id: string }) {
           </h1>
           <span className="chip num text-[11px] text-ink-300">
             {stake(table, table.buyIn)} buy-in · 1u = {usdc ? `1 CHIP (${formatUsdc(table.unit)} USDC)` : stake(table, table.unit, 4)} · {Math.round(table.marketSecs / 60) || "<1"}-min hands · on{" "}
-            {table.where === "tee" ? "the private rollup (TEE)" : "Solana devnet"}
+            {table.where === "tee" ? "the private rollup (TEE)" : "Solana"}
           </span>
           <div className="flex-1" />
           {helpers.status === "running" && <span className="text-[11px] text-ink-400">this browser runs the dealer{helpers.botKeys.length ? ` + ${helpers.botKeys.length} bots` : ""}</span>}
-          {helpers.status === "sweeping" && <span className="text-[11px] text-accent">sweeping bot & dealer SOL back to you…</span>}
+          {helpers.status === "sweeping" && <span className="text-[11px] text-accent">returning the bot & dealer SOL…</span>}
           {helpers.status === "done" && <span className="text-[11px] text-ink-400">bot & dealer SOL returned</span>}
         </div>
 
-        <NextStepBanner step={step} />
+        <NextStepBanner step={step} compact={focus} />
         {notice && <div role="status" className={`rise mb-4 surface rounded-full inline-flex px-4 py-2 text-sm ${notice.startsWith("Failed") ? "text-down" : "text-accent"}`}>{notice}</div>}
         {client && seated && !authed && table.dealt && table.where === "tee" && (
           <div className="mb-4 surface-glow rounded-3xl p-4 flex flex-wrap items-center gap-3">
@@ -473,74 +543,61 @@ export function TableScreen({ id }: { id: string }) {
           </div>
         )}
 
-        <div className="grid xl:grid-cols-[1fr_380px] gap-6">
-          <div className="space-y-6 min-w-0">
-            <div className="py-2 sm:py-8 sm:px-6">
-              <PokerTable
-                table={table}
-                mySeat={mySeat}
-                seatViews={seatViews}
-                myHand={myHand}
-                revealed={revealed}
-                turnSecsLeft={turnLeft}
-                turnSecsTotal={(TURN_SLOTS * msPerSlot) / 1000}
-                marketSecsLeft={marketLeft}
-                live={live}
-              />
+        {focus ? (
+          // During a hand on wide screens everything you need fits in one screen: table on the left;
+          // activity (scrolls), your hand and your actions on the right. Extras sit below the fold.
+          <>
+            <div className="grid xl:grid-cols-[1fr_400px] xl:grid-rows-[minmax(0,1fr)] gap-4 xl:flex-1 xl:min-h-0">
+              <div className="min-w-0 xl:min-h-0 xl:[container-type:size] flex items-center justify-center">
+                <div className="w-full max-w-[min(820px,160cqh)] mx-auto">{tableView}</div>
+              </div>
+              <div className="flex flex-col gap-3 min-h-0">
+                <div className="hidden xl:flex flex-col flex-1 min-h-[180px]">
+                  <ActivityFeed items={activity} fill />
+                </div>
+                {handPanel(true)}
+                {actions}
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="grid xl:grid-cols-[1fr_380px] gap-6">
+            <div className="space-y-6 min-w-0">
+              <div className="py-2 sm:py-8 sm:px-6">{tableView}</div>
+              {seated && (
+                <div className="grid lg:grid-cols-[auto_1fr] gap-6 items-start">
+                  {handPanel(false)}
+                  {actions}
+                </div>
+              )}
+              {started ? <div className="hidden xl:block">{magic}</div> : <ActivityFeed items={activity} />}
             </div>
 
-            {seated && (
-              <div className="grid lg:grid-cols-[auto_1fr] gap-6 items-start">
-                <div className="surface-glow rounded-[28px] p-5">
-                  <div className="flex items-baseline justify-between gap-6">
-                    <h3 className="eyebrow">Your hand</h3>
-                    {myScore !== null && !iFolded && (
-                      <span className={`pct-pill px-2.5 py-1 num text-sm font-semibold ${myScore > 0 ? "text-up" : myScore < 0 ? "text-down" : "text-ink-300"}`}>
-                        score {fmtPct(myScore, 4)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex gap-3 mt-3">
-                    {myHand?.dealt ? (
-                      myHand.tokens.map((k) => <TokenCard key={k} index={k} start={table.startPrices[k] || undefined} live={settled ? table.endPrices[k] : live[k]} size={narrow ? "md" : "lg"} highlight />)
-                    ) : (
-                      <div className="text-sm text-ink-400 py-10 px-4">
-                        {table.dealt ? (authed ? "Reading your hand from the TEE…" : "Sign in to see your hand") : "Cards are dealt by VRF once the table is delegated."}
-                      </div>
-                    )}
-                  </div>
-                  <div className="text-[10px] text-ink-400 mt-3">Only you can read these: the hand account&apos;s permission lists you as the only member.</div>
-                </div>
-                <div id="actions" className="scroll-mt-24">
-                  <ActionBar table={table} mySeat={mySeat} busy={busy} hasSession={!!session} onAct={act} error={actErr} />
-                </div>
-              </div>
-            )}
-            <ActivityFeed items={activity} />
+            <div className="space-y-6">
+              {started ? (
+                <>
+                  <ActivityFeed items={activity} tall />
+                  {/* stacked layout: the evidence panel goes after the activity, not before it */}
+                  <div className="xl:hidden">{magic}</div>
+                </>
+              ) : (
+                magic
+              )}
+              {market}
+            </div>
           </div>
-
-          <div className="space-y-6">
-            <MagicPanel
-              table={table}
-              steps={helpers.steps}
-              privacy={privacy}
-              sessionSigner={session?.signer.publicKey.toBase58() ?? null}
-              myActions={myActions}
-              feedAgeMs={feedAge ? Math.max(0, Date.now() - feedAge) : null}
-              payoutSig={payoutSig}
-              commitSig={commitSig}
-            />
-            <MarketBoard
-              prices={prices}
-              history={history}
-              startPrices={table.startPrices.some((p) => p > 0n) ? table.startPrices : undefined}
-              dealtMask={table.dealtMask}
-              mine={myHand?.dealt ? myHand.tokens : []}
-              sinceMs={bettingStartedAt.current ?? undefined}
-            />
-          </div>
-        </div>
+        )}
       </div>
+      {focus && (
+        // below the one-screen game area: activity (narrow screens), MagicBlock evidence, market board
+        <div className="mx-auto max-w-[1400px] px-5 pb-8 grid xl:grid-cols-[1fr_400px] gap-6 items-start">
+          <div className="xl:hidden">
+            <ActivityFeed items={activity} tall />
+          </div>
+          {magic}
+          {market}
+        </div>
+      )}
     </main>
   );
 }
@@ -550,7 +607,7 @@ const isHostOf = (t: { host: { equals(k: any): boolean } }, me?: { toBase58(): s
 type Step = { tone: "action" | "wait" | "live" | "done" | "info"; title: string; detail: string; actions: React.ReactNode; progress?: number };
 
 /** The one thing to do (or wait for) right now, with its button. */
-function NextStepBanner({ step }: { step: Step }) {
+function NextStepBanner({ step, compact }: { step: Step; compact?: boolean }) {
   const ring = {
     action: "surface-glow",
     wait: "surface",
@@ -560,17 +617,17 @@ function NextStepBanner({ step }: { step: Step }) {
   }[step.tone];
   const dot = { action: "btn-primary", wait: "bg-ink-400", live: "bg-violet animate-pulse", done: "bg-up", info: "bg-ink-400" }[step.tone];
   return (
-    <div className={`rise mb-5 rounded-[28px] p-5 sm:p-6 ${ring}`} role="status" aria-live="polite">
+    <div className={`rise rounded-[28px] ${compact ? "mb-3 px-5 py-3" : "mb-5 p-5 sm:p-6"} ${ring}`} role="status" aria-live="polite">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <span className={`w-3 h-3 rounded-full shrink-0 ${dot}`} />
         <div className="flex-1 min-w-[220px]">
-          <div className="font-display text-lg sm:text-xl font-semibold text-ink-50">{step.title}</div>
+          <div className={`font-display font-semibold text-ink-50 ${compact ? "text-base sm:text-lg" : "text-lg sm:text-xl"}`}>{step.title}</div>
           <div className="text-xs sm:text-sm text-ink-300 mt-0.5">{step.detail}</div>
         </div>
         {step.actions && <div className="flex flex-wrap gap-2">{step.actions}</div>}
       </div>
       {step.progress !== undefined && (
-        <div className="mt-4 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+        <div className={`${compact ? "mt-2" : "mt-4"} h-1.5 rounded-full bg-white/[0.06] overflow-hidden`}>
           <div className="h-full btn-primary !shadow-none transition-all" style={{ width: `${step.progress * 100}%` }} />
         </div>
       )}
