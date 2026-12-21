@@ -700,3 +700,55 @@ and funds the dealer/bots; their leftovers are swept back to the sponsor.
 - CHIP is unchanged: the winner's CHIP stack holds the whole pot; the fee comes off the winner's USDC.
 - At 0.5 USDC tables the fee is tiny (a 4u ante-only pot ≈ 0.0025 USDC; the largest possible pot, 4 × 21u = 84u ≈ 1.75 USDC, ≈ 0.0525 USDC).
   Analytics shows 4 decimals below $1.
+
+## Mainnet preparation (2026-12-21) — nothing deployed, nothing funded, nothing spent
+
+Owner asked to start mainnet prep. Done read-only or locally:
+
+- **Wallets** (`scripts/mainnet-wallets.ts` → `mainnet-wallets.json`, addresses only): fee sponsor
+  `9JqEEUFFE8PjcEdjJ7mASfeTRenGV8XzAAHAJ1iBWptk`; AI 1 `2aMkRXn9zPtEcNkvUZDY6TS8AmX5oRtSoL18oJu9BjHC`;
+  AI 2 `EPEDEWJQcpMvMpPPdgP5ApxH2oS6ydqwDSh7pB2uye1f`; AI 3 `3Dz3B3Vc6ySUY98bBPZW32JCYfwRKFddKB3RrZvxGQQi`.
+  Deployment wallet (pays the deploy, becomes the program's upgrade authority, receives the program's rent back on
+  close) `25eBahjsFx15pzqQAwk5NMrwYZunEXjvwPhqJ3aMBNvq`, created here at the owner's request so their own wallet key never
+  leaves their wallet app. At deploy time it is written to a temporary mode-600 file for the Solana CLI and removed after.
+  Keys: AES-256-GCM keystores in `app/.env.mainnet.local` (mode 600, git-ignored). **Only copy is on this machine:
+  the owner must back it up.** On shutdown, every remaining SOL/USDC goes back to an address the owner gives.
+- **Live checks** (`scripts/mainnet-check.ts` → `mainnet-check-results.json`): 55/56.
+  - Executable on mainnet: Delegation, Permission, eSPL, Hydra, VRF, oracle `PriCems…`, session keys, SOAR, Squads v4.
+  - `mainnet-tee` and `mainnet-tee-as` (core 2.1.3): identity `MTEWGuqx…xzo` (same as devnet), ephemeral VRF queue
+    present, all 16 feed accounts owned by `PriCems…` with the **same addresses as devnet**, 0–1 s old.
+  - Router `router.magicblock.app` answers `getRoutes`. Our program ID, CHIP mint, config PDA and the SOAR
+    game/leaderboard/top-entries addresses are all free on mainnet (CHIP and SOAR game come from keypairs in
+    `bots/keys`, so they get the same addresses). USDC `EPjFWdd5…` = 6 decimals.
+  - ❌ `rpc.magicblock.app/mainnet` → 403 (regional block) from this machine. Use `NEXT_PUBLIC_BASE_RPC` /
+    `MARKET_HOLDEM_BASE_RPC` (public `api.mainnet-beta.solana.com` works but is rate-limited; a paid RPC is better for
+    the ~860-write deploy).
+- **Program:** no address changes needed. New `mainnet` cargo feature: `create_table` (plain SOL stakes, a devnet test
+  mode with no fee/limits/governance) returns `SolTablesDisabled` (6047). Mainnet build = feature `mainnet` +
+  own-crate `opt-level="z"`, stripped: `target/mainnet/market_holdem.so`, 670,760 bytes, rent 1.7277 SOL,
+  sha256 `4d63eadc…c78a`. MagicSVM on it: the 10 USDC/practice tests pass; the 17 others all fail with
+  `SolTablesDisabled` because they open SOL tables (checked per test). Everything else is identical to the `z` build
+  that passed 27/27. ⚠️ `cargo build-sbf` without `CARGO_TARGET_DIR` writes `target/deploy/market_holdem.so`:
+  back it up first (it is the devnet build).
+- **SDK/app:** `CLUSTER` from `NEXT_PUBLIC_CLUSTER` / `MARKET_HOLDEM_CLUSTER` (default devnet), `endpointsFor()`,
+  `MAINNET` endpoints, `GENESIS`. Explorer links, sponsor RPC, wallet provider, TEE panel and AI config follow it.
+  AI seats are labelled "AI player" on mainnet; `AI_MAINNET.enabled` stays false. Devnet regression after the
+  change: sponsor-check 13/13 (real 0-SOL table), typecheck clean.
+- **Still open before any mainnet spend:** owner go-ahead (legal clearance waived by the owner on 2026-12-21: hackathon trial);
+  a mainnet Squads multisig with the owner's own member keys (devnet uses test keys); a non-blocked base RPC;
+  MagicBlock mainnet fees measured on the first game; sponsor rate limits are in-memory (keep its balance small).
+- **Owner decisions for the mainnet trial (2026-12-21):** config admin = the deployment wallet `25eBahjs…BNvq` (no
+  multisig for the trial: one signature to set up and to close); treasury (3% fee) = the deployment wallet too; the
+  return address for all leftover SOL/USDC is given at shutdown. Funding is on its way; the deploy is confirmed once more
+  right before it spends.
+
+## Mainnet trial (2026-12-21) — deployed and played
+
+- Program `HHWJR3BN8EHdDfPtbGg3SQjxtrWHnqBAfBArMegkiRCQ` on mainnet (sha256 matches `target/mainnet/market_holdem.so`), upgrade
+  authority = deployment wallet. Setup by `scripts/mainnet-setup.ts` (results in `scripts/mainnet-setup-results.json`).
+- 3 USDC games + cancel test by `scripts/mainnet-e2e.ts`: 17/17 checks, 0.061247 USDC fees collected. Full report:
+  `docs/mainnet-report.md`.
+- Public RPC limits: api.mainnet-beta rate-limits the deploy upload and 4 polling bots; PublicNode refuses
+  getProgramAccounts, token-index reads and big getMultipleAccounts. Scripts ran behind a local relay that splits the two
+  (sends + simple reads to PublicNode, the rest to the official RPC); `MARKET_HOLDEM_BASE_WS` names the real websocket.
+- SOAR scores are not submitted on mainnet (SDK ranks SOL tables only; SOL tables are off on mainnet).
