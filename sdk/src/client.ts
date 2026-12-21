@@ -646,8 +646,11 @@ export class MarketHoldemClient {
     const s = seat ?? c.seats.findIndex((p) => p.equals(this.me));
     if (s < 0) throw new Error("not seated at this table");
     if (c.claimed & (1 << s)) return null;
-    const ix = await this.claimUsdcIx(table, s, c);
-    return payer ? this.sendBaseAs([ix], payer) : this.sendBase([ix]);
+    const ixs = [await this.claimUsdcIx(table, s, c)];
+    // The house fee sits in the escrow until someone collects it to the treasury; the first
+    // player to claim does it in the same transaction (anyone may, the money only goes there).
+    if (s !== TREASURY && c.rake > 0n && !(c.claimed & (1 << TREASURY))) ixs.push(await this.claimUsdcIx(table, TREASURY, c));
+    return payer ? this.sendBaseAs(ixs, payer) : this.sendBase(ixs);
   }
 
   async delegateHandIx(table: PublicKey, seat: number, seatPlayer: PublicKey) {

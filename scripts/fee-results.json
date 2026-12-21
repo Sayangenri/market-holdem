@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-21T04:31:48.657Z",
+  "cluster": "devnet",
+  "multisig": "7XJEjRfGb3sSTiXpv1i2h88CZnhUQTvuYLjAp3Tto8Q",
+  "proposalIndex": "3",
+  "before": {
+    "rakeBps": 0,
+    "rakeCap": "0",
+    "treasury": "11111111111111111111111111111111"
+  },
+  "after": {
+    "rakeBps": 300,
+    "rakeCap": "2000000",
+    "treasury": "9a1SYqWGY1bBSFf58CpvgAygXXVSXRhiwcUJKM9mPHkt"
+  },
+  "ok": true,
+  "txs": {
+    "create": "34C7NdY2vHeCA25wP6gkgGvMjSPhsDjV6eUCDDWLLSV12L4CjkchA7xF21AmAEu5gMySfLys8M6LVxP6T6hT4Hik",
+    "propose": "3YsCDTy88ZTnKAxfbJMN2Q2W4qxCv6Bao8YyrrHbTELkeUy1F4Ppd7BP8qWiZfXXg7U5VfAYJ5YF3P6nB3x94ass",
+    "approveCli": "2u4kX6t4PPgMAFVdDMXQ32M3h5TtHFCHQXeJ3BSMPAV8GXi5mgprAhzwvcj7k4n4CXLReQRgYVmh1SsMjqy9hz6U",
+    "approveA": "4W5WKzqHJkNt6aw7Ypr5z6hGpazv3bYoPrxKVDNrnxTDuQvJ7GF6nXKvLhevodZwmpWCbijJaUJYUeDYsdS7Mp2D",
+    "execute": "3mdU38iWNteuNUJp2JupQZ7wR9i3sXjkejM2JrckxFKMpXbkZV9GQUMEwHAEtKCA9zSr9zxVJPxSXxuXhKS2WyBd"
+  }
+}
