@@ -5,8 +5,8 @@
 > Without privacy there's no bluff. Your hand lives in a MagicBlock private rollup, the deal is provably fair
 > with VRF, every bet is instant and free, and the market decides the river.
 
-**Play it (devnet):** https://market-holdem.vercel.app · [Game rules](https://market-holdem.vercel.app/rules) ·
-[Live analytics](https://market-holdem.vercel.app/analytics)
+**Play it (devnet):** https://www.marketholdem.xyz · [Game rules](https://www.marketholdem.xyz/rules) ·
+[Live analytics](https://www.marketholdem.xyz/analytics)
 
 **No SOL needed to play:** network fees are sponsored, so a brand-new wallet can play a practice game or a
 0.5 devnet USDC game straight away.
@@ -146,7 +146,7 @@ Every feature runs in the one-player "Play vs bots" flow, and the in-game **Powe
 |---|---|
 | Program (devnet) | `HHWJR3BN8EHdDfPtbGg3SQjxtrWHnqBAfBArMegkiRCQ` |
 | SOAR game / leaderboard | `FXA2JiRszNQL3QuS86LH5hmaCQAnnoCxhvQrjtBp4xao` / `DFwvCmjhWsD5LDGnsynnTpqYsp2TSrU6SQGUNtsn1d98` |
-| Frontend | https://market-holdem.vercel.app |
+| Frontend | https://www.marketholdem.xyz |
 | USDC (Circle's devnet mint, 6 decimals) | `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` |
 | CHIP mint (6 decimals, minted only by buy-ins, no freeze authority) | `9TsJcEBW75c2aZAtYQuTYj6wjEVExRJoHeikwBUUjFki` |
 | Program config (0.5 USDC entry, 3% house fee on USDC pots) | `CTcXFPPPWHSJRrGGYV4hUVMR8cuYcM8i1KPzp6A9XZFb` |

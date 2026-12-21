@@ -398,7 +398,9 @@ Game 2: table `5907135859862211987`, payout `48xveetjLu8Xf2vetZYYbN5GGjDyZfRCHw5
   dealer stops. Reopening the table page resumes both from localStorage; any other tab can also drive the table.
 
 ## Milestone 6 — deploy, README, DEMO (2026-12-19)
-- Frontend live at **https://market-holdem.vercel.app** (Vercel project `sayan-genris-projects/market-holdem`,
+- Frontend live at **https://www.marketholdem.xyz** (custom domain, registered at Hostinger; the bare
+  domain and http redirect to it with a 308; https://market-holdem.vercel.app still serves the same
+  deployment) (Vercel project `sayan-genris-projects/market-holdem`,
   root directory `app`, Node 24.x, deployed with `npx vercel deploy --prod` from the repo root).
 - `.vercelignore` is an allow-list (root manifests + `sdk/`, `bots/`, `app/`). The deployment's file tree was
   checked: 63 source files, no `keys/`, no `.env*`.

@@ -4,7 +4,7 @@
 
 **Result: deployed, set up, 3 real-money games played to the end, 17/17 checks passed, all fees collected, analytics live.**
 
-Live analytics: https://market-holdem.vercel.app/analytics?network=mainnet
+Live analytics: https://www.marketholdem.xyz/analytics?network=mainnet
 
 ## 1. Deployment
 

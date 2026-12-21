@@ -1,6 +1,6 @@
 # Market Hold'em — 2-minute demo script
 
-Setup before recording: open https://market-holdem.vercel.app, connect a devnet wallet (or "burner wallet" +
+Setup before recording: open https://www.marketholdem.xyz, connect a devnet wallet (or "burner wallet" +
 "+1 SOL"), pick **0.024 SOL** and **1 min** hand length. Keep a block explorer tab ready.
 
 | Time | Beat | On screen | Voice-over |

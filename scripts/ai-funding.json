@@ -131,5 +131,53 @@
         "lamportsDelta": 3912956
       }
     ]
+  },
+  {
+    "at": "2026-12-21T22:52:18.590Z",
+    "label": "AI treasury → Marcus: 0.2333 USDC, 0.014324172 SOL",
+    "from": "EWAyBxeCfJeTzSdyzGhyRX3SvnnUEbRZzZVpSTbQzzMx",
+    "sig": "5CPZjBK9ZcRf5yFutLEfcCQ8E657opmwYTbehJ3iuZYDjCBv7mVnpKHqGCn1WN2hQVnghPkqVNBBx2YFUptbvMS9",
+    "slot": 535659066,
+    "verified": true,
+    "checks": [
+      {
+        "owner": "3DwGMhBiG92tEBK41rJR8reExxvinbZjB4RAbqyWUrFF",
+        "usdcDelta": "233337",
+        "ok": true,
+        "lamportsDelta": 14324172
+      }
+    ]
+  },
+  {
+    "at": "2026-12-21T22:52:19.963Z",
+    "label": "AI treasury → Priya: 0 USDC, 0.014324172 SOL",
+    "from": "EWAyBxeCfJeTzSdyzGhyRX3SvnnUEbRZzZVpSTbQzzMx",
+    "sig": "24itTspW1HN7Y12oRCGjqWXMriSPKkP4XxGBgRxWmufniNxR75CvjQKu9Q9rjsxCjEBCiPC5qKYKTGNJHd6THeCV",
+    "slot": 535659072,
+    "verified": true,
+    "checks": [
+      {
+        "owner": "6tf8MbFM92TqEP3mfKVsx5tCfJJPX3BohDmJCc9AnXdM",
+        "usdcDelta": "0",
+        "ok": true,
+        "lamportsDelta": 14324172
+      }
+    ]
+  },
+  {
+    "at": "2026-12-21T22:52:21.466Z",
+    "label": "AI treasury → Leo: 0.6558 USDC, 0.014324172 SOL",
+    "from": "EWAyBxeCfJeTzSdyzGhyRX3SvnnUEbRZzZVpSTbQzzMx",
+    "sig": "24V95wWry4g4f8Lv6uK2jtNmqRoVkMcC5q5kB8b6fhTfyLATLeYUoTCZ9qpPbgpQYpMAyBprLjdEDoa5CGSK7fHf",
+    "slot": 535659078,
+    "verified": true,
+    "checks": [
+      {
+        "owner": "EQrS9s9KXgjdNxmAonngYePzvGKx5DKodbWNsvfa6wVC",
+        "usdcDelta": "655830",
+        "ok": true,
+        "lamportsDelta": 14324172
+      }
+    ]
   }
 ]
