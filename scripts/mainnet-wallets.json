@@ -1,0 +1,68 @@
+{
+  "at": "2026-12-21T14:18:42.205Z",
+  "cluster": "mainnet-beta",
+  "usdcMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "funded": false,
+  "wallets": [
+    {
+      "role": "deployment",
+      "address": "25eBahjsFx15pzqQAwk5NMrwYZunEXjvwPhqJ3aMBNvq",
+      "send": {
+        "sol": 3.7,
+        "usdc": 0
+      },
+      "balance": {
+        "sol": 0.1,
+        "usdc": 10
+      }
+    },
+    {
+      "role": "fee sponsor",
+      "address": "9JqEEUFFE8PjcEdjJ7mASfeTRenGV8XzAAHAJ1iBWptk",
+      "send": {
+        "sol": 0.25,
+        "usdc": 0
+      },
+      "balance": {
+        "sol": 0.3,
+        "usdc": 0
+      }
+    },
+    {
+      "role": "AI player 1",
+      "address": "2aMkRXn9zPtEcNkvUZDY6TS8AmX5oRtSoL18oJu9BjHC",
+      "send": {
+        "sol": 0.02,
+        "usdc": 1.5
+      },
+      "balance": {
+        "sol": 0,
+        "usdc": 0
+      }
+    },
+    {
+      "role": "AI player 2",
+      "address": "EPEDEWJQcpMvMpPPdgP5ApxH2oS6ydqwDSh7pB2uye1f",
+      "send": {
+        "sol": 0.02,
+        "usdc": 1.5
+      },
+      "balance": {
+        "sol": 0,
+        "usdc": 0
+      }
+    },
+    {
+      "role": "AI player 3",
+      "address": "3Dz3B3Vc6ySUY98bBPZW32JCYfwRKFddKB3RrZvxGQQi",
+      "send": {
+        "sol": 0.02,
+        "usdc": 1.5
+      },
+      "balance": {
+        "sol": 0,
+        "usdc": 0
+      }
+    }
+  ]
+}

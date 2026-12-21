@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-21T14:58:37.231Z",
+  "cluster": "mainnet-beta",
+  "admin": "25eBahjsFx15pzqQAwk5NMrwYZunEXjvwPhqJ3aMBNvq",
+  "txs": {
+    "chipMint": "5rqXkfK7MbmL1M2nEW7XKNJTr4Wmcg213xLpBL5JXgtg7mG9uQ89iG3ttuxodSFMEGB7FR3Hcpn4WPyiBJHeb6o6",
+    "esplVault": "3KF37SFtBB3yuHjymGVGnwDLJ8FsCHe1fzHy9AxWtaL4dZB7SYxdwAxYYwyGz9hnFnkvsCsy789sK85Rs95AHKc9",
+    "config": "5vK7dwLerZPQ4GYptvuQiNm8DGfMvhyuSYr16uRcgag8iVzVACZi1MeH1fGA78mDgLTiSBzK9vuPAcZZqyBryWgA",
+    "soarGame": "2vYBKRsjmsbZfK32hzhar7xdpMYBbrzz3JWFEiuAEq4jXa2hpR5Dhxs55mcHjYRTMahBQEuva2uD4zYMum9VMzAL",
+    "soarLeaderboard": "5qhG3BLDUjBa7S95KhKpugBNUDAHgutYA9LrjfdCocyGHx18QzqVwT226vkSpRwsmcvAQP84j5A7caVGaj7WbtzM"
+  },
+  "config": {
+    "address": "CTcXFPPPWHSJRrGGYV4hUVMR8cuYcM8i1KPzp6A9XZFb",
+    "admin": "25eBahjsFx15pzqQAwk5NMrwYZunEXjvwPhqJ3aMBNvq",
+    "tokenMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    "chipMint": "9TsJcEBW75c2aZAtYQuTYj6wjEVExRJoHeikwBUUjFki",
+    "buyIn": "500000",
+    "rakeBps": 300,
+    "rakeCap": "2000000",
+    "treasury": "25eBahjsFx15pzqQAwk5NMrwYZunEXjvwPhqJ3aMBNvq",
+    "validator": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo",
+    "paused": false
+  },
+  "checks": {
+    "configOk": true,
+    "chipMint": true,
+    "esplVault": true,
+    "soar": true
+  },
+  "solSpent": 0.0072553
+}

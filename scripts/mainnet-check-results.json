@@ -1,0 +1,506 @@
+{
+  "at": "2026-12-21T08:08:52.954Z",
+  "checks": [
+    {
+      "group": "base",
+      "name": "public mainnet RPC is mainnet",
+      "ok": true
+    },
+    {
+      "group": "endpoint",
+      "name": "https://rpc.magicblock.app/mainnet",
+      "ok": false,
+      "detail": {
+        "status": 403,
+        "text": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width"
+      }
+    },
+    {
+      "group": "endpoint",
+      "name": "https://router.magicblock.app",
+      "ok": true,
+      "detail": {
+        "identity": "MAS1Dt9qreoRMQ14YQuhg8UTZMMzDdKhmkZMECCzk57",
+        "fqdn": "https://as.magicblock.app/"
+      }
+    },
+    {
+      "group": "endpoint",
+      "name": "https://mainnet-tee.magicblock.app",
+      "ok": true,
+      "detail": {
+        "core": "2.1.3",
+        "solana-core": "4.2.2",
+        "feature-set": 565236538,
+        "git-commit": "v2.1.3"
+      }
+    },
+    {
+      "group": "endpoint",
+      "name": "https://mainnet-tee-as.magicblock.app",
+      "ok": true,
+      "detail": {
+        "core": "2.1.3",
+        "solana-core": "4.2.2",
+        "feature-set": 565236538,
+        "git-commit": "v2.1.3"
+      }
+    },
+    {
+      "group": "endpoint",
+      "name": "https://as.magicblock.app",
+      "ok": true,
+      "detail": {
+        "core": "2.1.3",
+        "solana-core": "4.2.2",
+        "feature-set": 565236538,
+        "git-commit": "v2.1.3"
+      }
+    },
+    {
+      "group": "endpoint",
+      "name": "https://eu.magicblock.app",
+      "ok": true,
+      "detail": {
+        "core": "2.1.3",
+        "solana-core": "4.2.2",
+        "feature-set": 565236538,
+        "git-commit": "v2.1.3"
+      }
+    },
+    {
+      "group": "endpoint",
+      "name": "https://us.magicblock.app",
+      "ok": true,
+      "detail": {
+        "core": "2.1.3",
+        "solana-core": "4.2.2",
+        "feature-set": 565236538,
+        "git-commit": "v2.1.3"
+      }
+    },
+    {
+      "group": "program",
+      "name": "Delegation DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+      "ok": true,
+      "detail": {
+        "executable": true
+      }
+    },
+    {
+      "group": "program",
+      "name": "Permission (PER) ACLseoPoyC3cBqoUtkbjZ4aDrkurZW86v19pXz2XQnp1",
+      "ok": true,
+      "detail": {
+        "executable": true
+      }
+    },
+    {
+      "group": "program",
+      "name": "Ephemeral SPL Token SPLxh1LVZzEkX99H6rqYizhytLWPZVV296zyYDPagv2",
+      "ok": true,
+      "detail": {
+        "executable": true
+      }
+    },
+    {
+      "group": "program",
+      "name": "Hydra Hydra17i1feui9deaxu6d1TzSQMRNHeBRkDR1Awy7zea",
+      "ok": true,
+      "detail": {
+        "executable": true
+      }
+    },
+    {
+      "group": "program",
+      "name": "VRF Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz",
+      "ok": true,
+      "detail": {
+        "executable": true
+      }
+    },
+    {
+      "group": "program",
+      "name": "Pricing oracle PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+      "ok": true,
+      "detail": {
+        "executable": true
+      }
+    },
+    {
+      "group": "program",
+      "name": "Session keys KeyspM2ssCJbqUhQ4k7sveSiY4WjnYsrXkC8oDbwde5",
+      "ok": true,
+      "detail": {
+        "executable": true
+      }
+    },
+    {
+      "group": "program",
+      "name": "SOAR SoarNNzwQHMwcfdkdLc6kvbkoMSxcHy89gTHrjhJYkk",
+      "ok": true,
+      "detail": {
+        "executable": true
+      }
+    },
+    {
+      "group": "program",
+      "name": "Squads v4 SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+      "ok": true,
+      "detail": {
+        "executable": true
+      }
+    },
+    {
+      "group": "program",
+      "name": "Market Hold'em HHWJR3BN8EHdDfPtbGg3SQjxtrWHnqBAfBArMegkiRCQ address is free (not yet deployed)",
+      "ok": true,
+      "detail": "free"
+    },
+    {
+      "group": "token",
+      "name": "USDC EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v is a 6-decimal mint",
+      "ok": true
+    },
+    {
+      "group": "vrf",
+      "name": "base VRF queue exists",
+      "ok": true,
+      "detail": {
+        "owner": "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz"
+      }
+    },
+    {
+      "group": "tee",
+      "name": "https://mainnet-tee.magicblock.app identity",
+      "ok": true,
+      "detail": {
+        "identity": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo"
+      }
+    },
+    {
+      "group": "tee",
+      "name": "https://mainnet-tee.magicblock.app ephemeral VRF queue",
+      "ok": true,
+      "detail": {
+        "owner": "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz"
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee.magicblock.app SOL ENYwebBThHzmzwPLAQvCucUTsjyfBSZdD9ViXksS4jPu",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 1
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee.magicblock.app BTC 71wtTRDY8Gxgw56bXFt2oc6qeAbTxzStdNiC425Z51sr",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 1
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee.magicblock.app ETH 5vaYr1hpv8yrSpu8w3K95x22byYxUJCCNCSYJtqVWPvG",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 1
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee.magicblock.app BONK 4WWpu2fva3uZjmZS95fezYFfoydmYi3PU7ApnqG9cYss",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 1
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee.magicblock.app WIF Cy6KSY9DCcJ5HiKL3H4ir6XiSC1PczCCJj7LEe9Y8A7x",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 1
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee.magicblock.app JUP G2kZYbT2e2qig54RH8FY6G5ihq1QsxTZsNVuAZMV7AW2",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 1
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee.magicblock.app JTO G27CrnbG37qfRH15eaXbPtNQ48VagMttoJQBarpRK5nc",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 1
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee.magicblock.app PYTH 8s2NFDX4KSoFPndkajFmWAjGhG7hhH1qnkLu4EMZqzHF",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 1
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee.magicblock.app RAY uXugBZDXUvFnBYF5Yizrf8TqfxsgnKBXWEEDZRC3ZtY",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 1
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee.magicblock.app POPCAT AuiyyRtjbTfrnoALr48n8yzXTNYN96Q2Rrh9bBirLHdc",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 1
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee.magicblock.app TRUMP C2UFtZHYkcNR6a1Z7chMd82UwYDZZN2SNVhSFoiksCKZ",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 1
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee.magicblock.app HYPE CxEkVoCUwSAprvAhdWRPH63JeioQVNDtyZYEMRXuLu6x",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 1
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee.magicblock.app SUI 5WLZBMYdJ9PyNLEVxUumz9XZ11446L6dEPHGkPGehJ2j",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 1
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee.magicblock.app DOGE Gi5NTTpv9bzBQTgjKyqczJPtSbH1ojebLFgRrP3JKZYZ",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 1
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee.magicblock.app PENGU 4guYu7di8tSfFgt7hWntxr2v4ZJLf6yp4X8Dq7ECEbqW",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 1
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee.magicblock.app RENDER HZFAA9ddj39Wicd1fY3TFy5fQSQvLy5867UVVLZg8CC4",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 1
+      }
+    },
+    {
+      "group": "tee",
+      "name": "https://mainnet-tee-as.magicblock.app identity",
+      "ok": true,
+      "detail": {
+        "identity": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo"
+      }
+    },
+    {
+      "group": "tee",
+      "name": "https://mainnet-tee-as.magicblock.app ephemeral VRF queue",
+      "ok": true,
+      "detail": {
+        "owner": "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz"
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee-as.magicblock.app SOL ENYwebBThHzmzwPLAQvCucUTsjyfBSZdD9ViXksS4jPu",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 0
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee-as.magicblock.app BTC 71wtTRDY8Gxgw56bXFt2oc6qeAbTxzStdNiC425Z51sr",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 0
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee-as.magicblock.app ETH 5vaYr1hpv8yrSpu8w3K95x22byYxUJCCNCSYJtqVWPvG",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 0
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee-as.magicblock.app BONK 4WWpu2fva3uZjmZS95fezYFfoydmYi3PU7ApnqG9cYss",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 0
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee-as.magicblock.app WIF Cy6KSY9DCcJ5HiKL3H4ir6XiSC1PczCCJj7LEe9Y8A7x",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 0
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee-as.magicblock.app JUP G2kZYbT2e2qig54RH8FY6G5ihq1QsxTZsNVuAZMV7AW2",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 0
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee-as.magicblock.app JTO G27CrnbG37qfRH15eaXbPtNQ48VagMttoJQBarpRK5nc",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 0
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee-as.magicblock.app PYTH 8s2NFDX4KSoFPndkajFmWAjGhG7hhH1qnkLu4EMZqzHF",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 0
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee-as.magicblock.app RAY uXugBZDXUvFnBYF5Yizrf8TqfxsgnKBXWEEDZRC3ZtY",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 0
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee-as.magicblock.app POPCAT AuiyyRtjbTfrnoALr48n8yzXTNYN96Q2Rrh9bBirLHdc",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 0
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee-as.magicblock.app TRUMP C2UFtZHYkcNR6a1Z7chMd82UwYDZZN2SNVhSFoiksCKZ",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 0
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee-as.magicblock.app HYPE CxEkVoCUwSAprvAhdWRPH63JeioQVNDtyZYEMRXuLu6x",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 0
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee-as.magicblock.app SUI 5WLZBMYdJ9PyNLEVxUumz9XZ11446L6dEPHGkPGehJ2j",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 0
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee-as.magicblock.app DOGE Gi5NTTpv9bzBQTgjKyqczJPtSbH1ojebLFgRrP3JKZYZ",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 0
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee-as.magicblock.app PENGU 4guYu7di8tSfFgt7hWntxr2v4ZJLf6yp4X8Dq7ECEbqW",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 0
+      }
+    },
+    {
+      "group": "feed",
+      "name": "mainnet-tee-as.magicblock.app RENDER HZFAA9ddj39Wicd1fY3TFy5fQSQvLy5867UVVLZg8CC4",
+      "ok": true,
+      "detail": {
+        "owner": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd",
+        "ageSeconds": 0
+      }
+    }
+  ],
+  "tee": {
+    "https://mainnet-tee.magicblock.app": {
+      "identity": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo"
+    },
+    "https://mainnet-tee-as.magicblock.app": {
+      "identity": "MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo"
+    }
+  },
+  "summary": {
+    "passed": 55,
+    "total": 56
+  }
+}

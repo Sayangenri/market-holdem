@@ -1,0 +1,29 @@
+[
+  {
+    "at": "2026-12-21T14:19:15.359Z",
+    "label": "deployment wallet → 3 AI players: 2 USDC + 0.025 SOL each",
+    "sig": "cmj1QVZG7ykUfhFB37tPLpbZMsk4AsyJk4ETWKGKvAbeXxwgtKQhvWevK1D17v5FBfDdWmEQhHGT5wDPmmTWBz8",
+    "explorer": "https://explorer.solana.com/tx/cmj1QVZG7ykUfhFB37tPLpbZMsk4AsyJk4ETWKGKvAbeXxwgtKQhvWevK1D17v5FBfDdWmEQhHGT5wDPmmTWBz8",
+    "deployer": {
+      "sol": 0.022731575,
+      "usdc": 4
+    },
+    "ais": [
+      {
+        "ai": "2aMkRXn9zPtEcNkvUZDY6TS8AmX5oRtSoL18oJu9BjHC",
+        "sol": 0.025,
+        "usdc": 2
+      },
+      {
+        "ai": "EPEDEWJQcpMvMpPPdgP5ApxH2oS6ydqwDSh7pB2uye1f",
+        "sol": 0.025,
+        "usdc": 2
+      },
+      {
+        "ai": "3Dz3B3Vc6ySUY98bBPZW32JCYfwRKFddKB3RrZvxGQQi",
+        "sol": 0.025,
+        "usdc": 2
+      }
+    ]
+  }
+]
