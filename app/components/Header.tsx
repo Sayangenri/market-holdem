@@ -1,4 +1,5 @@
 "use client";
+import { useSponsored } from "@/lib/sponsor";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
@@ -89,9 +90,9 @@ export function Header() {
       const sig = await player.client.base.requestAirdrop(player.pubkey, LAMPORTS_PER_SOL);
       await player.client.base.confirmTransaction(sig, "confirmed");
       refresh();
-      setMsg({ text: "1 devnet SOL added" });
+      setMsg({ text: "1 SOL added" });
     } catch (e: any) {
-      setMsg({ text: "The devnet faucet is busy. Try again in a minute, or use faucet.solana.com.", bad: true });
+      setMsg({ text: "The faucet is busy. Try again in a minute, or use faucet.solana.com.", bad: true });
     } finally {
       setDropping(false);
     }
@@ -102,7 +103,8 @@ export function Header() {
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
-  const lowSol = bal !== null && bal < 0.05 * LAMPORTS_PER_SOL;
+  const sponsored = useSponsored();
+  const lowSol = !sponsored && bal !== null && bal < 0.05 * LAMPORTS_PER_SOL;
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.05] bg-ink-950/75 backdrop-blur-xl">
@@ -111,11 +113,12 @@ export function Header() {
           <LogoMark size={32} className="drop-shadow-[0_6px_18px_rgba(166,240,140,0.35)]" />
           <span className="font-display font-semibold tracking-[-0.03em] text-ink-50 text-[17px] hidden sm:inline">market hold&apos;em</span>
         </Link>
-        <span className="chip text-[10px] uppercase tracking-[0.2em] text-ink-300 !py-0.5">devnet</span>
         <nav className="hidden md:flex items-center gap-1 ml-4 text-sm text-ink-300 rounded-full border border-white/[0.07] bg-white/[0.03] p-1">
           <Link href="/#play" className="rounded-full px-3.5 py-1.5 hover:text-ink-50 hover:bg-white/[0.06] transition-colors">Play</Link>
           <Link href="/#tables" className="rounded-full px-3.5 py-1.5 hover:text-ink-50 hover:bg-white/[0.06] transition-colors">Open tables</Link>
           <Link href="/#how" className="rounded-full px-3.5 py-1.5 hover:text-ink-50 hover:bg-white/[0.06] transition-colors">How it works</Link>
+          <Link href="/rules" className="rounded-full px-3.5 py-1.5 hover:text-ink-50 hover:bg-white/[0.06] transition-colors">Game rules</Link>
+          <Link href="/analytics" className="rounded-full px-3.5 py-1.5 hover:text-ink-50 hover:bg-white/[0.06] transition-colors">Analytics</Link>
         </nav>
         <div className="flex-1" />
         {msg && (
@@ -155,15 +158,15 @@ export function Header() {
                 </div>
                 <div className="grid grid-cols-2 gap-2 px-3 py-2">
                   <div className="rounded-2xl bg-white/[0.04] border border-white/[0.06] p-2.5">
-                    <div className="text-[10px] text-ink-400">devnet SOL · fees</div>
+                    <div className="text-[10px] text-ink-400">SOL · fees</div>
                     <div className={`num text-sm ${lowSol ? "text-down" : "text-ink-50"}`}>{bal === null ? "…" : (bal / LAMPORTS_PER_SOL).toFixed(3)}</div>
                   </div>
                   <div className="rounded-2xl p-2.5 text-white tile-lime">
-                    <div className="text-[10px] text-accent/80">devnet USDC · buy-ins</div>
+                    <div className="text-[10px] text-accent/80">USDC · buy-ins</div>
                     <div className="num text-sm font-semibold">{usdc === null ? "…" : formatUsdc(usdc)}</div>
                   </div>
                 </div>
-                <MenuItem onClick={airdrop} disabled={dropping}>{dropping ? "Requesting devnet SOL…" : "Get 1 devnet SOL (free)"}</MenuItem>
+                <MenuItem onClick={airdrop} disabled={dropping}>{dropping ? "Requesting SOL…" : "Get 1 SOL (free)"}</MenuItem>
                 <MenuItem onClick={copy}>{copied ? "Copied ✓" : "Copy address"}</MenuItem>
                 <MenuItem href={explorerAddr(player.pubkey)}>View on Solana Explorer ↗</MenuItem>
                 <MenuItem onClick={() => (setMenu(false), open())}>Switch wallet</MenuItem>
@@ -181,9 +184,9 @@ export function Header() {
       </div>
       {player && lowSol && (
         <div className="border-t border-down/30 bg-down/10 text-center text-xs text-ink-100 py-1.5 px-4">
-          You need a little devnet SOL for network fees.{" "}
+          You need a little SOL for network fees.{" "}
           <button onClick={airdrop} disabled={dropping} className="underline text-ink-50">
-            {dropping ? "Requesting…" : "Get 1 free devnet SOL"}
+            {dropping ? "Requesting…" : "Get 1 free SOL"}
           </button>
         </div>
       )}
