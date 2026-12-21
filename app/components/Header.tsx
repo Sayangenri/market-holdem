@@ -104,7 +104,8 @@ export function Header() {
     setTimeout(() => setCopied(false), 1500);
   };
   const sponsored = useSponsored();
-  const lowSol = !sponsored && bal !== null && bal < 0.05 * LAMPORTS_PER_SOL;
+  // starting a game needs ~0.07 SOL when fees are not sponsored (dealer 0.05 + rent and fees)
+  const lowSol = !sponsored && bal !== null && bal < 0.08 * LAMPORTS_PER_SOL;
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.05] bg-ink-950/75 backdrop-blur-xl">
@@ -182,6 +183,15 @@ export function Header() {
           </button>
         )}
       </div>
+      <nav aria-label="Sections" className="md:hidden border-t border-white/[0.05] overflow-x-auto">
+        <div className="flex items-center gap-1 px-3 py-1.5 text-[13px] text-ink-300 w-max">
+          {[["/#play", "Play"], ["/#tables", "Open tables"], ["/#how", "How it works"], ["/rules", "Rules"], ["/analytics", "Analytics"]].map(([href, label]) => (
+            <Link key={href} href={href} className="rounded-full px-3 py-1 hover:text-ink-50 hover:bg-white/[0.06] whitespace-nowrap">
+              {label}
+            </Link>
+          ))}
+        </div>
+      </nav>
       {player && lowSol && (
         <div className="border-t border-down/30 bg-down/10 text-center text-xs text-ink-100 py-1.5 px-4">
           You need a little SOL for network fees.{" "}

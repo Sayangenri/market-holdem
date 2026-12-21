@@ -86,7 +86,8 @@ export function Lobby() {
   const amount = kind === "usdc" ? DEFAULT_USDC_BUY_IN : DEMO_BUY_IN;
   const withBots = botsAllowed(kind);
   const vsBotsCost = botFund(amount, kind) * 3 + DEALER_FUND;
-  const solNeeded = (withBots ? vsBotsCost : 0) + 0.02 * LAMPORTS_PER_SOL;
+  // creating any table funds its dealer key; practice tables also fund 3 bots. +0.02 covers rent and fees.
+  const solNeeded = (withBots ? vsBotsCost : DEALER_FUND) + 0.02 * LAMPORTS_PER_SOL;
   const sponsored = useSponsored();
   const solOk = sponsored || (bal !== null && bal >= solNeeded);
   const usdcOk = kind !== "usdc" || (usdc !== null && usdc >= amount);
@@ -319,7 +320,7 @@ export function Lobby() {
 function friendly(e: any) {
   const m = `${e?.message ?? e} ${(e?.logs ?? []).join(" ")}`;
   if (/reject|denied|cancel/i.test(m)) return "You declined the request in your wallet.";
-  if (/insufficient lamports|insufficient funds|0x1\b/i.test(m)) return "Not enough SOL. Use “Get 1 free” above, then try again.";
+  if (/insufficient lamports|insufficient funds|0x1\b/i.test(m)) return "Not enough SOL for network fees. Use “Get 1 free SOL” at the top of the page, then try again.";
   if (/Paused/.test(m)) return "New games are paused right now.";
   if (/TableFull/.test(m)) return "That table just filled up. Pick another or start your own.";
   if (/AlreadySeated/.test(m)) return "You're already at that table.";
