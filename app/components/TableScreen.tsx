@@ -168,7 +168,21 @@ export function TableScreen({ id }: { id: string }) {
   const activity = useActivity(table, nameOf);
 
   if (tableId === null) return <Center>Bad table id.</Center>;
-  if (!table) return <Center>{missing ? "Table not found." : "Loading table…"}</Center>;
+  if (!table)
+    return (
+      <Center>
+        {missing ? (
+          <>
+            <span>Table not found. It may have been closed, or the link is wrong.</span>
+            <Link href="/#tables" className="btn-primary inline-block rounded-full px-7 py-3 text-sm">
+              back to the lobby
+            </Link>
+          </>
+        ) : (
+          "Loading table…"
+        )}
+      </Center>
+    );
 
   const slotNow = clock.now();
   const msPerSlot = clock.msPerSlot();

@@ -9,7 +9,7 @@ const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://market-holdem.vercel.app"),
+  metadataBase: new URL("https://www.marketholdem.xyz"),
   title: "Market Hold'em — poker where the cards are tokens",
   description:
     "Fixed-limit poker on MagicBlock: hands dealt by VRF, hidden in a private rollup, scored by the live market.",
