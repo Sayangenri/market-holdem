@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://market-holdem.vercel.app"),
   title: "Market Hold'em — poker where the cards are tokens",
   description:
-    "Fixed-limit poker on MagicBlock: hands dealt by VRF, hidden in a private rollup, scored by the live market. Devnet only.",
+    "Fixed-limit poker on MagicBlock: hands dealt by VRF, hidden in a private rollup, scored by the live market.",
   applicationName: "Market Hold'em",
 };
 

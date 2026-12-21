@@ -52,7 +52,7 @@ export function Showdown({
         </div>
         {payoutSig ? (
           <a href={explorerTx(payoutSig)} target="_blank" rel="noreferrer" className="chip chip-brand text-xs !py-2 !px-4">
-            {table.kind === "usdc" ? "Settlement on Solana devnet ↗" : "Payout on Solana devnet ↗"}
+            {table.kind === "usdc" ? "Settlement on Solana ↗" : "Payout on Solana ↗"}
           </a>
         ) : table.kind === "sol" ? (
           <span className="text-xs text-ink-400">waiting for the payout action…</span>

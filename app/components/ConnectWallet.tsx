@@ -104,7 +104,6 @@ function ConnectSheet({ onClose, walletError }: { onClose(): void; walletError: 
           <div>
             <LogoMark size={36} className="mb-3" />
             <h2 className="text-2xl font-semibold text-ink-50">connect a <span className="text-grad">wallet</span></h2>
-            <p className="text-xs text-ink-300 mt-1">Market Hold&apos;em runs on Solana devnet. Nothing here uses real money.</p>
           </div>
           <button onClick={onClose} className="btn-ghost rounded-full w-8 h-8 grid place-items-center text-ink-300" aria-label="Close">
             ✕
@@ -170,7 +169,7 @@ function ConnectSheet({ onClose, walletError }: { onClose(): void; walletError: 
         <div className="mt-5 rounded-3xl p-4 text-white relative overflow-hidden tile-lime">
           <div className="font-display text-base font-semibold text-ink-50">Just want to try it?</div>
           <p className="text-xs text-ink-300 mt-1 leading-relaxed">
-            Play instantly with a test wallet kept in this browser. No install, no popups. Fine for devnet; don&apos;t keep anything valuable in it.
+            Play instantly with a test wallet kept in this browser. No install, no popups. Don&apos;t keep anything valuable in it.
           </p>
           <button
             onClick={() => {
@@ -183,9 +182,6 @@ function ConnectSheet({ onClose, walletError }: { onClose(): void; walletError: 
           </button>
         </div>
 
-        <p className="text-[11px] text-ink-400 mt-4 leading-relaxed">
-          Tip: wallets often hide devnet balances unless you turn on their testnet or developer setting. The game works either way.
-        </p>
       </div>
     </div>
   );

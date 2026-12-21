@@ -41,6 +41,12 @@ html,
 body {
   background: var(--color-ink-950);
   color: var(--color-ink-100);
+  /* no rubber-band bounce past the top/bottom of the page (it showed a bare strip above the header) */
+  overscroll-behavior-y: none;
+}
+html {
+  /* what a browser that still bounces shows above the page: the same tint as the top glow */
+  background: #0b1510;
 }
 
 body {
