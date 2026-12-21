@@ -92,6 +92,9 @@ pub mod market_holdem {
 
     /// Create a table; the host takes seat 0 and deposits the buy-in into the vault.
     pub fn create_table(mut ctx: Context<CreateTable>, table_id: u64, buy_in: u64, market_secs: u32) -> Result<()> {
+        if cfg!(feature = "mainnet") {
+            return err!(HoldemError::SolTablesDisabled);
+        }
         require!((MIN_BUY_IN..=MAX_BUY_IN).contains(&buy_in), HoldemError::BadBuyIn);
         let a = &mut ctx.accounts;
         init_table(

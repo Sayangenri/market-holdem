@@ -96,4 +96,6 @@ pub enum HoldemError {
     NotPaid,
     #[msg("Already claimed")]
     AlreadyClaimed,
+    #[msg("Plain SOL tables are a devnet test mode and are disabled in the mainnet build; use a USDC table")]
+    SolTablesDisabled,
 }

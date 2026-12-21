@@ -4406,6 +4406,11 @@ export const IDL = {
       "code": 6046,
       "name": "AlreadyClaimed",
       "msg": "Already claimed"
+    },
+    {
+      "code": 6047,
+      "name": "SolTablesDisabled",
+      "msg": "Plain SOL tables are a devnet test mode and are disabled in the mainnet build; use a USDC table"
     }
   ],
   "types": [

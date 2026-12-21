@@ -4411,6 +4411,11 @@ export type MarketHoldem = {
       "code": 6046,
       "name": "alreadyClaimed",
       "msg": "Already claimed"
+    },
+    {
+      "code": 6047,
+      "name": "solTablesDisabled",
+      "msg": "Plain SOL tables are a devnet test mode and are disabled in the mainnet build; use a USDC table"
     }
   ],
   "types": [
