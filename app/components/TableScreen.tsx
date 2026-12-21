@@ -517,7 +517,12 @@ export function TableScreen({ id }: { id: string }) {
                     </div>
                   ))}
                 </div>
-                {record!.rake > 0n && <div className="text-[11px] text-ink-400 mt-2">Commission: {formatUsdc(record!.rake)} USDC</div>}
+                {record!.rake > 0n && (
+                  <div className="text-[11px] text-ink-400 mt-2">
+                    House fee ({record!.rakeBps / 100}% of the pot, from the winner&apos;s share): {formatUsdc(record!.rake)} USDC ·{" "}
+                    {record!.claimed & (1 << 4) ? "collected to the treasury" : "collected with the first claim"}
+                  </div>
+                )}
                 {claimSig && (
                   <a href={explorerTx(claimSig)} target="_blank" className="inline-flex mt-4 chip chip-brand text-xs">
                     your claim transaction ↗

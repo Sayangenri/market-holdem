@@ -176,7 +176,7 @@ export function Lobby() {
               <div className="mt-4 rounded-2xl p-4 text-xs text-ink-100 leading-relaxed tile-lime">
                 Your <span className="num text-ink-50">{formatUsdc(amount)} USDC</span> stays in the table&apos;s escrow and becomes{" "}
                 <span className="num text-ink-50">24 chips</span> (1 chip = {formatUsdc(amount / 24n)} USDC). After the hand, claim what you didn&apos;t
-                bet, plus the pot if you won. Commission <span className="num text-ink-50">{config ? `${(config.rakeBps / 100).toFixed(0)}%` : "…"}</span>.
+                bet, plus the pot if you won. House fee <span className="num text-ink-50">{config ? `${(config.rakeBps / 100).toFixed(0)}%` : "…"}</span> of the pot, taken from the winner&apos;s share.
               </div>
             )}
 

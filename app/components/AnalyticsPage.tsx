@@ -8,6 +8,8 @@ import { fmtPct, short } from "@/lib/format";
 
 const usd = (n: number, d = 2) => `$${n.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d })}`;
 const int = (n: number) => n.toLocaleString();
+/** Fees on 0.5 USDC tables are fractions of a cent: show 4 decimals below $1. */
+const fine = (n: number) => (n > 0 && n < 1 ? `$${n.toFixed(4)}` : usd(n));
 const explorer = (kind: "address", a: string) => `https://explorer.solana.com/${kind}/${a}?cluster=devnet`;
 
 function Tile({ label, value, sub, big }: { label: string; value: string; sub?: string; big?: boolean }) {
@@ -73,6 +75,95 @@ const STATUS_TONE: Record<string, string> = {
   "Not started": "text-ink-400 border-white/10",
   Stuck: "text-down border-down/30",
 };
+
+function RevenueSection({ r, byDay }: { r: NonNullable<Analytics["revenue"]>; byDay: NonNullable<Analytics["byDay"]> }) {
+  return (
+    <section id="revenue" className="mt-3 surface-glow relative rounded-3xl p-5 sm:p-6 min-w-0 ring-1 ring-accent/40 shadow-[0_0_60px_-20px] shadow-accent/40">
+      <header className="relative flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div className="flex items-center gap-3">
+          <span className="w-9 h-9 rounded-xl bg-accent/15 border border-accent/40 grid place-items-center text-accent text-lg">$</span>
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="font-display text-lg font-semibold text-ink-50">House revenue</h2>
+              <span className="rounded-full bg-accent/15 border border-accent/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
+                {r.feeBps / 100}% fee · live
+              </span>
+            </div>
+            <div className="text-xs text-ink-400 mt-0.5">Taken from each USDC pot only, never from chips a player didn&apos;t bet. Practice games are free.</div>
+          </div>
+        </div>
+      </header>
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-5">
+        <div className="min-w-0">
+          <div className="text-xs text-ink-300">Earned so far</div>
+          <div className="num font-semibold text-5xl text-grad mt-1">{fine(r.total)}</div>
+          <div className="text-xs text-ink-400 mt-1">
+            from {int(r.feeGames)} paid-out game{r.feeGames === 1 ? "" : "s"} · {fine(r.potsTaxed)} in pots
+          </div>
+          <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
+            {[
+              ["Collected to treasury", fine(r.collected)],
+              ["Waiting to be collected", fine(r.pending)],
+              ["Average per game", fine(r.perGame)],
+              ["Treasury USDC balance", r.treasuryBalance === null ? "—" : fine(r.treasuryBalance)],
+            ].map(([k, v]) => (
+              <div key={k} className="rounded-2xl bg-white/[0.03] border border-white/[0.06] p-3">
+                <dt className="text-[11px] text-ink-400">{k}</dt>
+                <dd className="num text-lg text-ink-50 mt-0.5">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          {r.treasury && (
+            <p className="mt-3 text-xs text-ink-400">
+              Treasury{" "}
+              <a href={explorer("address", r.treasury)} target="_blank" rel="noreferrer" className="num text-accent hover:underline">
+                {short(r.treasury, 4)} ↗
+              </a>{" "}
+              is the 2-of-3 multisig vault, so no single key can move the revenue.
+            </p>
+          )}
+        </div>
+        <div className="min-w-0 space-y-5">
+          <div>
+            <div className="text-xs text-ink-400 mb-2">Revenue by day · last 14 days</div>
+            <Bars rows={byDay} value={(x) => x.revenue} fmt={fine} empty="No fees in the last 14 days." />
+          </div>
+          {r.recent.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm min-w-[420px]">
+                <thead>
+                  <tr className="text-left text-xs text-ink-400">
+                    <th className="py-1.5 pr-3 font-normal">Table</th>
+                    <th className="py-1.5 pr-3 font-normal">Pot</th>
+                    <th className="py-1.5 pr-3 font-normal">Fee</th>
+                    <th className="py-1.5 font-normal">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {r.recent.map((g) => (
+                    <tr key={g.address} className="border-t border-white/[0.06]">
+                      <td className="py-2 pr-3">
+                        <a href={explorer("address", g.address)} target="_blank" rel="noreferrer" className="num text-ink-50 hover:text-accent">
+                          #{g.id.slice(-6)}
+                        </a>
+                        <span className="text-[11px] text-ink-400 ml-2">
+                          {g.at ? new Date(g.at * 1000).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : ""}
+                        </span>
+                      </td>
+                      <td className="py-2 pr-3 num text-ink-100">{fine(g.pot)}</td>
+                      <td className="py-2 pr-3 num text-up">{fine(g.fee)}</td>
+                      <td className="py-2 text-xs">{g.collected ? <span className="text-up">✓ in treasury</span> : <span className="text-ink-300">in escrow</span>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function AnalyticsPage() {
   const router = useRouter();
@@ -162,7 +253,9 @@ export function AnalyticsPage() {
                 <Tile big label="USDC volume" value={usd(data.money.volume)} sub={`buy-ins in ${data.games!.usdc} paid-out USDC games · devnet test USDC`} />
               </div>
               <Tile label="Paid to winners" value={usd(data.money.paidToWinners)} sub="pots won, after fees" />
-              <Tile label="House revenue" value={usd(data.money.revenue)} sub={`${data.money.feeBps / 100}% fee on pots`} />
+              <a href="#revenue" className="grid rounded-3xl ring-1 ring-accent/40 hover:ring-accent transition">
+                <Tile label="House revenue ↓" value={fine(data.money.revenue)} sub={`${data.money.feeBps / 100}% fee on USDC pots · see breakdown`} />
+              </a>
               <Tile label="Games played" value={int(data.games!.usdc + data.games!.practice + data.games!.sol)} sub={`${data.games!.usdc} USDC · ${data.games!.practice} practice${data.games!.sol ? ` · ${data.games!.sol} SOL test` : ""}`} />
               <Tile label="Players" value={int(data.players!.total)} sub={`${data.players!.returning} came back · ${data.players!.thisWeek} this week`} />
               <Tile label="Average pot" value={usd(data.money.averagePot)} sub={`biggest ${usd(data.money.biggestPot)}`} />
@@ -174,6 +267,8 @@ export function AnalyticsPage() {
               <Tile label="Open now" value={int(data.now!.open)} sub="tables waiting for players" />
               <Tile label="Refunded" value={usd(data.money.refunded)} sub={`${data.games!.voided} stuck games voided, full buy-ins back`} />
             </div>
+
+            {data.revenue && <RevenueSection r={data.revenue} byDay={data.byDay!} />}
 
             <div className="mt-3 grid lg:grid-cols-2 gap-3">
               <Card title="USDC volume by day" right={<span className="text-xs text-ink-400">last 14 days</span>}>

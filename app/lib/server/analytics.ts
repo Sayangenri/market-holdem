@@ -47,11 +47,25 @@ export interface Analytics {
     averagePot: number;
     biggestPot: number;
   };
+  /** The house fee on USDC pots: what the program took (TokenPayout.rake), and what reached the treasury. */
+  revenue?: {
+    feeBps: number;
+    total: number;
+    collected: number;
+    pending: number;
+    feeGames: number;
+    perGame: number;
+    potsTaxed: number;
+    treasury: string | null;
+    treasuryBalance: number | null;
+    sinceFee: { games: number; volume: number };
+    recent: { id: string; address: string; at: number; pot: number; fee: number; collected: boolean }[];
+  };
   games?: { usdc: number; practice: number; sol: number; voided: number };
   players?: { total: number; returning: number; thisWeek: number };
   now?: { live: number; open: number; stuck: number };
   outcomes?: { label: string; count: number }[];
-  byDay?: { day: string; volume: number; usdc: number; practice: number }[];
+  byDay?: { day: string; volume: number; usdc: number; practice: number; revenue: number }[];
   tokens?: { symbol: string; hands: number; avgChangePct: number | null }[];
   magicblock?: { moves: number; crankTicks: number; vrfDeals: number; erGames: number };
   leaderboard?: { wallet: string; games: number; wins: number; net: number }[];
@@ -159,6 +173,33 @@ async function devnet(): Promise<Analytics> {
   for (const p of payouts.filter((p) => p.settled)) {
     p.amounts.forEach((a, i) => (bit(p.claimed, i) ? (claimed += usdc(a)) : (unclaimed += usdc(a))));
   }
+  // ---- house revenue: the fee each paid-out pot carried, and whether it was collected (claimed bit 4)
+  const tableAt = new Map<string, number>([...baseTables, ...delegated].map((t) => [t.address.toBase58(), t.createdAt]));
+  const feePayouts = playedPayouts.filter((p) => p.paid && p.rake > 0n);
+  const collectedFee = feePayouts.filter((p) => bit(p.claimed, 4)).reduce((s, p) => s + usdc(p.rake), 0);
+  const withFee = playedPayouts.filter((p) => p.rakeBps > 0);
+  const hasTreasury = !cfg.treasury.equals(PublicKey.default);
+  const treasuryBalance = hasTreasury ? await c.usdcBalance(cfg.treasury).then(usdc).catch(() => null) : null;
+  const revenueBlock = {
+    feeBps: cfg.rakeBps,
+    total: revenue,
+    collected: collectedFee,
+    pending: revenue - collectedFee,
+    feeGames: feePayouts.length,
+    perGame: feePayouts.length ? revenue / feePayouts.length : 0,
+    potsTaxed: feePayouts.reduce((s, p) => s + usdc(p.pot), 0),
+    treasury: hasTreasury ? cfg.treasury.toBase58() : null,
+    treasuryBalance,
+    sinceFee: { games: withFee.length, volume: withFee.reduce((s, p) => s + usdc(p.buyIn) * p.seats.filter((k) => !k.equals(PublicKey.default)).length, 0) },
+    recent: feePayouts
+      .map((p) => {
+        const addr = p.table.toBase58();
+        const t = [...baseTables, ...delegated].find((x) => x.address.equals(p.table));
+        return { id: t ? t.tableId.toString() : addr, address: addr, at: tableAt.get(addr) ?? 0, pot: usdc(p.pot), fee: usdc(p.rake), collected: bit(p.claimed, 4) };
+      })
+      .sort((a, b) => b.at - a.at)
+      .slice(0, 8),
+  };
   const refunded = payouts.filter((p) => p.settled && p.voided).reduce((s, p) => s + p.amounts.reduce((a, b) => a + usdc(b), 0), 0);
 
   // ---- players: every USDC seat and every practice host (practice bots are throwaway keys)
@@ -178,7 +219,11 @@ async function devnet(): Promise<Analytics> {
 
   // ---- by day (last 14 days, UTC)
   const days = Array.from({ length: DAY_COUNT }, (_, i) => day(now - (DAY_COUNT - 1 - i) * 86_400));
-  const byDay = days.map((d) => ({ day: d, volume: 0, usdc: 0, practice: 0 }));
+  const byDay = days.map((d) => ({ day: d, volume: 0, usdc: 0, practice: 0, revenue: 0 }));
+  for (const p of feePayouts) {
+    const row = byDay.find((r) => r.day === day(tableAt.get(p.table.toBase58()) ?? 0));
+    if (row) row.revenue += usdc(p.rake);
+  }
   for (const t of played) {
     const row = byDay.find((r) => r.day === day(t.createdAt));
     if (!row) continue;
@@ -269,6 +314,7 @@ async function devnet(): Promise<Analytics> {
       averagePot: pots.length ? pots.reduce((a, b) => a + b, 0) / pots.length : 0,
       biggestPot: pots.length ? Math.max(...pots) : 0,
     },
+    revenue: revenueBlock,
     games: {
       usdc: played.filter((t) => t.kind === "usdc").length,
       practice: played.filter((t) => t.kind === "demo").length,

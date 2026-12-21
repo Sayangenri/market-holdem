@@ -1,5 +1,5 @@
 // Game rules. Every number here comes from the program (programs/market_holdem/src: betting.rs,
-// scoring.rs, state.rs, lib.rs `open_betting`) or the live config (house fee 0%): keep them in step.
+// scoring.rs, state.rs, lib.rs `open_betting`) or the live config (house fee 3% = rake_bps 300, USDC tables only): keep them in step.
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { TOKENS } from "@market-holdem/sdk";
@@ -113,7 +113,7 @@ export function Rules() {
               <Stat v="3" k="betting rounds" />
               <Stat v="30s" k="to make each move" />
               <Stat v="24u" k="buy-in, in units" />
-              <Stat v="0%" k="house fee" />
+              <Stat v="3%" k="house fee, USDC pots" />
             </div>
             <p>
               You&apos;re dealt three crypto tokens instead of playing cards. You bet over three rounds, then the market moves. The player whose tokens rose the
@@ -281,7 +281,7 @@ export function Rules() {
                 folded or not.
               </li>
               <li>
-                <span className="text-ink-50 font-medium">The winner</span> (or the tied winners) also gets the whole pot. The house fee is 0%.
+                <span className="text-ink-50 font-medium">The winner</span> (or the tied winners) also gets the whole pot. On USDC tables the house keeps 3% of the pot (never of the chips you didn&apos;t bet); practice games have no fee.
               </li>
             </ul>
             <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">
@@ -299,7 +299,7 @@ export function Rules() {
                   </thead>
                   <tbody className="text-ink-100">
                     {[
-                      ["You (winner)", "9u", "15u + 30u pot", "45u", "≈ 0.9375 USDC", true],
+                      ["You (winner)", "9u", "15u + 30u pot", "45u", "≈ 0.9187 USDC", true],
                       ["Player 2", "9u", "15u", "15u", "≈ 0.3125 USDC", false],
                       ["Player 3", "9u", "15u", "15u", "≈ 0.3125 USDC", false],
                       ["Player 4 (folded)", "3u", "21u", "21u", "≈ 0.4375 USDC", false],
@@ -316,7 +316,7 @@ export function Rules() {
                 </table>
               </div>
               <div className="text-xs text-ink-400 mt-2">
-                Pot = 9 + 9 + 9 + 3 = 30u. All four buy-ins (96u = 2 USDC) are paid back out in full: 45 + 15 + 15 + 21 = 96u.
+                Pot = 9 + 9 + 9 + 3 = 30u ≈ 0.625 USDC. Chips paid out: 45 + 15 + 15 + 21 = 96u, all four buy-ins. In USDC the house fee is 3% of the pot, ≈ 0.0187 USDC, and it comes out of the winner&apos;s payout only: ≈ 0.9375 − 0.0187 = 0.9187 USDC.
               </div>
             </div>
           </Section>
