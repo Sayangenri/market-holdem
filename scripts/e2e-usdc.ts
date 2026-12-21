@@ -145,6 +145,14 @@ async function claimAll(tableId: bigint, seats: MarketHoldemClient[]) {
   return sigs;
 }
 
+/** The house fee the program must take: bps of the pot, at most the cap. */
+const feeOf = (pot: bigint) => {
+  const cfg = results.config as any;
+  const r = (pot * BigInt(cfg.rakeBps)) / 10_000n;
+  return r < BigInt(cfg.rakeCap) ? r : BigInt(cfg.rakeCap);
+};
+let treasuryPrev = 0n;
+
 /** USDC in each wallet moved by exactly −buy-in + amount; record and escrow agree. */
 async function reconcile(label: string, tableId: bigint, before: bigint[], rec: TokenPayoutState) {
   const after = await balances();
@@ -160,6 +168,14 @@ async function reconcile(label: string, tableId: bigint, before: bigint[], rec: 
     escrow: escrow.toString(),
     sum: rec.amounts.reduce((a, b) => a + b, 0n).toString(),
   });
+  const fresh = (await dealer.fetchPayout(tablePda(tableId)))!;
+  const tNow = await usdcOf((results.config as any).treasury);
+  check(`${label}: house fee = ${(results.config as any).rakeBps / 100}% of the pot, collected to the treasury`, rec.rake === feeOf(rec.pot) && tNow - treasuryPrev === rec.rake && (fresh.claimed & 16) !== 0, {
+    pot: formatUsdc(rec.pot),
+    fee: formatUsdc(rec.rake),
+    treasuryDelta: formatUsdc(tNow - treasuryPrev),
+  });
+  treasuryPrev = tNow;
   const stackChips = rec.chips.map((x) => x / rec.chipUnit);
   check(`${label}: CHIP stacks add up to 96`, stackChips.reduce((a, b) => a + b, 0n) === 96n, stackChips.map(String));
   return { deltas, after };
@@ -168,14 +184,18 @@ async function reconcile(label: string, tableId: bigint, before: bigint[], rec: 
 async function setup() {
   const cfg = await dealer.fetchConfig(true);
   results.config = cfg;
-  check("config: devnet USDC, CHIP, 0.5 USDC entry, 0% commission, TEE validator", cfg.rakeBps === 0 && cfg.minTokenBuyIn === 500_000n && cfg.maxTokenBuyIn === 500_000n, {
+  const wantBps = Number(process.env.FEE_BPS ?? 300);
+  check(`config: devnet USDC, CHIP, 0.5 USDC entry, ${wantBps / 100}% house fee to the multisig vault, TEE validator`, cfg.rakeBps === wantBps && cfg.treasury.equals(cfg.admin) && cfg.minTokenBuyIn === 500_000n && cfg.maxTokenBuyIn === 500_000n, {
+    rakeBps: cfg.rakeBps,
+    treasury: cfg.treasury,
     tokenMint: cfg.tokenMint,
     chipMint: cfg.chipMint,
     validator: cfg.validator,
   });
+  treasuryPrev = await usdcOf(cfg.treasury);
   await fund(dealer.base, funder, keys.map((k) => k.publicKey), 0.15 * LAMPORTS_PER_SOL);
   // 1.6 devnet USDC per player covers three games and the cancel test
-  const target = 1_600_000n;
+  const target = BigInt(process.env.E2E_USDC_TARGET ?? 1_600_000); // base units; 1_500_000 still covers 3 games (two max losses leave 0.625)
   const mine = await usdcOf(funder.publicKey);
   const need = (await balances()).map((b) => (b < target ? target - b : 0n));
   const total = need.reduce((a, b) => a + b, 0n);
@@ -243,7 +263,7 @@ async function gameFoldAfterBet() {
     { contrib: String(rec.totalContrib[bettor] / u), usdc: formatUsdc(rec.amounts[bettor]), chips: String(rec.chips[bettor] / rec.chipUnit) },
   );
   const w = [0, 1, 2, 3].filter((s) => rec.winners & (1 << s));
-  check("game 1: the winner gets the whole pot (0% commission)", w.length === 1 && rec.amounts[w[0]] === rec.buyIn - rec.totalContrib[w[0]] + rec.pot && rec.rake === 0n, {
+  check("game 1: the winner gets the pot minus the house fee; nobody else pays it", w.length === 1 && rec.amounts[w[0]] === rec.buyIn - rec.totalContrib[w[0]] + rec.pot - feeOf(rec.pot) && rec.rake === feeOf(rec.pot), {
     winner: names[w[0]],
     pot: String(rec.pot / u),
     usdc: formatUsdc(rec.amounts[w[0]]),
@@ -310,7 +330,7 @@ async function gameBots(n: number, styles: (keyof typeof STYLES | null)[], skip:
   const w = [0, 1, 2, 3].filter((s) => rec.winners & (1 << s));
   const live = [0, 1, 2, 3].filter((s) => !(t!.folded & (1 << s)));
   const expectWin = rec.voided ? [] : w.map((s) => rec.amounts[s] - (rec.buyIn - rec.totalContrib[s]));
-  check(`game ${n}: winners share the whole pot, losers get their unused balance`, rec.voided || (expectWin.reduce((a, b) => a + b, 0n) === rec.pot && [0, 1, 2, 3].every((s) => w.includes(s) || rec.amounts[s] === rec.buyIn - rec.totalContrib[s])), {
+  check(`game ${n}: winners share the pot minus the house fee, losers get their unused balance`, rec.voided || (expectWin.reduce((a, b) => a + b, 0n) === rec.pot - rec.rake && [0, 1, 2, 3].every((s) => w.includes(s) || rec.amounts[s] === rec.buyIn - rec.totalContrib[s])), {
     winners: w.map((s) => names[s]),
     pot: String(rec.pot / u),
     contrib: rec.totalContrib.map((c) => String(c / u)),
