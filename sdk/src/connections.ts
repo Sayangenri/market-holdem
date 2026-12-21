@@ -6,7 +6,7 @@
 import { Connection, Keypair, PublicKey, Transaction, VersionedTransaction } from "@solana/web3.js";
 import { ConnectionMagicRouter, getAuthToken } from "@magicblock-labs/ephemeral-rollups-sdk";
 import nacl from "tweetnacl";
-import { DEVNET } from "./constants";
+import { endpointsFor } from "./constants";
 
 /** What the SDK needs from a wallet (wallet-adapter wallets and Keypairs both fit). */
 export interface WalletSigner {
@@ -43,7 +43,7 @@ export interface Endpoints {
   teeValidator: PublicKey;
 }
 
-export const defaultEndpoints = (): Endpoints => ({ ...DEVNET });
+export const defaultEndpoints = (): Endpoints => endpointsFor();
 
 const wsUrl = (http: string) => http.replace(/^http/, "ws");
 
@@ -103,7 +103,8 @@ export class TeeAuth {
 
 export function makeConnections(ep: Endpoints) {
   return {
-    base: new Connection(ep.baseRpc, "confirmed"),
+    // scripts behind a local RPC relay name the real websocket separately (MARKET_HOLDEM_BASE_WS)
+    base: new Connection(ep.baseRpc, { commitment: "confirmed", wsEndpoint: (typeof process !== "undefined" && process.env?.MARKET_HOLDEM_BASE_WS) || undefined }),
     router: new ConnectionMagicRouter(ep.routerRpc, { commitment: "confirmed", wsEndpoint: wsUrl(ep.routerRpc) }),
     tee: new TeeAuth(ep.teeRpc),
   };

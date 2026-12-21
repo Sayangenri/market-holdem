@@ -15,6 +15,44 @@ export const DEVNET = {
   teeValidator: new PublicKey("MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo"),
 } as const;
 
+/**
+ * Mainnet, checked live 2026-12-21 by scripts/mainnet-check.ts (mainnet-check-results.json):
+ * mainnet-tee (and mainnet-tee-as) report identity MTEWG…xzo, the same TEE validator as devnet, and
+ * serve the same 16 oracle feed accounts, fresh; the router answers getRoutes. MagicBlock's mainnet
+ * base RPC returned 403 (regional block) from the dev machine, so `NEXT_PUBLIC_BASE_RPC` /
+ * `MARKET_HOLDEM_BASE_RPC` can point the base layer at another mainnet RPC.
+ */
+export const MAINNET = {
+  baseRpc: "https://rpc.magicblock.app/mainnet",
+  routerRpc: "https://router.magicblock.app",
+  teeRpc: "https://mainnet-tee.magicblock.app",
+  teeValidator: new PublicKey("MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo"),
+} as const;
+
+export type Cluster = "devnet" | "mainnet";
+export const GENESIS: Record<Cluster, string> = {
+  devnet: "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+  mainnet: "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+};
+
+/**
+ * The cluster this build talks to: `NEXT_PUBLIC_CLUSTER` (app, inlined at build time) or
+ * `MARKET_HOLDEM_CLUSTER` (scripts). Anything but "mainnet" means devnet.
+ */
+export const CLUSTER: Cluster = (() => {
+  const env = typeof process !== "undefined" ? process.env : ({} as Record<string, string | undefined>);
+  const v = env.NEXT_PUBLIC_CLUSTER ?? env.MARKET_HOLDEM_CLUSTER;
+  return v === "mainnet" ? "mainnet" : "devnet";
+})();
+
+/** Endpoints for `cluster`, with an optional base-RPC override from the environment. */
+export function endpointsFor(cluster: Cluster = CLUSTER) {
+  const env = typeof process !== "undefined" ? process.env : ({} as Record<string, string | undefined>);
+  const base = env.NEXT_PUBLIC_BASE_RPC ?? env.MARKET_HOLDEM_BASE_RPC;
+  const ep = cluster === "mainnet" ? MAINNET : DEVNET;
+  return { ...ep, baseRpc: base || ep.baseRpc };
+}
+
 /** `ephemeral_rollups_sdk::vrf::consts::DEFAULT_EPHEMERAL_QUEUE`. */
 export const EPHEMERAL_VRF_QUEUE = new PublicKey("5hBR571xnXppuCPveTrctfTU7tJLSN94nq7kv7FRK5Tc");
 export const VRF_PROGRAM_ID = new PublicKey("Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz");
