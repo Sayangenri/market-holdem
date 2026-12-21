@@ -58,14 +58,29 @@ attempts (all refused) and opens a real table from a 0-SOL wallet; 13/13 checks 
 ([`sponsor-check-results.json`](scripts/sponsor-check-results.json)). A sponsored practice game costs the sponsor
 ≈0.03 devnet SOL and a USDC table ≈0.045 SOL; the player's SOL balance is unchanged.
 
+## House revenue: 3% of each USDC pot
+
+USDC tables carry a **3% house fee on the pot** (`rake_bps = 300`). It never touches the chips a player didn't bet:
+everyone still gets their unbet buy-in back, and the fee comes out of the winners' share only. Practice games have no fee.
+
+- **Set through governance.** The config admin is the 2-of-3 Squads multisig, so the fee was changed by a multisig
+  proposal ([`scripts/set-fee.ts`](scripts/set-fee.ts), evidence in [`fee-results.json`](scripts/fee-results.json)).
+  The program caps it at 10%, and each table copies the fee when it's created, so a change never affects a running game.
+- **Paid to the multisig.** The treasury is the multisig's vault `9a1SYqWGY1bBSFf58CpvgAygXXVSXRhiwcUJKM9mPHkt`, so no single key can move revenue.
+- **Collected automatically.** `pay_chips` computes the fee on the private rollup and checks that seats + fee = 4 buy-ins
+  exactly; the first player to claim on base also moves the fee from the escrow to the treasury in the same
+  transaction ([`claimUsdc`](sdk/src/client.ts#L641)).
+- **Shown live** in the House revenue section of [`/analytics`](app/components/AnalyticsPage.tsx): earned, collected,
+  waiting in escrow, per game, by day, the treasury's on-chain USDC balance and each fee-paying table.
+
 ## In the app
 
 | Page | What's there |
 |---|---|
 | **Lobby** (`/`) | Practice vs bots or a 0.5 USDC table, open tables, the 4-step "How a hand works" demo, SOAR leaderboard |
 | **Table** (`/table/[id]`) | During a hand everything fits on one desktop screen: the table on the left; a scrolling activity feed (every bet, call and raise, with amounts and the pot), your hand and the action buttons on the right. The **Powered by MagicBlock** panel shows live evidence for each feature |
-| **Game rules** (`/rules`) | Every action with when you can and can't use it, bet sizes, turn timer, how a hand ends, ties, a worked payout example, refunds |
-| **Analytics** (`/analytics`) | Read live from the chain, refreshed every minute, with **Mainnet** and **Devnet** tabs: USDC volume, paid to winners, house revenue, games and players, volume and games by day, table outcomes, tokens dealt, MagicBlock usage (rollup moves, crank ticks, VRF deals), a USDC leaderboard, protocol config and recent tables. The Mainnet tab checks the chain and states the program isn't deployed there yet; it never shows placeholder numbers |
+| **Game rules** (`/rules`) | Every action with when you can and can't use it, bet sizes, turn timer, how a hand ends, ties, a worked payout example with the 3% fee, refunds |
+| **Analytics** (`/analytics`) | Read live from the chain, refreshed every minute, with **Mainnet** and **Devnet** tabs: USDC volume, paid to winners, a house revenue section (earned, collected, treasury balance, by day, per table), games and players, volume and games by day, table outcomes, tokens dealt, MagicBlock usage (rollup moves, crank ticks, VRF deals), a USDC leaderboard, protocol config and recent tables. The Mainnet tab checks the chain and states the program isn't deployed there yet; it never shows placeholder numbers |
 
 ## Architecture
 
@@ -134,7 +149,7 @@ Every feature runs in the one-player "Play vs bots" flow, and the in-game **Powe
 | Frontend | https://market-holdem.vercel.app |
 | USDC (Circle's devnet mint, 6 decimals) | `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` |
 | CHIP mint (6 decimals, minted only by buy-ins, no freeze authority) | `9TsJcEBW75c2aZAtYQuTYj6wjEVExRJoHeikwBUUjFki` |
-| Program config (0.5 USDC entry, 0% commission) | `CTcXFPPPWHSJRrGGYV4hUVMR8cuYcM8i1KPzp6A9XZFb` |
+| Program config (0.5 USDC entry, 3% house fee on USDC pots) | `CTcXFPPPWHSJRrGGYV4hUVMR8cuYcM8i1KPzp6A9XZFb` |
 | Config admin: Squads v4 2-of-3 multisig / vault (devnet test keys) | `7XJEjRfGb3sSTiXpv1i2h88CZnhUQTvuYLjAp3Tto8Q` / `9a1SYqWGY1bBSFf58CpvgAygXXVSXRhiwcUJKM9mPHkt` |
 | TEE validator | `MTEWGuqxUpYZGFJQcp8tLN7x5v9BSeoFHYWQQ3n3xzo` |
 | Fee sponsor (devnet SOL, server-held key) | `85SrA5TkfywrMNp2NshyxLwmAvsdBsdvQwsjH4FL4TB1` |
@@ -151,7 +166,7 @@ All IDs and endpoints were checked against the MagicBlock docs, SDKs and example
 | [`sdk`](sdk) | TypeScript client: PDAs, decoders, scoring, router/TEE connections, permissionless game driver |
 | [`bots`](bots) | Monte Carlo bot players (CLI + browser entry) |
 | [`app`](app) | Next.js 16 frontend |
-| [`scripts`](scripts) | Devnet setup, smoke test and end-to-end games for SOL and USDC tables, the multisig hand-over, fee-sponsor setup and checks (`e2e-results.json`, `e2e-usdc-results.json`, `multisig-results.json`, `sponsor-check-results.json` = evidence) |
+| [`scripts`](scripts) | Devnet setup, smoke test and end-to-end games for SOL and USDC tables, the multisig hand-over, the house-fee change, fee-sponsor setup and checks (`e2e-results.json`, `e2e-usdc-results.json`, `multisig-results.json`, `fee-results.json`, `sponsor-check-results.json` = evidence) |
 | [`spike`](spike) | Phase 0 risk spike: PER privacy, VRF, oracle and Hydra on the devnet TEE |
 
 ## Run locally

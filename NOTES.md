@@ -620,6 +620,53 @@ USDC: 0.5 per seat per game. AI float of 2 USDC each covers ~4 worst-case hands 
 MagicBlock mainnet ERs charge the same per-session fees as devnet (`fees-and-commit-economics` says the protocol is
 the same; not measured on mainnet). Practice-on-devnet + USDC-on-mainnet needs the app to talk to two clusters.
 
+### Update 2026-12-21: 2–3 USDC games on mainnet (calculation only — nothing deployed)
+
+SOL ≈ $60 (OKX $59.89, Coinglass $60.04 on 2026-12-20). `solana rent` against api.mainnet-beta today:
+859,453 bytes → 2.2134 SOL; a 165-byte token account → 0.00075 SOL (lower than the 0.00204 above).
+
+| Item | SOL | Back? |
+|---|---|---|
+| Program account (rent) | 2.2134 | only by closing the program for good |
+| Deploy buffer | 2.2134 | yes, refunded when the deploy completes (needed at the same time as the program rent) |
+| Deploy write txs | ~0.02 | no (≈860 × 5,000 lamports + priority fees, estimate) |
+| Config, CHIP mint, treasury ATA, multisig | ~0.02 | mostly locked as rent |
+| Fee sponsor float (3 games × ~0.05 + margin) | 0.20 | unused part yes |
+| 3 AI players' SOL float | 0.10 | unused part yes |
+| **Peak SOL to hold** | **≈ 4.8 (≈ $285)** | |
+| **Actually spent for 3 games** | **≈ 0.2 (≈ $12)** | game cost measured on devnet: ~0.049/USDC game |
+
+USDC: ~6 (1.5 for the human, 1.5 per AI seat). The house fee is 0%, so USDC only moves between these wallets.
+Unconfirmed: mainnet priority-fee levels; MagicBlock mainnet ER/delegation fees vs devnet; mainnet oracle feed
+addresses, VRF queue and eSPL availability (not looked up yet); `rpc.magicblock.app/mainnet` returned 403
+(regional block) from the dev machine on 2026-12-21. Mainnet still needs the owner's approval and legal clearance.
+
+### Smaller program build (2026-12-21, tested locally, not deployed)
+
+Optimising only `market_holdem` for size (dependencies stay at opt-level 3; a full `opt-level=s|z` build fails:
+crypto_common functions exceed the 4 KB SBF stack frame):
+
+```bash
+cargo build-sbf --tools-version v1.57 --arch v3 --manifest-path programs/market_holdem/Cargo.toml \
+  -- --config 'profile.release.package.market_holdem.opt-level="z"'
+# output: programs/market_holdem/target/sbpfv3-solana-solana/release/market_holdem.so (cargo-build-sbf runs
+# from the program folder); strip with ~/.cache/solana/v1.57/platform-tools/llvm/bin/llvm-objcopy --strip-all
+```
+
+| Build | Deployed bytes | Program rent |
+|---|---|---|
+| current (opt-level 3) | 859,408 | 2.2134 SOL |
+| own crate `s` | 746,672 | 1.9231 SOL |
+| own crate `z` | 671,552 | 1.7297 SOL (−0.484) |
+
+Stripping the opt-level-3 build reproduces the deployed devnet file byte for byte, so the sizes compare like for
+like. MagicSVM: 27/27 pass on both the current and the `z` build. Not yet verified: compute-unit headroom of the
+`z` build on the real TEE (deal with 4 permission CPIs + VRF, open_betting with 12 feeds, eSPL). Upgrading the devnet
+program in place to check it needs ≈1.73 SOL of buffer; the dev wallet had 1.33 SOL.
+
+Revised 3-game mainnet estimate with the `z` build: peak ≈ 3.65 SOL (program 1.73 + buffer 1.73, refunded + ~0.19);
+spent ≈ 0.17–0.19 SOL; USDC 2 minimum (rebalancing between games) to ~6 (no rebalancing).
+
 ## Fee sponsorship (devnet, 2026-12-21)
 
 Players need 0 SOL: a server-held sponsor wallet pays network fees, the player's rent and session top-up,
@@ -639,3 +686,17 @@ and funds the dealer/bots; their leftovers are swept back to the sponsor.
   (the player's SOL unchanged to the lamport). 0.5 SOL ≈ 10–18 games; top up with `npx tsx scripts/sponsor-setup.ts --fund`.
 - Known limits: per-instance rate limits can be bypassed by spreading requests; a wallet with 0 SOL keeps the
   0.00089 SOL rent-exempt minimum. Devnet only; mainnet needs a KMS/remote signer and a real rate limiter.
+
+## House fee 3% on USDC pots (devnet, 2026-12-21)
+
+- Owner asked for a 3% cut of each pot as revenue. No program change: `rake_bps`/`rake_cap`/`treasury` already existed
+  (capped at 10%, copied into each table's `TokenPayout` at creation, fee only off the pot, `pay_chips` checks
+  Σ seats + fee = 4 × buy-in).
+- Set by Squads proposal #3 (`scripts/set-fee.ts`, `scripts/fee-results.json`), approved by the CLI wallet + test key A:
+  `rake_bps` 0 → 300, `rake_cap` 0 → 2,000,000 (the whole escrow, i.e. no cap), treasury → multisig vault #0
+  `9a1SYqWGY1bBSFf58CpvgAygXXVSXRhiwcUJKM9mPHkt` (also the config admin).
+- Collection: `claim_usdc(4)` was never called by anything. The SDK's `claimUsdc` now appends the treasury claim to
+  the first seat claim of a table with an uncollected fee (permissionless; the money can only go to the treasury).
+- CHIP is unchanged: the winner's CHIP stack holds the whole pot; the fee comes off the winner's USDC.
+- At 0.5 USDC tables the fee is tiny (a 4u ante-only pot ≈ 0.0025 USDC; the largest possible pot, 4 × 21u = 84u ≈ 1.75 USDC, ≈ 0.0525 USDC).
+  Analytics shows 4 decimals below $1.
