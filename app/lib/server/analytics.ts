@@ -4,7 +4,7 @@
 import "server-only";
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
 import { DELEGATION_PROGRAM_ID } from "@magicblock-labs/ephemeral-rollups-sdk";
-import { decodeTable, decodeTokenPayout, MarketHoldemClient, PROGRAM_ID, TableState, tablePda, TokenPayoutState, TOKENS } from "@market-holdem/sdk";
+import { configPda, decodeTable, decodeTokenPayout, endpointsFor, MarketHoldemClient, PROGRAM_ID, TableState, tablePda, TokenPayoutState, TOKENS } from "@market-holdem/sdk";
 import { IDL } from "@market-holdem/sdk/src/idl/idl";
 
 export type Network = "devnet" | "mainnet";
@@ -83,8 +83,7 @@ export async function analytics(network: Network): Promise<Analytics> {
   return data;
 }
 
-async function mainnet(): Promise<Analytics> {
-  const info = await new Connection(MAINNET_RPC, "confirmed").getAccountInfo(PROGRAM_ID).catch(() => undefined);
+function notLive(info: { executable: boolean } | null | undefined): Analytics {
   return {
     network: "mainnet",
     deployed: !!info?.executable,
@@ -98,16 +97,37 @@ async function mainnet(): Promise<Analytics> {
   };
 }
 
+async function mainnet(): Promise<Analytics> {
+  const conn = new Connection(MAINNET_RPC, "confirmed");
+  const [info, config] = await Promise.all([conn.getAccountInfo(PROGRAM_ID).catch(() => undefined), conn.getAccountInfo(configPda()).catch(() => null)]);
+  // deployed and configured: read it exactly like devnet, from mainnet
+  if (info?.executable && config) {
+    const data = await read("mainnet");
+    return { ...data, note: "Live on mainnet: real USDC, 3% house fee. Trial games played by the team and its AI players." };
+  }
+  return notLive(info);
+}
+
 async function devnet(): Promise<Analytics> {
-  const c = MarketHoldemClient.fromKeypair(Keypair.generate());
+  return read("devnet");
+}
+
+async function read(network: Network): Promise<Analytics> {
+  const c = MarketHoldemClient.fromKeypair(
+    Keypair.generate(),
+    network === "mainnet" ? { ...endpointsFor("mainnet"), baseRpc: process.env.MAINNET_BASE_RPC || MAINNET_RPC } : endpointsFor("devnet"),
+  );
   const now = Math.floor(Date.now() / 1000);
 
   const [baseTables, delegatedRaw, payoutAccs, cfg] = await Promise.all([
     c.listBaseTables(),
-    c.base.getProgramAccounts(DELEGATION_PROGRAM_ID, {
-      commitment: "confirmed",
-      filters: [{ memcmp: { offset: 0, bytes: disc("Table"), encoding: "base64" } as any }],
-    }),
+    // a heavy scan on mainnet; public RPCs may refuse it, then in-play tables just don't show
+    c.base
+      .getProgramAccounts(DELEGATION_PROGRAM_ID, {
+        commitment: "confirmed",
+        filters: [{ memcmp: { offset: 0, bytes: disc("Table"), encoding: "base64" } as any }],
+      })
+      .catch(() => []),
     c.base.getProgramAccounts(PROGRAM_ID, {
       commitment: "confirmed",
       filters: [{ memcmp: { offset: 0, bytes: disc("TokenPayout"), encoding: "base64" } as any }],
@@ -300,7 +320,7 @@ async function devnet(): Promise<Analytics> {
     });
 
   return {
-    network: "devnet",
+    network,
     deployed: true,
     readAt: Date.now(),
     money: {

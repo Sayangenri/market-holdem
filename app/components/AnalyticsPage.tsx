@@ -10,7 +10,9 @@ const usd = (n: number, d = 2) => `$${n.toLocaleString(undefined, { minimumFract
 const int = (n: number) => n.toLocaleString();
 /** Fees on 0.5 USDC tables are fractions of a cent: show 4 decimals below $1. */
 const fine = (n: number) => (n > 0 && n < 1 ? `$${n.toFixed(4)}` : usd(n));
-const explorer = (kind: "address", a: string) => `https://explorer.solana.com/${kind}/${a}?cluster=devnet`;
+/** The tab being shown; set at the top of each AnalyticsPage render (one page, one network). */
+let shownNet: Network = "devnet";
+const explorer = (kind: "address", a: string) => `https://explorer.solana.com/${kind}/${a}${shownNet === "mainnet" ? "" : "?cluster=devnet"}`;
 
 function Tile({ label, value, sub, big }: { label: string; value: string; sub?: string; big?: boolean }) {
   return (
@@ -119,7 +121,9 @@ function RevenueSection({ r, byDay }: { r: NonNullable<Analytics["revenue"]>; by
               <a href={explorer("address", r.treasury)} target="_blank" rel="noreferrer" className="num text-accent hover:underline">
                 {short(r.treasury, 4)} ↗
               </a>{" "}
-              is the 2-of-3 multisig vault, so no single key can move the revenue.
+              {shownNet === "mainnet"
+                ? "is the team's deployment wallet for this mainnet trial."
+                : "is the 2-of-3 multisig vault, so no single key can move the revenue."}
             </p>
           )}
         </div>
@@ -170,6 +174,7 @@ export function AnalyticsPage() {
   const path = usePathname();
   const params = useSearchParams();
   const network: Network = params.get("network") === "mainnet" ? "mainnet" : "devnet";
+  shownNet = network;
   const [data, setData] = useState<Analytics | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -250,7 +255,7 @@ export function AnalyticsPage() {
             {/* headline */}
             <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="col-span-2 lg:col-span-1 lg:row-span-2 grid">
-                <Tile big label="USDC volume" value={usd(data.money.volume)} sub={`buy-ins in ${data.games!.usdc} paid-out USDC games · devnet test USDC`} />
+                <Tile big label="USDC volume" value={usd(data.money.volume)} sub={`buy-ins in ${data.games!.usdc} paid-out USDC games · ${shownNet === "mainnet" ? "real USDC" : "devnet test USDC"}`} />
               </div>
               <Tile label="Paid to winners" value={usd(data.money.paidToWinners)} sub="pots won, after fees" />
               <a href="#revenue" className="grid rounded-3xl ring-1 ring-accent/40 hover:ring-accent transition">
@@ -394,7 +399,7 @@ export function AnalyticsPage() {
                     ["House fee", `${data.protocol!.feeBps / 100}%`],
                     ["Buy-in", `${data.protocol!.buyIn} USDC`],
                     ["Status", data.protocol!.paused ? "Paused" : "Running"],
-                    ["Admin", <a key="a" href={explorer("address", data.protocol!.admin)} target="_blank" rel="noreferrer" className="num text-ink-100 hover:text-accent">{short(data.protocol!.admin, 4)} · multisig</a>],
+                    ["Admin", <a key="a" href={explorer("address", data.protocol!.admin)} target="_blank" rel="noreferrer" className="num text-ink-100 hover:text-accent">{short(data.protocol!.admin, 4)} · {shownNet === "mainnet" ? "deployment wallet" : "multisig"}</a>],
                     ["Private validator", <span key="v" className="num text-ink-100">{short(data.protocol!.validator, 4)} · TEE</span>],
                   ].map(([k, v]) => (
                     <div key={String(k)} className="flex justify-between gap-4">
