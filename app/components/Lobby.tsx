@@ -372,7 +372,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
 function RoomCard({ t, me, net, busy, closed, onOpen, onJoin }: { t: RoomTable; me: string | null; net: Net; busy: boolean; closed: boolean; onOpen: () => void; onJoin: () => void }) {
   const seated = !!me && t.seats.some((s) => s.pubkey === me);
   const open = t.phase === "Waiting" && t.seatCount < 4;
-  const st = STATUS[t.phase] ?? { label: t.phase, cls: "text-ink-300" };
+  const st = t.phase === "Waiting" && !open ? { label: "Full · dealing", cls: "chip-brand" } : (STATUS[t.phase] ?? { label: t.phase, cls: "text-ink-300" });
   const buyIn = t.kind === "usdc" ? `${formatUsdc(BigInt(t.buyIn))} USDC` : "Free";
   return (
     <div className="surface rounded-3xl p-4 flex flex-col gap-3 hover:border-white/20 transition-colors">

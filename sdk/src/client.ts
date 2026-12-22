@@ -174,7 +174,20 @@ export class MarketHoldemClient {
   // ------------------------------------------------------------------ sending
 
   private async confirm(conn: Connection, sig: string, blockhash: string, lastValidBlockHeight: number) {
-    const res = await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+    let res: { value: { err: unknown } };
+    try {
+      res = await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+    } catch (e) {
+      // A slow RPC can miss the confirmation and report the blockhash expired even though the
+      // transaction landed. Ask for its status before calling it failed, so nobody pays twice.
+      let st = null;
+      for (let i = 0; i < 6 && !st; i++) {
+        st = (await conn.getSignatureStatuses([sig], { searchTransactionHistory: true }).catch(() => null))?.value[0] ?? null;
+        if (!st) await sleep(1500);
+      }
+      if (!st) throw e;
+      res = { value: { err: st.err } };
+    }
     if (res.value.err) {
       const logs = await this.logsOf(conn, sig);
       throw new TxError(`transaction failed: ${JSON.stringify(res.value.err)}`, sig, logs);

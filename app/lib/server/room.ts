@@ -82,7 +82,7 @@ async function scan(net: Net): Promise<TableState[]> {
     });
   }
   // waiting tables nobody touched for half an hour are abandoned, not open (AI-hosted ones are cancelled sooner)
-  const waiting = base.filter((t) => t.phaseName === "Waiting" && t.seatCount < 4 && now - t.createdAt < WAITING_MAX_AGE).map((t) => Object.assign(t, { where: "base" as const }));
+  const waiting = base.filter((t) => t.phaseName === "Waiting" && now - t.createdAt < WAITING_MAX_AGE).map((t) => Object.assign(t, { where: "base" as const }));
   return [...waiting, ...playing.filter((t) => t.phaseName !== "Settled" && t.phaseName !== "Cancelled")];
 }
 
