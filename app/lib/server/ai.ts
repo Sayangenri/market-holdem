@@ -86,6 +86,13 @@ export function spendBlock(net: Net, f: Funds, buyIn: bigint): string | null {
   return null;
 }
 
+/** Practice tables stake nothing: an AI only needs devnet SOL for the transaction fees. */
+export function practiceBlock(net: Net, f: Funds): string | null {
+  if (net !== "devnet") return "Practice tables are devnet only";
+  if (f.lamports < aiConfig(net).limits.minLamports) return `insufficient SOL (${f.lamports / LAMPORTS_PER_SOL})`;
+  return null;
+}
+
 async function lastActivitySecs(net: Net, table: PublicKey): Promise<number> {
   const [s] = await reader(net).base.getSignaturesForAddress(table, { limit: 1 }, "confirmed");
   return s?.blockTime ?? Math.floor(Date.now() / 1000);
@@ -133,14 +140,15 @@ async function fill(net: Net, t: Live): Promise<object> {
       results.push({ ...base, joined: false, reason: "already seated" });
       continue;
     }
-    const block = spendBlock(net, await fundsOf(net, p.profile.pubkey), cur.buyIn);
+    const f = await fundsOf(net, p.profile.pubkey);
+    const block = cur.kind === "demo" ? practiceBlock(net, f) : spendBlock(net, f, cur.buyIn);
     if (block) {
       results.push({ ...base, joined: false, reason: block });
       continue;
     }
     try {
       const sig = await p.client.sendBase([await p.client.joinTableIx(t.address, cur)]);
-      const deposit = await verifyDeposit(p, sig, cur);
+      const deposit = cur.kind === "demo" ? undefined : await verifyDeposit(p, sig, cur);
       results.push({ ...base, joined: true, sig, deposit });
     } catch (e: any) {
       results.push({ ...base, joined: false, reason: `join failed: ${String(e?.message ?? e).slice(0, 160)}` });
@@ -186,7 +194,10 @@ export async function tick(net: Net, tableId: bigint): Promise<object> {
   await assertCluster(net);
   const t = await reader(net).fetchTable(tablePda(tableId));
   if (!t) return { status: "missing" };
-  if (t.kind !== "usdc") return { status: "ignored", reason: "AI players only sit at USDC tables" };
+  // USDC tables, plus free Practice tables on devnet
+  const practice = t.kind === "demo" && net === "devnet";
+  if (t.kind !== "usdc" && !practice) return { status: "ignored", reason: "AI players only sit at USDC and Practice tables" };
+  if (practice && t.phaseName === "Settled") return { status: "done" };
   const key = `${net}:${tableId}`;
   if (t.where === "base" && t.phaseName === "Waiting") return exclusive(`${key}:fill`, () => fill(net, t));
   if (t.where === "tee" && t.phaseName === "Betting") return exclusive(`${key}:act:${t.actionCount}`, () => act(net, t));

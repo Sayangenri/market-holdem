@@ -20,10 +20,10 @@ export function useAiTick(table: LiveTable | null, net: Net) {
   const aiSeats = seated.filter((p) => isAi(p)).length;
   const due =
     !!table &&
-    table.kind === "usdc" &&
+    (table.kind === "usdc" || (table.kind === "demo" && net === "devnet")) &&
     ((table.where === "base" && table.phaseName === "Waiting" && table.seatCount < 4 && seated.length > aiSeats) ||
       (table.where === "tee" && table.phaseName === "Betting" && isAi(table.seats[table.toAct])) ||
-      (table.where === "base" && table.phaseName === "Settled" && aiSeats > 0 && state?.status !== "done" && state?.status !== "no-ai"));
+      (table.kind === "usdc" && table.where === "base" && table.phaseName === "Settled" && aiSeats > 0 && state?.status !== "done" && state?.status !== "no-ai"));
   const key = table ? `${table.tableId}:${table.phaseName}:${table.where}:${table.seatCount}:${table.actionCount}` : "";
   useEffect(() => {
     if (!due || !table) return;
