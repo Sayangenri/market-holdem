@@ -89,7 +89,7 @@ export function MagicPanel({
       feature: "Ephemeral Rollup",
       ok: started,
       detail: started
-        ? `Table + 4 hands delegated to the TEE validator ${short(endpointsFor().teeValidator)}`
+        ? `Table + 4 hands delegated to the TEE validator ${short(endpointsFor("devnet").teeValidator)}`
         : table.phaseName === "Waiting"
           ? "Waiting for 4 players, then delegate table + hands"
           : "Delegating table + 4 hands to the TEE validator…",

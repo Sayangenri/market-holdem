@@ -3,7 +3,7 @@ import { useSponsored } from "@/lib/sponsor";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
-import { CLUSTER, formatUsdc } from "@market-holdem/sdk";
+import { formatUsdc } from "@market-holdem/sdk";
 import { usePlayer } from "@/lib/providers";
 import { explorerAddr, short } from "@/lib/format";
 import { useConnect } from "./ConnectWallet";
@@ -18,6 +18,7 @@ export function useBalance() {
       setBal(null);
       return;
     }
+    setBal(null); // never show another network's balance while this one loads
     let stop = false;
     const run = async () => {
       while (!stop) {
@@ -34,7 +35,7 @@ export function useBalance() {
   return { bal, refresh: () => setNonce((x) => x + 1) };
 }
 
-/** The wallet's devnet USDC (the mint the program config accepts). */
+/** The wallet's USDC on the page's network (the mint that network's program config accepts). */
 export function useUsdc() {
   const { player } = usePlayer();
   const [usdc, setUsdc] = useState<bigint | null>(null);
@@ -44,6 +45,7 @@ export function useUsdc() {
       setUsdc(null);
       return;
     }
+    setUsdc(null);
     let stop = false;
     const run = async () => {
       while (!stop) {
@@ -61,7 +63,7 @@ export function useUsdc() {
 }
 
 export function Header() {
-  const { player, walletIcon, disconnect } = usePlayer();
+  const { player, walletIcon, disconnect, net } = usePlayer();
   const { open } = useConnect();
   const { bal, refresh } = useBalance();
   const { usdc } = useUsdc();
@@ -103,7 +105,8 @@ export function Header() {
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
-  const sponsored = useSponsored();
+  const sponsored = useSponsored(net);
+  const testNet = net === "devnet";
   // starting a game needs ~0.07 SOL when fees are not sponsored (dealer 0.05 + rent and fees)
   const lowSol = !sponsored && bal !== null && bal < 0.08 * LAMPORTS_PER_SOL;
 
@@ -143,6 +146,9 @@ export function Header() {
               )}
               <span className="num text-xs text-ink-50">{short(player.pubkey)}</span>
               <span className="hidden lg:flex items-center gap-1.5 ml-1">
+                <span className={`chip !py-0.5 text-[10px] uppercase tracking-wider ${testNet ? "text-ink-300" : "chip-brand"}`} title={testNet ? "Practice network: test funds only" : "Real money"}>
+                  {testNet ? "devnet" : "mainnet"}
+                </span>
                 <span className={`chip !py-0.5 num text-xs ${lowSol ? "text-down" : "text-ink-300"}`}>{bal === null ? "…" : (bal / LAMPORTS_PER_SOL).toFixed(2)} SOL</span>
                 <span className="chip chip-brand !py-0.5 num text-xs">
                   <span className="w-3.5 h-3.5 rounded-full bg-[#2775ca] grid place-items-center text-[8px] font-bold text-white">$</span>
@@ -154,7 +160,9 @@ export function Header() {
             {menu && (
               <div role="menu" className="rise absolute right-0 mt-2 w-[min(19rem,calc(100vw-2rem))] rounded-3xl surface-glow p-2 shadow-2xl">
                 <div className="px-3 py-2">
-                  <div className="text-[11px] text-ink-400">{player.kind === "burner" ? "Test wallet (kept in this browser)" : player.label}</div>
+                  <div className="text-[11px] text-ink-400">
+                    {player.kind === "burner" ? "Test wallet (kept in this browser)" : player.label} · {testNet ? "devnet balances (test funds)" : "mainnet balances (real money)"}
+                  </div>
                   <div className="num text-xs text-ink-100 break-all mt-0.5">{player.pubkey.toBase58()}</div>
                 </div>
                 <div className="grid grid-cols-2 gap-2 px-3 py-2">
@@ -167,7 +175,7 @@ export function Header() {
                     <div className="num text-sm font-semibold">{usdc === null ? "…" : formatUsdc(usdc)}</div>
                   </div>
                 </div>
-                {CLUSTER !== "mainnet" && <MenuItem onClick={airdrop} disabled={dropping}>{dropping ? "Requesting SOL…" : "Get 1 SOL (free)"}</MenuItem>}
+                {testNet && <MenuItem onClick={airdrop} disabled={dropping}>{dropping ? "Requesting SOL…" : "Get 1 SOL (free)"}</MenuItem>}
                 <MenuItem onClick={copy}>{copied ? "Copied ✓" : "Copy address"}</MenuItem>
                 <MenuItem href={explorerAddr(player.pubkey)}>View on Solana Explorer ↗</MenuItem>
                 <MenuItem onClick={() => (setMenu(false), open())}>Switch wallet</MenuItem>
@@ -195,7 +203,7 @@ export function Header() {
       {player && lowSol && (
         <div className="border-t border-down/30 bg-down/10 text-center text-xs text-ink-100 py-1.5 px-4">
           You need a little SOL for network fees.{" "}
-          {CLUSTER === "mainnet" ? (
+          {!testNet ? (
             "Add some to this wallet to start a game."
           ) : (
             <button onClick={airdrop} disabled={dropping} className="underline text-ink-50">

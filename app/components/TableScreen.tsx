@@ -3,7 +3,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  CLUSTER,
   ActionName,
   formatChip,
   formatUsdc,
@@ -30,8 +29,9 @@ import { LogoMark } from "./Logo";
 import { useConnect } from "./ConnectWallet";
 import { aiOf } from "@/lib/ai";
 import { useAiTick } from "@/lib/useAi";
+import { type Net, tableHref } from "@/lib/net";
 
-export function TableScreen({ id }: { id: string }) {
+export function TableScreen({ id, net: tableNet }: { id: string; net: Net }) {
   const tableId = useMemo(() => {
     try {
       return BigInt(id);
@@ -39,9 +39,12 @@ export function TableScreen({ id }: { id: string }) {
       return null;
     }
   }, [id]);
-  const { player, reader } = usePlayer();
+  const { player, reader, net, setNet } = usePlayer();
+  // the whole page runs on the table's network; nothing renders until the clients are switched
+  useEffect(() => setNet(tableNet), [tableNet, setNet]);
+  const onNet = net === tableNet;
   const tee = useMemo(() => reader.teeAuth.public_(), [reader]);
-  const { table, missing } = useTable(reader, tableId);
+  const { table, missing } = useTable(reader, onNet ? tableId : null);
   const clock = useErClock(tee);
   const { prices, history } = usePrices(tee);
   const [authed, setAuthed] = useState(false);
@@ -71,8 +74,8 @@ export function TableScreen({ id }: { id: string }) {
   const bettingStartedAt = useRef<number | null>(null);
   const showdownSeenAt = useRef<number | null>(null);
 
-  const client = player?.client ?? null;
-  const helpers = useHelpers(player?.pubkey ?? null, tableId);
+  const client = onNet ? (player?.client ?? null) : null;
+  const helpers = useHelpers(onNet ? (player?.pubkey ?? null) : null, tableId, tableNet);
   const mySeat = table && player ? table.seats.slice(0, table.seatCount).findIndex((s) => s.equals(player.pubkey)) : -1;
   const myHand = useMyHand(client, table, authed);
   const revealed = useRevealedHands(reader, table);
@@ -156,15 +159,15 @@ export function TableScreen({ id }: { id: string }) {
     const seed = p.toBase58();
     if (player && p.equals(player.pubkey)) return { name: "You", tag: s === 0 ? "host" : undefined, seed };
     const ai = aiOf(p);
-    // devnet demo: AI seats look like other players (docs/AI_PLAYERS.md). With real money (mainnet)
+    // devnet: AI seats look like other players (docs/AI_PLAYERS.md). With real money (mainnet)
     // every AI seat is labelled as one, always.
-    if (ai) return { name: ai.name, tag: CLUSTER === "mainnet" ? "AI player" : s === 0 ? "host" : undefined, seed };
+    if (ai) return { name: ai.name, tag: tableNet === "mainnet" ? "AI player" : s === 0 ? "host" : undefined, seed };
     const bi = helpers.botKeys.indexOf(p.toBase58());
     if (bi >= 0) return { name: BOT_NAMES[bi % BOT_NAMES.length], tag: `bot · ${BOT_STYLES[bi % BOT_STYLES.length]}`, seed };
     return { name: short(p), tag: s === 0 ? "host" : undefined, seed };
   });
   const nameOf = (s: number) => seatViews[s]?.name ?? `Seat ${s + 1}`;
-  const aiTick = useAiTick(table);
+  const aiTick = useAiTick(onNet ? table : null, tableNet);
   const activity = useActivity(table, nameOf);
 
   if (tableId === null) return <Center>Bad table id.</Center>;
@@ -343,7 +346,7 @@ export function TableScreen({ id }: { id: string }) {
               ? (await createTable(client, table.buyIn, table.marketSecs, "usdc")).tableId
               : (await playVsBots(client, table.buyIn, table.marketSecs, table.kind)).tableId;
           await teeSignIn(client);
-          router.push(`/table/${id}`);
+          router.push(tableHref(id, tableNet));
         } finally {
           setRestarting(false);
         }
