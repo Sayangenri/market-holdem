@@ -2,7 +2,7 @@
 // server-managed (app/lib/server/ai.ts); the browser only ever sees their public addresses.
 // `ai-roster.json` is written by `scripts/ai-setup.ts` when the devnet wallets are created.
 import { PublicKey } from "@solana/web3.js";
-import { CLUSTER } from "@market-holdem/sdk";
+import type { Cluster } from "@market-holdem/sdk";
 import roster from "./ai-roster.json";
 
 /** Public profile only. Each AI's playing style is server-only (server/ai-strategy.ts). */
@@ -28,6 +28,10 @@ export interface AiLimits {
   lamportsPerAi: number;
   /** Seconds to wait for other humans after the last join before AIs fill seats (5–10). */
   fillDelaySecs: [number, number];
+  /** USDC tables the AIs keep open in the lobby, each hosted by one AI (0 = none). */
+  hostTables: number;
+  /** An AI-hosted table no human has joined after this long is cancelled (full refund). */
+  hostIdleSecs: number;
 }
 
 export interface AiClusterConfig {
@@ -39,6 +43,9 @@ export interface AiClusterConfig {
   ais: AiProfile[];
   limits: AiLimits;
 }
+
+/** Devnet: three AI-hosted tables kept open so the lobby always has games to join. */
+const HOST_TABLES = 3;
 
 export const AI_DEVNET: AiClusterConfig = {
   cluster: "devnet",
@@ -54,6 +61,8 @@ export const AI_DEVNET: AiClusterConfig = {
     maxTopUpPerRun: 6_500_000n,
     lamportsPerAi: 120_000_000,
     fillDelaySecs: [5, 10],
+    hostTables: HOST_TABLES,
+    hostIdleSecs: 20 * 60,
   },
 };
 
@@ -82,18 +91,22 @@ export const AI_MAINNET: AiClusterConfig = {
     maxTopUpPerRun: 0n,
     lamportsPerAi: 0,
     fillDelaySecs: [5, 10],
+    // Off until the owner approves: each open table locks an AI's 0.5 USDC and costs it rent and fees.
+    hostTables: 0,
+    hostIdleSecs: 20 * 60,
   },
 };
 
-/** Mainnet stays disabled (`AI_MAINNET.enabled = false`) until the owner switches it on. */
-export const AI = CLUSTER === "mainnet" ? AI_MAINNET : AI_DEVNET;
+/** The AI set for a network: each network has its own wallets, limits and switch. */
+export const aiConfig = (net: Cluster): AiClusterConfig => (net === "mainnet" ? AI_MAINNET : AI_DEVNET);
 
-const byKey = new Map(AI.ais.map((a) => [a.pubkey.toBase58(), a]));
+// addresses are unique across both rosters, so one lookup serves either network
+const byKey = new Map([...AI_DEVNET.ais, ...AI_MAINNET.ais].map((a) => [a.pubkey.toBase58(), a]));
 export const aiOf = (pk: PublicKey | string) => byKey.get(typeof pk === "string" ? pk : pk.toBase58()) ?? null;
 export const isAi = (pk: PublicKey | string) => !!aiOf(pk);
 
 /** Deterministic 5–10 s wait per table, so every server instance agrees. */
 export const fillDelayFor = (tableId: bigint) => {
-  const [lo, hi] = AI.limits.fillDelaySecs;
+  const [lo, hi] = AI_DEVNET.limits.fillDelaySecs; // the same 5–10 s on both networks
   return lo + Number(tableId % BigInt(hi - lo + 1));
 };

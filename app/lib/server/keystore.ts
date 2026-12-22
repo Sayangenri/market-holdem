@@ -1,5 +1,5 @@
 // AI wallet keystore: the AI players' secret keys, AES-256-GCM encrypted. The ciphertext
-// (`AI_KEYSTORE`) and the 32-byte key that opens it (`AI_KEYSTORE_KEY`) live in two separate
+// (`AI_<NETWORK>_KEYSTORE`) and the 32-byte key that opens it (`…_KEY`) live in two separate
 // server-side environment variables (Vercel: "sensitive" env vars; locally: app/.env.local,
 // git-ignored, mode 600). Nothing here is ever sent to the browser: only server code imports it.
 // Devnet only. Mainnet must replace this with a KMS / remote signer (see NOTES.md).

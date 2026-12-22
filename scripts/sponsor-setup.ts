@@ -1,7 +1,7 @@
 // Devnet only: create the fee-sponsor wallet and fund it from the CLI wallet.
 //   npx tsx scripts/sponsor-setup.ts          # create the key if missing, print address + balance
 //   npx tsx scripts/sponsor-setup.ts --fund   # also top it up to 0.5 SOL from the CLI wallet
-// The key is an AES-256-GCM keystore in app/.env.local (SPONSOR_KEYSTORE + SPONSOR_KEYSTORE_KEY,
+// The key is an AES-256-GCM keystore in app/.env.local (SPONSOR_DEVNET_KEYSTORE + SPONSOR_DEVNET_KEYSTORE_KEY,
 // mode 600, git-ignored). It is only ever opened by server code (app/lib/server/sponsor.ts).
 import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
@@ -31,10 +31,10 @@ function writeEnv(vars: Record<string, string>) {
 
 function sponsorKeypair(): Keypair {
   const env = readEnv();
-  if (env.SPONSOR_KEYSTORE && env.SPONSOR_KEYSTORE_KEY) return open(decodeKeystore(env.SPONSOR_KEYSTORE), Buffer.from(env.SPONSOR_KEYSTORE_KEY, "base64")).sponsor;
+  if (env.SPONSOR_DEVNET_KEYSTORE && env.SPONSOR_DEVNET_KEYSTORE_KEY) return open(decodeKeystore(env.SPONSOR_DEVNET_KEYSTORE), Buffer.from(env.SPONSOR_DEVNET_KEYSTORE_KEY, "base64")).sponsor;
   const kp = Keypair.generate();
   const key = randomBytes(32);
-  writeEnv({ SPONSOR_KEYSTORE: encodeKeystore(seal({ sponsor: kp }, key)), SPONSOR_KEYSTORE_KEY: key.toString("base64") });
+  writeEnv({ SPONSOR_DEVNET_KEYSTORE: encodeKeystore(seal({ sponsor: kp }, key)), SPONSOR_DEVNET_KEYSTORE_KEY: key.toString("base64") });
   key.fill(0);
   console.log("created the sponsor wallet in an encrypted keystore (app/.env.local, mode 600)");
   return kp;

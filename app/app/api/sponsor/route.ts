@@ -1,19 +1,25 @@
+// ?network=devnet|mainnet picks the sponsor (default: the build's network).
 // GET  /api/sponsor        → { enabled, feePayer, balance }: is fee sponsorship available?
 // POST /api/sponsor { tx } → { tx }: the player-signed game transaction, co-signed by the sponsor.
 import { cosign, Refused, sponsorStatus } from "@/lib/server/sponsor";
+import { parseNetParam } from "@/lib/server/netkeys";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
-export async function GET() {
+export async function GET(request: Request) {
+  const net = parseNetParam(new URL(request.url).searchParams.get("network"));
+  if (!net) return Response.json({ enabled: false });
   try {
-    return Response.json(await sponsorStatus());
+    return Response.json(await sponsorStatus(net));
   } catch {
     return Response.json({ enabled: false });
   }
 }
 
 export async function POST(request: Request) {
+  const net = parseNetParam(new URL(request.url).searchParams.get("network"));
+  if (!net) return Response.json({ error: "unknown network" }, { status: 400 });
   let b64: string;
   try {
     const body = await request.json();
@@ -24,7 +30,7 @@ export async function POST(request: Request) {
   }
   const ip = (request.headers.get("x-forwarded-for") ?? "local").split(",")[0].trim();
   try {
-    return Response.json({ tx: await cosign(b64, ip) });
+    return Response.json({ tx: await cosign(net, b64, ip) });
   } catch (e: any) {
     const refused = e instanceof Refused;
     return Response.json(

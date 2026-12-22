@@ -71,7 +71,7 @@ function aiClient(id: string) {
       .filter((l) => l.includes("="))
       .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
   );
-  const keys = open(decodeKeystore(env.AI_KEYSTORE), Buffer.from(env.AI_KEYSTORE_KEY, "base64"));
+  const keys = open(decodeKeystore(env.AI_DEVNET_KEYSTORE), Buffer.from(env.AI_DEVNET_KEYSTORE_KEY, "base64"));
   return MarketHoldemClient.fromKeypair(keys[id]);
 }
 

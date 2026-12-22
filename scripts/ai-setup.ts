@@ -4,7 +4,7 @@
 //   npm run ai:setup -- --fund  also: dev wallet → treasury, treasury → each AI (capped top-ups)
 //
 // Keys:
-//   - AI wallets: AES-256-GCM keystore in app/.env.local (AI_KEYSTORE + AI_KEYSTORE_KEY, mode 600,
+//   - AI wallets: AES-256-GCM keystore in app/.env.local (AI_DEVNET_KEYSTORE + AI_DEVNET_KEYSTORE_KEY, mode 600,
 //     git-ignored). Only the Next.js server reads it.
 //   - AI treasury: macOS Keychain item "market-holdem-ai-treasury" (never on the server; only this
 //     admin script signs with it).
@@ -75,10 +75,10 @@ function treasuryKeypair(): Keypair {
 
 function aiKeypairs(): Record<string, Keypair> {
   const env = readEnv();
-  if (env.AI_KEYSTORE && env.AI_KEYSTORE_KEY) return open(decodeKeystore(env.AI_KEYSTORE), Buffer.from(env.AI_KEYSTORE_KEY, "base64"));
+  if (env.AI_DEVNET_KEYSTORE && env.AI_DEVNET_KEYSTORE_KEY) return open(decodeKeystore(env.AI_DEVNET_KEYSTORE), Buffer.from(env.AI_DEVNET_KEYSTORE_KEY, "base64"));
   const keys = Object.fromEntries(PROFILES.map((p) => [p.id, Keypair.generate()]));
   const key = randomBytes(32);
-  writeEnv({ AI_KEYSTORE: encodeKeystore(seal(keys, key)), AI_KEYSTORE_KEY: key.toString("base64") });
+  writeEnv({ AI_DEVNET_KEYSTORE: encodeKeystore(seal(keys, key)), AI_DEVNET_KEYSTORE_KEY: key.toString("base64") });
   key.fill(0);
   console.log("created 3 AI wallets in an encrypted keystore (app/.env.local, mode 600)");
   return keys;

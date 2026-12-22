@@ -1,12 +1,23 @@
-// Fee sponsor (devnet only). The browser builds a game transaction with the sponsor as fee payer,
+// Fee sponsor, one per network (lib/server/netkeys.ts). The browser builds a game transaction with the sponsor as fee payer,
 // the player's wallet signs it, and this co-signs it after checking that it is one of our game's
 // actions and that it can only cost the sponsor a capped amount. The secret key lives in
-// SPONSOR_KEYSTORE (AES-256-GCM, opened with SPONSOR_KEYSTORE_KEY): server-side env vars only.
+// SPONSOR_<NETWORK>_KEYSTORE (AES-256-GCM, opened with its _KEY): server-side env vars only.
 import "server-only";
 import { ComputeBudgetProgram, Connection, Keypair, LAMPORTS_PER_SOL, PublicKey, SystemInstruction, SystemProgram, Transaction, VersionedTransaction } from "@solana/web3.js";
 import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID } from "@solana/spl-token";
-import { endpointsFor, PROGRAM_ID, SESSION_PROGRAM_ID } from "@market-holdem/sdk";
-import { decodeKeystore, open } from "./keystore";
+import { PROGRAM_ID, SESSION_PROGRAM_ID } from "@market-holdem/sdk";
+import type { Net } from "../net";
+import { assertNet, baseConn, keystoreFor } from "./netkeys";
+import { IDL } from "@market-holdem/sdk/src/idl/idl";
+
+// Instructions that put money into a table. On mainnet they are refused until the launch switch
+// (NEXT_PUBLIC_USDC_LIVE=1) is on; claims, cancels and refunds are not deposits.
+const DEPOSITS = new Set(
+  (IDL as any).instructions
+    .filter((i: any) => ["create_table", "create_token_table", "create_demo_table", "join_table", "join_token_table"].includes(i.name))
+    .map((i: any) => Buffer.from(i.discriminator).toString("hex")),
+);
+export const realMoneyOpen = () => process.env.NEXT_PUBLIC_USDC_LIVE === "1";
 
 /** Most the sponsor may lose in one transaction: dealer 0.05 + 3 bots 0.036 + rent/session ≈ 0.02 + fee. */
 export const MAX_SPEND = Math.round(0.12 * LAMPORTS_PER_SOL);
@@ -21,21 +32,19 @@ const ALLOWED = new Set(
   [PROGRAM_ID, SESSION_PROGRAM_ID, SystemProgram.programId, ComputeBudgetProgram.programId, ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID].map((p) => p.toBase58()),
 );
 
-let cached: Keypair | null | undefined;
-function sponsorKey(): Keypair | null {
-  if (cached !== undefined) return cached;
-  const ks = process.env.SPONSOR_KEYSTORE;
-  const key = process.env.SPONSOR_KEYSTORE_KEY;
-  cached = ks && key ? open(decodeKeystore(ks), Buffer.from(key, "base64")).sponsor ?? null : null;
-  return cached;
+const cached = new Map<Net, Keypair | null>();
+function sponsorKey(net: Net): Keypair | null {
+  if (!cached.has(net)) cached.set(net, keystoreFor("SPONSOR", net)?.sponsor ?? null);
+  return cached.get(net)!;
 }
 
-const conn = () => new Connection(endpointsFor().baseRpc, "confirmed");
+const conn = (net: Net) => baseConn(net);
 
-export async function sponsorStatus() {
-  const kp = sponsorKey();
+export async function sponsorStatus(net: Net) {
+  const kp = sponsorKey(net);
   if (!kp) return { enabled: false as const };
-  const balance = await conn().getBalance(kp.publicKey, "confirmed");
+  await assertNet(net);
+  const balance = await conn(net).getBalance(kp.publicKey, "confirmed");
   return { enabled: balance > FLOOR + MAX_SPEND, feePayer: kp.publicKey.toBase58(), balance: balance / LAMPORTS_PER_SOL };
 }
 
@@ -61,9 +70,10 @@ export class Refused extends Error {
 }
 
 /** Check, co-sign and return the transaction (base64). Throws `Refused` with a reason. */
-export async function cosign(b64: string, ip: string): Promise<string> {
-  const kp = sponsorKey();
+export async function cosign(net: Net, b64: string, ip: string): Promise<string> {
+  const kp = sponsorKey(net);
   if (!kp) throw new Refused("sponsorship is off");
+  await assertNet(net);
   let tx: Transaction;
   try {
     tx = Transaction.from(Buffer.from(b64, "base64"));
@@ -79,6 +89,8 @@ export async function cosign(b64: string, ip: string): Promise<string> {
     const pid = ix.programId.toBase58();
     if (!ALLOWED.has(pid)) throw new Refused(`program ${pid} is not sponsored`);
     if (ix.programId.equals(PROGRAM_ID) || ix.programId.equals(SESSION_PROGRAM_ID)) game = true;
+    if (net === "mainnet" && !realMoneyOpen() && ix.programId.equals(PROGRAM_ID) && DEPOSITS.has(Buffer.from(ix.data.subarray(0, 8)).toString("hex")))
+      throw new Refused("real-money play isn't open yet");
     const touches = ix.keys.some((k) => k.pubkey.equals(me));
     if (!touches) continue;
     // The sponsor's own lamports may only leave through a plain System transfer it signs.
@@ -93,10 +105,10 @@ export async function cosign(b64: string, ip: string): Promise<string> {
   if (others.some((s) => !s.signature)) throw new Refused("missing a player signature");
 
   const players = others.map((s) => s.publicKey.toBase58());
-  if (limited(`ip:${ip}`, PER_IP_PER_HOUR, 3600_000)) throw new Refused("too many sponsored transactions from this network, try again later");
-  for (const p of players) if (limited(`p:${p}`, PER_PLAYER_PER_DAY, 86_400_000)) throw new Refused("this wallet reached today's sponsored limit");
+  if (limited(`${net}:ip:${ip}`, PER_IP_PER_HOUR, 3600_000)) throw new Refused("too many sponsored transactions from this network, try again later");
+  for (const p of players) if (limited(`${net}:p:${p}`, PER_PLAYER_PER_DAY, 86_400_000)) throw new Refused("this wallet reached today's sponsored limit");
 
-  const c = conn();
+  const c = conn(net);
   const before = await c.getBalance(me, "confirmed");
   if (before - MAX_SPEND < FLOOR) throw new Refused("the sponsor wallet is low on SOL");
 
