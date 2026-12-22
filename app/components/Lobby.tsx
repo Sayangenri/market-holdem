@@ -6,7 +6,7 @@ import { ConfigState, DEFAULT_USDC_BUY_IN, DEMO_BUY_IN, formatUsdc, TableKind } 
 import { CLOSED_MSG, depositsOpen, type Net, netOfKind, REAL_MONEY, tableHref } from "@/lib/net";
 import type { RoomTable } from "@/lib/server/room";
 import { usePlayer } from "@/lib/providers";
-import { botFund, botsAllowed, createTable, DEALER_FUND, joinTable, playVsBots, teeSignIn } from "@/lib/game";
+import { createTable, joinTable, playVsBots, teeSignIn } from "@/lib/game";
 import { useSponsored } from "@/lib/sponsor";
 import { usePrices } from "@/lib/hooks";
 import { myTables } from "@/lib/storage";
@@ -97,16 +97,12 @@ export function Lobby({ initialMode = null }: { initialMode?: Mode | null }) {
 
   // buy-in in the table's base units: lamports, USDC base units (0.5 USDC → 24 CHIP), or credits
   const amount = kind === "usdc" ? DEFAULT_USDC_BUY_IN : DEMO_BUY_IN;
-  const withBots = botsAllowed(kind);
-  const vsBotsCost = botFund(amount, kind) * 3 + DEALER_FUND;
   // creating any table funds its dealer key; practice tables also fund 3 bots. +0.02 covers rent and fees.
-  const solNeeded = (withBots ? vsBotsCost : DEALER_FUND) + 0.02 * LAMPORTS_PER_SOL;
   const sponsored = useSponsored(modeNet);
-  const solOk = sponsored || (bal !== null && bal >= solNeeded);
   const usdcOk = kind !== "usdc" || (usdc !== null && usdc >= amount);
   const paused = !!config?.paused && kind === "usdc";
   const closed = !depositsOpen(modeNet);
-  const ready = !!player && onNet && solOk && usdcOk && !paused && !closed;
+  const ready = !!player && onNet && usdcOk && !paused && !closed;
 
   const run = async (label: string, f: () => Promise<bigint | void>) => {
     if (!player) return openConnect();
@@ -217,15 +213,7 @@ export function Lobby({ initialMode = null }: { initialMode?: Mode | null }) {
               {(
                 sponsored ? (
                   <Check ok label="Network fees covered by Market Hold'em" />
-                ) : (
-                  <Check ok={solOk} label={`SOL for fees${withBots ? " and bots" : ""} · ${bal === null ? "…" : (bal / LAMPORTS_PER_SOL).toFixed(3)} / ${(solNeeded / LAMPORTS_PER_SOL).toFixed(3)}`}>
-                    {!solOk && modeNet === "devnet" && (
-                      <button onClick={airdrop} disabled={dropping} className="text-xs text-accent hover:underline disabled:opacity-50">
-                        {dropping ? "Requesting…" : "Get 1 free"}
-                      </button>
-                    )}
-                  </Check>
-                )
+                ) : null
               )}
               {player && kind === "usdc" && (
                 <Check ok={usdcOk} label={`USDC · ${usdc === null ? "…" : formatUsdc(usdc)} / ${formatUsdc(amount)}`}>
@@ -342,8 +330,8 @@ function friendly(e: any, net: Net) {
   const m = `${e?.message ?? e} ${(e?.logs ?? []).join(" ")}`;
   if (/reject|denied|cancel/i.test(m)) return "You declined the request in your wallet.";
   if (/insufficient lamports|insufficient funds|0x1\b/i.test(m)) return net === "mainnet"
-      ? "Not enough SOL for network fees. Add a little SOL to your wallet, then try again."
-      : "Not enough SOL for network fees. Use “Get 1 free SOL” at the top of the page, then try again.";
+      ? "Couldn't start the game just now. Please try again in a moment."
+      : "Couldn't start the game just now. Please try again in a moment.";
   if (/Paused/.test(m)) return "New games are paused right now.";
   if (/TableFull/.test(m)) return "That table just filled up. Pick another or start your own.";
   if (/AlreadySeated/.test(m)) return "You're already at that table.";

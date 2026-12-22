@@ -1,7 +1,5 @@
 "use client";
-import { useSponsored } from "@/lib/sponsor";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { formatUsdc } from "@market-holdem/sdk";
@@ -106,12 +104,7 @@ export function Header() {
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
-  const sponsored = useSponsored(net);
   const testNet = net === "devnet";
-  // starting a game needs ~0.07 SOL when fees are not sponsored (dealer 0.05 + rent and fees)
-  const lowSol = !sponsored && bal !== null && bal < 0.08 * LAMPORTS_PER_SOL;
-  // at a table you are already seated: the dealer pays the game's steps, so the warning only distracts
-  const atTable = usePathname()?.startsWith("/table/") ?? false;
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.05] bg-ink-950/75 backdrop-blur-xl">
@@ -152,7 +145,7 @@ export function Header() {
                 <span className={`chip !py-0.5 text-[10px] uppercase tracking-wider ${testNet ? "text-ink-300" : "chip-brand"}`} title={testNet ? "Practice network: test funds only" : "Real money"}>
                   {testNet ? "devnet" : "mainnet"}
                 </span>
-                <span className={`chip !py-0.5 num text-xs ${lowSol ? "text-down" : "text-ink-300"}`}>{bal === null ? "…" : (bal / LAMPORTS_PER_SOL).toFixed(2)} SOL</span>
+                <span className={`chip !py-0.5 num text-xs text-ink-300`}>{bal === null ? "…" : (bal / LAMPORTS_PER_SOL).toFixed(2)} SOL</span>
                 <span className="chip chip-brand !py-0.5 num text-xs">
                   <span className="w-3.5 h-3.5 rounded-full bg-[#2775ca] grid place-items-center text-[8px] font-bold text-white">$</span>
                   {usdc === null ? "…" : formatUsdc(usdc)}
@@ -171,7 +164,7 @@ export function Header() {
                 <div className="grid grid-cols-2 gap-2 px-3 py-2">
                   <div className="rounded-2xl bg-white/[0.04] border border-white/[0.06] p-2.5">
                     <div className="text-[10px] text-ink-400">SOL · fees</div>
-                    <div className={`num text-sm ${lowSol ? "text-down" : "text-ink-50"}`}>{bal === null ? "…" : (bal / LAMPORTS_PER_SOL).toFixed(3)}</div>
+                    <div className={`num text-sm text-ink-50`}>{bal === null ? "…" : (bal / LAMPORTS_PER_SOL).toFixed(3)}</div>
                   </div>
                   <div className="rounded-2xl p-2.5 text-white tile-lime">
                     <div className="text-[10px] text-accent/80">USDC · buy-ins</div>
@@ -203,18 +196,6 @@ export function Header() {
           ))}
         </div>
       </nav>
-      {player && lowSol && !atTable && (
-        <div className="border-t border-down/30 bg-down/10 text-center text-xs text-ink-100 py-1.5 px-4">
-          You need a little SOL for network fees.{" "}
-          {!testNet ? (
-            "Add some to this wallet to start a game."
-          ) : (
-            <button onClick={airdrop} disabled={dropping} className="underline text-ink-50">
-              {dropping ? "Requesting…" : "Get 1 free SOL"}
-            </button>
-          )}
-        </div>
-      )}
     </header>
   );
 }
