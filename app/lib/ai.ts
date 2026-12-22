@@ -58,20 +58,27 @@ export const AI_DEVNET: AiClusterConfig = {
 };
 
 /**
- * Mainnet: prepared, NOT active. No wallets exist and nothing is funded. Turning it on needs
- * your approval, a funding budget, KMS-held keys and legal clearance (docs/AI_PLAYERS.md).
+ * Mainnet: on, for the owner's real-money demo (approved 2026-12-22). The three trial wallets from
+ * scripts/mainnet-wallets.json (AI 1–3), funded once with 2 USDC + 0.025 SOL each; no treasury, so
+ * no automatic top-ups: an AI stops joining when its own wallet is below the limits. Seats are
+ * labelled "AI player" at real-money tables (docs/AI_PLAYERS.md).
  */
 export const AI_MAINNET: AiClusterConfig = {
   cluster: "mainnet",
-  enabled: false,
+  enabled: true,
   genesisHash: "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
   treasury: null,
-  ais: [],
+  ais: [
+    { id: "p1", name: "Marcus", username: "marcus_k", pubkey: new PublicKey("2aMkRXn9zPtEcNkvUZDY6TS8AmX5oRtSoL18oJu9BjHC") },
+    { id: "p2", name: "Priya", username: "priya.v", pubkey: new PublicKey("EPEDEWJQcpMvMpPPdgP5ApxH2oS6ydqwDSh7pB2uye1f") },
+    { id: "p3", name: "Leo", username: "leo_ash", pubkey: new PublicKey("3Dz3B3Vc6ySUY98bBPZW32JCYfwRKFddKB3RrZvxGQQi") },
+  ],
   limits: {
     stakePerTable: 500_000n,
     minUsdc: 500_000n,
-    minLamports: 20_000_000,
-    maxUsdcPerAi: 0n, // set from the approved budget
+    // a game costs an AI ~0.0013 SOL (join rent + claim fee); keep room for ~2 joins
+    minLamports: 3_000_000,
+    maxUsdcPerAi: 0n, // no treasury on mainnet: nothing is topped up automatically
     maxTopUpPerRun: 0n,
     lamportsPerAi: 0,
     fillDelaySecs: [5, 10],
