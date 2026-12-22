@@ -4,10 +4,12 @@ import { ConnectionProvider, useWallet, WalletProvider } from "@solana/wallet-ad
 import { WalletError } from "@solana/wallet-adapter-base";
 import { ConnectProvider } from "@/components/ConnectWallet";
 import { Keypair, PublicKey, Transaction, VersionedTransaction } from "@solana/web3.js";
-import { CLUSTER, endpointsFor, keypairWallet, MarketHoldemClient, WalletSigner } from "@market-holdem/sdk";
+import { keypairWallet, MarketHoldemClient, WalletSigner } from "@market-holdem/sdk";
+import { endpointsOf, type Net, netOfLocation, USDC_NET } from "./net";
 import { currentSponsor } from "./sponsor";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { burner, teeTokenStore } from "./storage";
+import { setExplorerNet } from "./format";
 
 export interface Player {
   pubkey: PublicKey;
@@ -17,9 +19,15 @@ export interface Player {
 }
 
 interface Ctx {
+  /** The network the page in front is on (the lobby's mode, or the open table's network). */
+  net: Net;
+  setNet(net: Net): void;
+  /** The player on `net`: their wallet, or on devnet the browser test wallet. */
   player: Player | null;
-  /** A read-only client for spectators (no wallet). */
+  /** A read-only client for spectators (no wallet), on `net`. */
   reader: MarketHoldemClient;
+  /** A test wallet is switched on but `net` is real money, where it is never used. */
+  burnerBlocked: boolean;
   setBurner(on: boolean): void;
   burnerOn: boolean;
   /** Disconnect the wallet, or switch the test wallet off. */
@@ -39,29 +47,29 @@ function readOnlySigner(): WalletSigner {
   return { publicKey, signTransaction: no as any, signAllTransactions: no as any, signMessage: no as any };
 }
 
-function makeClient(signer: WalletSigner, sponsored = false) {
-  const c = new MarketHoldemClient(signer);
-  c.teeAuth.store = teeTokenStore;
+// Each network gets its own client (RPCs, TEE sign-in tokens, fee sponsor): nothing is shared.
+function makeClient(net: Net, signer: WalletSigner, sponsored = false) {
+  const c = new MarketHoldemClient(signer, endpointsOf(net));
+  c.teeAuth.store = teeTokenStore(net);
   // The player's own base-layer transactions are fee-sponsored when /api/sponsor says it's on.
-  if (sponsored) void currentSponsor().then((sp) => (c.sponsor = sp));
+  if (sponsored) void currentSponsor(net).then((sp) => (c.sponsor = sp));
   return c;
 }
 
 function PlayerProvider({ children }: { children: ReactNode }) {
   const wallet = useWallet();
+  const [net, setNet] = useState<Net>(netOfLocation);
   const [burnerOn, setBurnerOn] = useState(false);
   const [burnerKp, setBurnerKp] = useState<Keypair | null>(null);
 
   useEffect(() => {
-    // the browser test wallet is devnet-only: never hold real money in localStorage
-    const on = CLUSTER !== "mainnet" && burner.enabled();
+    const on = burner.enabled();
     setBurnerOn(on);
     if (on) setBurnerKp(burner.load() ?? burner.create());
   }, []);
 
   const setBurner = useCallback(
     (on: boolean) => {
-      if (on && CLUSTER === "mainnet") return;
       burner.setEnabled(on);
       setBurnerOn(on);
       if (on) {
@@ -72,7 +80,7 @@ function PlayerProvider({ children }: { children: ReactNode }) {
     [wallet],
   );
 
-  const reader = useMemo(() => makeClient(readOnlySigner()), []);
+  const reader = useMemo(() => makeClient(net, readOnlySigner()), [net]);
 
   const player = useMemo<Player | null>(() => {
     if (wallet.connected && wallet.publicKey && wallet.signTransaction) {
@@ -84,14 +92,17 @@ function PlayerProvider({ children }: { children: ReactNode }) {
           : undefined,
         signMessage: wallet.signMessage,
       };
-      return { pubkey: wallet.publicKey, kind: "wallet", label: wallet.wallet?.adapter.name ?? "Wallet", client: makeClient(signer, true) };
+      return { pubkey: wallet.publicKey, kind: "wallet", label: wallet.wallet?.adapter.name ?? "Wallet", client: makeClient(net, signer, true) };
     }
-    if (burnerOn && burnerKp) {
-      return { pubkey: burnerKp.publicKey, kind: "burner", label: "Test wallet", client: makeClient(keypairWallet(burnerKp), true) };
+    // the browser test wallet is devnet-only: it is never used with real money
+    if (burnerOn && burnerKp && net === "devnet") {
+      return { pubkey: burnerKp.publicKey, kind: "burner", label: "Test wallet", client: makeClient(net, keypairWallet(burnerKp), true) };
     }
     return null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wallet.connected, wallet.publicKey?.toBase58(), burnerOn, burnerKp?.publicKey.toBase58()]);
+  }, [net, wallet.connected, wallet.publicKey?.toBase58(), burnerOn, burnerKp?.publicKey.toBase58()]);
+  const burnerBlocked = burnerOn && !wallet.connected && net !== "devnet";
+  setExplorerNet(net);
 
   const disconnect = useCallback(() => {
     if (wallet.connected) void wallet.disconnect();
@@ -99,7 +110,7 @@ function PlayerProvider({ children }: { children: ReactNode }) {
   }, [wallet, burnerOn, setBurner]);
   const walletIcon = player?.kind === "wallet" ? (wallet.wallet?.adapter.icon ?? null) : null;
 
-  return <PlayerCtx.Provider value={{ player, reader, setBurner, burnerOn, disconnect, walletIcon }}>{children}</PlayerCtx.Provider>;
+  return <PlayerCtx.Provider value={{ net, setNet, player, reader, burnerBlocked, setBurner, burnerOn, disconnect, walletIcon }}>{children}</PlayerCtx.Provider>;
 }
 
 /** Wallet errors in plain words: the connect sheet shows them. */
@@ -118,7 +129,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const [walletError, setWalletError] = useState<string | null>(null);
   const onError = useCallback((e: WalletError) => setWalletError(explain(e)), []);
   return (
-    <ConnectionProvider endpoint={endpointsFor().baseRpc}>
+    <ConnectionProvider endpoint={endpointsOf(USDC_NET).baseRpc}>
       <WalletProvider wallets={wallets} autoConnect onError={onError}>
         <PlayerProvider>
           <ConnectProvider walletError={walletError} clearError={() => setWalletError(null)}>

@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { isAi } from "./ai";
 import type { LiveTable } from "./hooks";
+import type { Net } from "./net";
 
 export interface AiTickState {
   status?: string;
@@ -13,7 +14,7 @@ export interface AiTickState {
   at: number;
 }
 
-export function useAiTick(table: LiveTable | null) {
+export function useAiTick(table: LiveTable | null, net: Net) {
   const [state, setState] = useState<AiTickState | null>(null);
   const seated = table ? table.seats.slice(0, table.seatCount) : [];
   const aiSeats = seated.filter((p) => isAi(p)).length;
@@ -30,10 +31,10 @@ export function useAiTick(table: LiveTable | null) {
     const run = async () => {
       while (!stop) {
         try {
-          const r = await fetch("/api/ai/tick", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tableId: table.tableId.toString() }) });
+          const r = await fetch(`/api/ai/tick?network=${net}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tableId: table.tableId.toString() }) });
           const d = await r.json();
           if (!stop) setState({ ...d, at: Date.now() });
-          if (["filled", "full", "acted", "done", "no-ai", "ignored", "missing"].includes(d.status)) break;
+          if (["filled", "full", "acted", "done", "no-ai", "ignored", "missing", "closed"].includes(d.status)) break;
         } catch (e) {
           if (!stop) setState({ error: String(e), at: Date.now() });
         }
@@ -45,6 +46,6 @@ export function useAiTick(table: LiveTable | null) {
       stop = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [due, key]);
+  }, [due, key, net]);
   return state;
 }

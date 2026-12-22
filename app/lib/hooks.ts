@@ -1,4 +1,5 @@
 "use client";
+import { endpointsOf, type Net } from "./net";
 import { useEffect, useRef, useState } from "react";
 import { Connection, Keypair, PublicKey, SystemProgram } from "@solana/web3.js";
 import {
@@ -177,14 +178,14 @@ export interface HelperStep {
  * Runs this browser's helpers for a table: the dealer (permissionless steps via `advance`) and
  * any bots the player funded. After the game every helper key sweeps its SOL back to the owner.
  */
-export function useHelpers(owner: PublicKey | null, tableId: bigint | null) {
+export function useHelpers(owner: PublicKey | null, tableId: bigint | null, net: Net) {
   const [steps, setSteps] = useState<HelperStep[]>([]);
   const [botKeys, setBotKeys] = useState<string[]>([]);
   const [status, setStatus] = useState<"none" | "running" | "sweeping" | "done">("none");
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {
     if (!owner || tableId === null) return;
-    const h = helpers.load(tableId);
+    const h = helpers.load(net, tableId);
     if (!h || !h.owner.equals(owner)) return;
     setBotKeys(h.bots.map((b) => b.publicKey.toBase58()));
     if (h.swept) {
@@ -193,7 +194,7 @@ export function useHelpers(owner: PublicKey | null, tableId: bigint | null) {
     }
     setStatus("running");
     let stop = false;
-    const dealer = MarketHoldemClient.fromKeypair(h.dealer);
+    const dealer = MarketHoldemClient.fromKeypair(h.dealer, endpointsOf(net));
     const bots = h.bots.map(
       (kp, i) =>
         new Bot(kp, {
@@ -203,7 +204,7 @@ export function useHelpers(owner: PublicKey | null, tableId: bigint | null) {
           useSession: false,
           thinkMs: [900, 2600],
           log: (bot, msg) => console.debug(`[bot ${bot}] ${msg}`),
-        }),
+        }, endpointsOf(net)),
     );
     const record = (s: HelperStep) => setSteps((prev) => [...prev, s]);
 
@@ -230,7 +231,7 @@ export function useHelpers(owner: PublicKey | null, tableId: bigint | null) {
     const sweep = async () => {
       setStatus("sweeping");
       for (const kp of [h.dealer, ...h.bots]) {
-        const c = MarketHoldemClient.fromKeypair(kp);
+        const c = MarketHoldemClient.fromKeypair(kp, endpointsOf(net));
         for (let i = 0; i < 3; i++) {
           try {
             const bal = await c.base.getBalance(kp.publicKey, "confirmed");
@@ -243,7 +244,7 @@ export function useHelpers(owner: PublicKey | null, tableId: bigint | null) {
           }
         }
       }
-      helpers.markSwept(tableId);
+      helpers.markSwept(net, tableId);
       setStatus("done");
     };
 
@@ -277,7 +278,7 @@ export function useHelpers(owner: PublicKey | null, tableId: bigint | null) {
     return () => {
       stop = true;
     };
-  }, [owner?.toBase58(), tableId, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [owner?.toBase58(), tableId, refresh, net]); // eslint-disable-line react-hooks/exhaustive-deps
   return { steps, botKeys, status, restart: () => setRefresh((x) => x + 1) };
 }
 

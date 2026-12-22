@@ -1,8 +1,12 @@
-// Browser persistence. Everything here is devnet-only hot-key material (burner wallet, session
+// Browser persistence: hot-key material (burner wallet, session
 // keys, bot and dealer keys the player funded); nothing is sent anywhere.
 "use client";
 import { Keypair, PublicKey } from "@solana/web3.js";
-import type { Session, TokenStore } from "@market-holdem/sdk";
+import type { Cluster, Session, TokenStore } from "@market-holdem/sdk";
+
+// Keys are kept per network so a devnet key is never offered on mainnet or the other way round.
+// Devnet keeps the original key names (existing players keep their sessions and tables).
+const ns = (net: Cluster) => (net === "mainnet" ? "mh:main:" : "mh:");
 
 const ls = () => (typeof window === "undefined" ? null : window.localStorage);
 const read = <T>(k: string): T | null => {
@@ -33,10 +37,10 @@ export const burner = {
 };
 
 // ---------------------------------------------------------------- TEE auth tokens
-export const teeTokenStore: TokenStore = {
-  get: (pubkey) => read(`mh:tee:${pubkey}`),
-  set: (pubkey, v) => write(`mh:tee:${pubkey}`, v),
-};
+export const teeTokenStore = (net: Cluster): TokenStore => ({
+  get: (pubkey) => read(`${ns(net)}tee:${pubkey}`),
+  set: (pubkey, v) => write(`${ns(net)}tee:${pubkey}`, v),
+});
 
 // ---------------------------------------------------------------- session keys
 interface StoredSession {
@@ -45,13 +49,13 @@ interface StoredSession {
   validUntil: number;
 }
 export const sessions = {
-  load(owner: PublicKey): Session | null {
-    const s = read<StoredSession>(`mh:session:${owner.toBase58()}`);
+  load(net: Cluster, owner: PublicKey): Session | null {
+    const s = read<StoredSession>(`${ns(net)}session:${owner.toBase58()}`);
     if (!s || s.validUntil < Date.now() / 1000 + 15 * 60) return null;
     return { signer: kp(s.secret), token: new PublicKey(s.token), validUntil: s.validUntil };
   },
-  save(owner: PublicKey, s: Session) {
-    write(`mh:session:${owner.toBase58()}`, { secret: secretOf(s.signer), token: s.token.toBase58(), validUntil: s.validUntil });
+  save(net: Cluster, owner: PublicKey, s: Session) {
+    write(`${ns(net)}session:${owner.toBase58()}`, { secret: secretOf(s.signer), token: s.token.toBase58(), validUntil: s.validUntil });
   },
 };
 
@@ -66,37 +70,37 @@ export interface TableHelpers {
   refundTo?: string;
 }
 export const helpers = {
-  load(tableId: bigint): { owner: PublicKey; dealer: Keypair; bots: Keypair[]; swept: boolean; refundTo: PublicKey } | null {
-    const h = read<TableHelpers>(`mh:helpers:${tableId}`);
+  load(net: Cluster, tableId: bigint): { owner: PublicKey; dealer: Keypair; bots: Keypair[]; swept: boolean; refundTo: PublicKey } | null {
+    const h = read<TableHelpers>(`${ns(net)}helpers:${tableId}`);
     if (!h) return null;
     return { owner: new PublicKey(h.owner), dealer: kp(h.dealer), bots: h.bots.map(kp), swept: !!h.swept, refundTo: new PublicKey(h.refundTo ?? h.owner) };
   },
-  save(tableId: bigint, owner: PublicKey, dealer: Keypair, bots: Keypair[], refundTo: PublicKey = owner) {
-    write(`mh:helpers:${tableId}`, { owner: owner.toBase58(), dealer: secretOf(dealer), bots: bots.map(secretOf), refundTo: refundTo.toBase58() });
+  save(net: Cluster, tableId: bigint, owner: PublicKey, dealer: Keypair, bots: Keypair[], refundTo: PublicKey = owner) {
+    write(`${ns(net)}helpers:${tableId}`, { owner: owner.toBase58(), dealer: secretOf(dealer), bots: bots.map(secretOf), refundTo: refundTo.toBase58() });
   },
-  setRefundTo(tableId: bigint, to: PublicKey) {
-    const h = read<TableHelpers>(`mh:helpers:${tableId}`);
-    if (h) write(`mh:helpers:${tableId}`, { ...h, refundTo: to.toBase58() });
+  setRefundTo(net: Cluster, tableId: bigint, to: PublicKey) {
+    const h = read<TableHelpers>(`${ns(net)}helpers:${tableId}`);
+    if (h) write(`${ns(net)}helpers:${tableId}`, { ...h, refundTo: to.toBase58() });
   },
-  addBots(tableId: bigint, bots: Keypair[]) {
-    const h = read<TableHelpers>(`mh:helpers:${tableId}`);
+  addBots(net: Cluster, tableId: bigint, bots: Keypair[]) {
+    const h = read<TableHelpers>(`${ns(net)}helpers:${tableId}`);
     if (!h) return;
     h.bots.push(...bots.map(secretOf));
-    write(`mh:helpers:${tableId}`, h);
+    write(`${ns(net)}helpers:${tableId}`, h);
   },
-  markSwept(tableId: bigint) {
-    const h = read<TableHelpers>(`mh:helpers:${tableId}`);
-    if (h) write(`mh:helpers:${tableId}`, { ...h, swept: true });
+  markSwept(net: Cluster, tableId: bigint) {
+    const h = read<TableHelpers>(`${ns(net)}helpers:${tableId}`);
+    if (h) write(`${ns(net)}helpers:${tableId}`, { ...h, swept: true });
   },
 };
 
 // ---------------------------------------------------------------- my tables (lobby "resume")
 export const myTables = {
-  list(owner: PublicKey): string[] {
-    return read<string[]>(`mh:tables:${owner.toBase58()}`) ?? [];
+  list(net: Cluster, owner: PublicKey): string[] {
+    return read<string[]>(`${ns(net)}tables:${owner.toBase58()}`) ?? [];
   },
-  add(owner: PublicKey, tableId: bigint) {
-    const l = myTables.list(owner).filter((x) => x !== tableId.toString());
-    write(`mh:tables:${owner.toBase58()}`, [tableId.toString(), ...l].slice(0, 20));
+  add(net: Cluster, owner: PublicKey, tableId: bigint) {
+    const l = myTables.list(net, owner).filter((x) => x !== tableId.toString());
+    write(`${ns(net)}tables:${owner.toBase58()}`, [tableId.toString(), ...l].slice(0, 20));
   },
 };
