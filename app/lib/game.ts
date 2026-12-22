@@ -42,12 +42,13 @@ function assertOpen(client: MarketHoldemClient) {
 
 async function send(client: MarketHoldemClient, ixs: (TransactionInstruction | null)[], s: Session) {
   const fresh = ixs.some((i) => i && i.programId.toBase58() === "KeyspM2ssCJbqUhQ4k7sveSiY4WjnYsrXkC8oDbwde5");
-  const sig = await client.sendBase(
+  // Save the key before sending: if the confirmation is lost the session still exists on chain,
+  // and a stored key is only reused after sessionValid() checks it there.
+  if (fresh) sessions.save(netOfClient(client), client.me, s);
+  return client.sendBase(
     ixs.filter((i): i is TransactionInstruction => !!i),
     fresh ? [s.signer] : [],
   );
-  if (fresh) sessions.save(netOfClient(client), client.me, s);
-  return sig;
 }
 
 /** Sign in to the TEE now (one message signature) so reading the hand later needs no prompt. */
@@ -115,6 +116,11 @@ export async function fillWithBots(client: MarketHoldemClient, tableId: bigint, 
 }
 
 export const mySession = (client: MarketHoldemClient) => sessions.load(netOfClient(client), client.me);
+/** The stored session key, only if it really exists on chain (it is saved before its transaction lands). */
+export async function liveSession(client: MarketHoldemClient) {
+  const s = mySession(client);
+  return s && (await client.sessionValid(s).catch(() => false)) ? s : null;
+}
 
 /** Make sure a session key exists (one wallet signature) — for players who joined elsewhere. */
 export async function ensureSession(client: MarketHoldemClient) {

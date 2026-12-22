@@ -17,7 +17,7 @@ import {
 } from "@market-holdem/sdk";
 import { usePlayer } from "@/lib/providers";
 import { BOT_STYLES, useActivity, useErClock, useHelpers, useMyHand, usePrices, useRevealedHands, useTable } from "@/lib/hooks";
-import { botsAllowed, createTable, ensureSession, fillWithBots, joinTable, mySession, playVsBots, teeSignIn } from "@/lib/game";
+import { botsAllowed, createTable, ensureSession, fillWithBots, joinTable, liveSession, playVsBots, teeSignIn } from "@/lib/game";
 import { BOT_NAMES, explorerTx, fmtPct, money, short, stake } from "@/lib/format";
 import { PokerTable, SeatView } from "./PokerTable";
 import { ActionBar } from "./ActionBar";
@@ -88,7 +88,8 @@ export function TableScreen({ id, net: tableNet }: { id: string; net: Net }) {
 
   useEffect(() => {
     if (!client) return;
-    setSession(mySession(client));
+    setSession(null);
+    void liveSession(client).then(setSession);
     setAuthed(client.teeAuth.has(client.me));
     // Burner wallets sign the TEE challenge locally: authenticate without asking.
     if (player?.kind === "burner" && !client.teeAuth.has(client.me)) void teeSignIn(client).then(() => setAuthed(true));
@@ -238,7 +239,7 @@ export function TableScreen({ id, net: tableNet }: { id: string; net: Net }) {
       if (c) setRecord(c);
     });
   const join = () =>
-    guarded("Joining…", async () => (await joinTable(client!, table.tableId), await teeSignIn(client!), setAuthed(true), setSession(mySession(client!))));
+    guarded("Joining…", async () => (await joinTable(client!, table.tableId), await teeSignIn(client!), setAuthed(true), setSession(await liveSession(client!))));
   const copyInvite = async () => {
     await navigator.clipboard.writeText(window.location.href).catch(() => {});
     setInviteCopied(true);
