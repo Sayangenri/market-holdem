@@ -176,7 +176,7 @@ export class MarketHoldemClient {
   private async confirm(conn: Connection, sig: string, blockhash: string, lastValidBlockHeight: number) {
     let res: { value: { err: unknown } };
     try {
-      res = await conn.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+      res = await this.pollConfirm(conn, sig, lastValidBlockHeight);
     } catch (e) {
       // A slow RPC can miss the confirmation and report the blockhash expired even though the
       // transaction landed. Ask for its status before calling it failed, so nobody pays twice.
@@ -191,6 +191,16 @@ export class MarketHoldemClient {
     if (res.value.err) {
       const logs = await this.logsOf(conn, sig);
       throw new TxError(`transaction failed: ${JSON.stringify(res.value.err)}`, sig, logs);
+    }
+  }
+
+  /** Poll the signature every half second: much faster than a subscription on slow public RPCs. */
+  private async pollConfirm(conn: Connection, sig: string, lastValidBlockHeight: number): Promise<{ value: { err: unknown } }> {
+    for (let i = 0; ; i++) {
+      const st = (await conn.getSignatureStatuses([sig]).catch(() => null))?.value[0];
+      if (st && (st.err || st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return { value: { err: st.err } };
+      if (i % 6 === 5 && (await conn.getBlockHeight("confirmed").catch(() => 0)) > lastValidBlockHeight) throw new Error(`Signature ${sig} has expired: block height exceeded.`);
+      await sleep(500);
     }
   }
 
@@ -706,10 +716,12 @@ export class MarketHoldemClient {
     for (let s = 0; s < MAX_SEATS; s++) {
       if (!infos[s]?.owner.equals(DELEGATION_PROGRAM_ID)) delegateIxs.push(await this.delegateHandIx(table, s, t.seats[s]));
     }
-    const sigs: string[] = [];
-    // Two hands per transaction keeps each well under the size and CU limits.
+    // Every delegation below is independent, so they all go out at once and the game starts after
+    // one round of confirmations instead of seven. Two hands per transaction keeps each well under
+    // the size and CU limits.
+    const pending: Promise<string>[] = [];
     for (let i = 0; i < delegateIxs.length; i += 2) {
-      sigs.push(await this.sendBase([ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 }), ...delegateIxs.slice(i, i + 2)]));
+      pending.push(this.sendBase([ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 }), ...delegateIxs.slice(i, i + 2)]));
     }
     const chipRemaining: { pubkey: PublicKey; isSigner: boolean; isWritable: boolean }[] = [];
     if (t.kind === "usdc") {
@@ -719,13 +731,19 @@ export class MarketHoldemClient {
       const info = await this.base.getAccountInfo(payout, "confirmed");
       if (info?.owner.equals(PROGRAM_ID)) {
         const ready = decodeTokenPayout(this.coder, payout, info.data).chipsReady;
+        // whichever chip transaction lands last also delegates the payout record (chips_ready full)
         for (let i = 0; i <= POT; i++) {
           if (ready & (1 << i)) continue;
-          sigs.push(await this.sendBase([ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 }), await this.delegateChipsIx(t, i)]));
+          pending.push(this.delegateChipsIx(t, i).then((ix) => this.sendBase([ComputeBudgetProgram.setComputeUnitLimit({ units: 400_000 }), ix])));
         }
       }
       for (const a of [payout, delegationPdas(payout).record]) chipRemaining.push({ pubkey: a, isSigner: false, isWritable: false });
     }
+    const settled = await Promise.allSettled(pending);
+    const failed = settled.find((r): r is PromiseRejectedResult => r.status === "rejected");
+    // a failed one is retried on the next run: the steps above skip what is already delegated
+    if (failed) throw failed.reason;
+    const sigs = settled.map((r) => (r as PromiseFulfilledResult<string>).value);
     const d = delegationPdas(table);
     const start = await this.program.methods
       .startGame(new BN(tableId.toString()))

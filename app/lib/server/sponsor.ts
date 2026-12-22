@@ -19,8 +19,11 @@ const DEPOSITS = new Set(
 );
 export const realMoneyOpen = () => process.env.NEXT_PUBLIC_USDC_LIVE === "1";
 
-/** Most the sponsor may lose in one transaction: dealer 0.05 + 3 bots 0.036 + rent/session ≈ 0.02 + fee. */
-export const MAX_SPEND = Math.round(0.12 * LAMPORTS_PER_SOL);
+/**
+ * Most the sponsor may lose in one transaction. Practice: dealer 0.05 + 3 bots 0.036 + rent/session
+ * ≈ 0.02 + fee. Real money has no bots (the AIs pay their own way): dealer 0.05 + session 0.013 + fee.
+ */
+export const maxSpend = (net: Net) => Math.round((net === "mainnet" ? 0.08 : 0.12) * LAMPORTS_PER_SOL);
 /** Never sponsor below this balance; the app falls back to the player paying. */
 export const FLOOR = Math.round(0.03 * LAMPORTS_PER_SOL);
 /** Best-effort abuse limits (per server instance; devnet SOL only). */
@@ -45,7 +48,7 @@ export async function sponsorStatus(net: Net) {
   if (!kp) return { enabled: false as const };
   await assertNet(net);
   const balance = await conn(net).getBalance(kp.publicKey, "confirmed");
-  return { enabled: balance > FLOOR + MAX_SPEND, feePayer: kp.publicKey.toBase58(), balance: balance / LAMPORTS_PER_SOL };
+  return { enabled: balance > FLOOR + maxSpend(net), feePayer: kp.publicKey.toBase58(), balance: balance / LAMPORTS_PER_SOL };
 }
 
 const hits = new Map<string, number[]>();
@@ -110,11 +113,11 @@ export async function cosign(net: Net, b64: string, ip: string): Promise<string>
 
   const c = conn(net);
   const before = await c.getBalance(me, "confirmed");
-  if (before - MAX_SPEND < FLOOR) throw new Refused("the sponsor wallet is low on SOL");
+  if (before - maxSpend(net) < FLOOR) throw new Refused("the sponsor wallet is low on SOL");
 
   tx.partialSign(kp);
   if (!tx.verifySignatures(true)) throw new Refused("bad signature");
-  // Run it first: it must succeed, and the sponsor must lose at most MAX_SPEND.
+  // Run it first: it must succeed, and the sponsor must lose at most maxSpend(net).
   const raw = tx.serialize();
   const sim = await c.simulateTransaction(VersionedTransaction.deserialize(raw), {
     sigVerify: true,
@@ -128,6 +131,6 @@ export async function cosign(net: Net, b64: string, ip: string): Promise<string>
   }
   const after = sim.value.accounts?.[0]?.lamports ?? 0;
   const spent = before - after;
-  if (spent > MAX_SPEND) throw new Refused(`would cost the sponsor ${spent / LAMPORTS_PER_SOL} SOL (cap ${MAX_SPEND / LAMPORTS_PER_SOL})`);
+  if (spent > maxSpend(net)) throw new Refused(`would cost the sponsor ${spent / LAMPORTS_PER_SOL} SOL (cap ${maxSpend(net) / LAMPORTS_PER_SOL})`);
   return raw.toString("base64");
 }

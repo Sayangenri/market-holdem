@@ -1,6 +1,7 @@
 "use client";
 import { useSponsored } from "@/lib/sponsor";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { formatUsdc } from "@market-holdem/sdk";
@@ -109,6 +110,8 @@ export function Header() {
   const testNet = net === "devnet";
   // starting a game needs ~0.07 SOL when fees are not sponsored (dealer 0.05 + rent and fees)
   const lowSol = !sponsored && bal !== null && bal < 0.08 * LAMPORTS_PER_SOL;
+  // at a table you are already seated: the dealer pays the game's steps, so the warning only distracts
+  const atTable = usePathname()?.startsWith("/table/") ?? false;
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.05] bg-ink-950/75 backdrop-blur-xl">
@@ -200,7 +203,7 @@ export function Header() {
           ))}
         </div>
       </nav>
-      {player && lowSol && (
+      {player && lowSol && !atTable && (
         <div className="border-t border-down/30 bg-down/10 text-center text-xs text-ink-100 py-1.5 px-4">
           You need a little SOL for network fees.{" "}
           {!testNet ? (
