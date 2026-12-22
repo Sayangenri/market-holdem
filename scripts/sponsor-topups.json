@@ -1,0 +1,19 @@
+[
+  {
+    "at": "2026-12-22T00:00:00Z",
+    "note": "time approximate: the script's confirm step falsely reported expiry; status checked by hand: finalized at slot 484546474",
+    "network": "mainnet",
+    "from": "25eBahjsFx15pzqQAwk5NMrwYZunEXjvwPhqJ3aMBNvq",
+    "to": "9JqEEUFFE8PjcEdjJ7mASfeTRenGV8XzAAHAJ1iBWptk",
+    "sol": 0.2,
+    "sig": "4JtsDMD7hfAYEjHdLvVhAiGtgrXHdJfd7fqEqMtZ48fMEADVcHMZVubco3QScCcraovdEsuq5vtEeap4iWk5rzeL",
+    "deployer": {
+      "before": 1.924542606,
+      "after": 1.724537606
+    },
+    "sponsor": {
+      "before": 0.082168928,
+      "after": 0.282168928
+    }
+  }
+]
