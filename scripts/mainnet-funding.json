@@ -1,7 +1,7 @@
 [
   {
     "at": "2026-12-21T14:19:15.359Z",
-    "label": "deployment wallet → 3 AI players: 2 USDC + 0.025 SOL each",
+    "label": "deployment wallet \u2192 3 AI players: 2 USDC + 0.025 SOL each",
     "sig": "cmj1QVZG7ykUfhFB37tPLpbZMsk4AsyJk4ETWKGKvAbeXxwgtKQhvWevK1D17v5FBfDdWmEQhHGT5wDPmmTWBz8",
     "explorer": "https://explorer.solana.com/tx/cmj1QVZG7ykUfhFB37tPLpbZMsk4AsyJk4ETWKGKvAbeXxwgtKQhvWevK1D17v5FBfDdWmEQhHGT5wDPmmTWBz8",
     "deployer": {
@@ -25,5 +25,46 @@
         "usdc": 2
       }
     ]
+  },
+  {
+    "at": "2026-12-22T03:39:20.462Z",
+    "label": "deployment wallet \u2192 demo wallet 1 USDC + 0.03 SOL (+ USDC account rent), \u2192 fee sponsor 0.10 SOL",
+    "sig": "24dkKyr9cEBBGD3ssSQ86vdk1Fvh8UzEY2EDrzHeTcPPEEvJZKJ6bMBV3hTYvvuYo6FRG5qmamA58AYHejc5qnqs",
+    "explorer": "https://explorer.solana.com/tx/24dkKyr9cEBBGD3ssSQ86vdk1Fvh8UzEY2EDrzHeTcPPEEvJZKJ6bMBV3hTYvvuYo6FRG5qmamA58AYHejc5qnqs",
+    "feeSol": 5e-06,
+    "before": {
+      "deployer": {
+        "sol": 2055302081,
+        "usdc": "3797502"
+      },
+      "demo": {
+        "sol": 0,
+        "usdc": "0"
+      },
+      "sponsor": {
+        "sol": 185888895
+      }
+    },
+    "after": {
+      "deployer": {
+        "sol": 1924542606,
+        "usdc": "2797502"
+      },
+      "demo": {
+        "sol": 30000000,
+        "usdc": "1000000"
+      },
+      "sponsor": {
+        "sol": 285888895
+      }
+    },
+    "checks": {
+      "demoUsdc": true,
+      "demoSol": true,
+      "sponsorSol": true,
+      "deployerUsdc": true,
+      "deployerSol": true
+    },
+    "note": "deployment wallet SOL out 0.130759475 = 0.03 + 0.10 + 0.000754475 USDC-account rent + 0.000005 fee. The first check assumed 0.00203928 rent; mainnet's rent-exempt minimum for 165 bytes is 0.000754475, so the check was corrected after reading the transaction."
   }
 ]
