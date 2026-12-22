@@ -103,7 +103,7 @@ async function mainnet(): Promise<Analytics> {
   // deployed and configured: read it exactly like devnet, from mainnet
   if (info?.executable && config) {
     const data = await read("mainnet");
-    return { ...data, note: "Live on mainnet: real USDC, 3% house fee. Trial games played by the team and its AI players." };
+    return { ...data, note: "Live on mainnet: real USDC, 3% house fee. Trial games played by the team." };
   }
   return notLive(info);
 }

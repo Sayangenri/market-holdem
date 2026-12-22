@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Analytics, Network } from "@/lib/server/analytics";
+import { playerName } from "@/lib/names";
 import { fmtPct, short } from "@/lib/format";
 
 const usd = (n: number, d = 2) => `$${n.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d })}`;
@@ -12,6 +13,18 @@ const int = (n: number) => n.toLocaleString();
 const fine = (n: number) => (n > 0 && n < 1 ? `$${n.toFixed(4)}` : usd(n));
 /** The tab being shown; set at the top of each AnalyticsPage render (one page, one network). */
 let shownNet: Network = "mainnet";
+
+/** A player's name when it is one of the game's own wallets, else its short address. */
+function Who({ wallet }: { wallet: string }) {
+  const name = playerName(wallet, shownNet);
+  return name ? (
+    <>
+      <span className="font-sans">{name}</span> <span className="text-ink-400 text-[11px]">{short(wallet, 4)}</span>
+    </>
+  ) : (
+    <>{short(wallet)}</>
+  );
+}
 const explorer = (kind: "address", a: string) => `https://explorer.solana.com/${kind}/${a}${shownNet === "mainnet" ? "" : "?cluster=devnet"}`;
 
 function Tile({ label, value, sub, big }: { label: string; value: string; sub?: string; big?: boolean }) {
@@ -381,7 +394,7 @@ export function AnalyticsPage() {
                             <td className="py-2 pr-3 text-ink-400">{i + 1}</td>
                             <td className="py-2 pr-3">
                               <a href={explorer("address", p.wallet)} target="_blank" rel="noreferrer" className="text-ink-100 hover:text-accent">
-                                {short(p.wallet)}
+                                <Who wallet={p.wallet} />
                               </a>
                             </td>
                             <td className="py-2 pr-3 text-right text-ink-300">{p.games}</td>
@@ -449,7 +462,7 @@ export function AnalyticsPage() {
                               ? "—"
                               : g.winners.map((w) => (
                                   <div key={w.wallet}>
-                                    {short(w.wallet)}
+                                    <Who wallet={w.wallet} />
                                     {w.amount !== null && <span className="text-up"> · {usd(w.amount)}</span>}
                                   </div>
                                 ))}

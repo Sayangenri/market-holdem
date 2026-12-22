@@ -35,11 +35,11 @@ Config [`CTcX…XZFb`](https://explorer.solana.com/address/CTcXFPPPWHSJRrGGYV4hU
 
 Seats: the deployment wallet (host, also the fee treasury) and the 3 AI wallets, each played by a strategy bot. The fee sponsor ran every automatic step (start, deal, betting, settle, pay out).
 
-| Game | Table | Styles (host, AI 1, AI 2, AI 3) | Pot | 3% fee | Winner | Showdown | Wallet changes (host, AI 1, AI 2, AI 3) |
+| Game | Table | Styles (host, Marcus, Priya, Leo) | Pot | 3% fee | Winner | Showdown | Wallet changes (host, Marcus, Priya, Leo) |
 |---|---|---|---|---|---|---|---|
-| 1 | [`H9eC…ygr7`](https://explorer.solana.com/address/H9eC36VjBvgyS2AV8YZ1AJWx9a6VGuSsg2wW2yFKygr7) | conservative, aggressive, bluffing, conservative | 0.6458 | 0.0194 | AI 1 | yes | -0.2723, +0.3348, -0.0208, -0.0417 |
+| 1 | [`H9eC…ygr7`](https://explorer.solana.com/address/H9eC36VjBvgyS2AV8YZ1AJWx9a6VGuSsg2wW2yFKygr7) | conservative, aggressive, bluffing, conservative | 0.6458 | 0.0194 | Marcus | yes | -0.2723, +0.3348, -0.0208, -0.0417 |
 | 2 | [`9gzq…qBRi`](https://explorer.solana.com/address/9gzqERB7xTynrZT7MJvRpPP8z9CaHS64i8jFu5o4qBRi) | aggressive, conservative, aggressive, bluffing | 0.4583 | 0.0137 | Host (deployment wallet) | yes | +0.3125, -0.1458, -0.1458, -0.0208 |
-| 3 | [`HUvP…CQ5b`](https://explorer.solana.com/address/HUvPLCknSQwWDjVuE4v1EzT1ETk9oESjX7qJ2PXNCQ5b) | bluffing, conservative, aggressive, aggressive | 0.9375 | 0.0281 | AI 3 | yes | -0.2427, -0.0417, -0.3125, +0.5969 |
+| 3 | [`HUvP…CQ5b`](https://explorer.solana.com/address/HUvPLCknSQwWDjVuE4v1EzT1ETk9oESjX7qJ2PXNCQ5b) | bluffing, conservative, aggressive, aggressive | 0.9375 | 0.0281 | Leo | yes | -0.2427, -0.0417, -0.3125, +0.5969 |
 
 The host's change includes the fee it receives as treasury. Game 1 was the table seated by the first run (which crashed on the RPC rate limit before the game started); it was resumed, so no deposit was wasted.
 
@@ -85,9 +85,9 @@ Every signature is in `scripts/mainnet-e2e-results.json`. Moves inside a hand ru
 |---|---|---|---|
 | Deployment (host + treasury) | 2.0553 | 4 | 3.797502 |
 | Fee sponsor | 0.1859 | 0 | 0 |
-| AI 1 | 0.0203 | 2 | 2.14729 |
-| AI 2 | 0.0211 | 2 | 1.520841 |
-| AI 3 | 0.0211 | 2 | 2.534367 |
+| Marcus | 0.0203 | 2 | 2.14729 |
+| Priya | 0.0211 | 2 | 1.520841 |
+| Leo | 0.0211 | 2 | 2.534367 |
 | **Total** | **2.3037** | **10** | **10.000000** |
 
 - USDC: none created or lost. 10 USDC in, 10 USDC across the wallets. House revenue: 0.061247 USDC (0.019374 + 0.013749 + 0.028124), all collected to the treasury.
