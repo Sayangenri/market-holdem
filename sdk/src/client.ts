@@ -469,8 +469,11 @@ export class MarketHoldemClient {
   /** USDC in `owner`'s wallet (base units of the configured mint). */
   async usdcBalance(owner: PublicKey = this.me): Promise<bigint> {
     const { tokenMint } = await this.fetchConfig();
-    const r = await this.base.getTokenAccountBalance(ata(tokenMint, owner), "confirmed").catch(() => null);
-    return r ? BigInt(r.value.amount) : 0n;
+    // a plain account read: some free RPCs refuse getTokenAccountBalance ("indexed" method)
+    const info = await this.base.getAccountInfo(ata(tokenMint, owner), "confirmed");
+    if (!info) return 0n; // no USDC account yet
+    if (info.data.length < 72) throw new Error("not a token account");
+    return Buffer.from(info.data).readBigUInt64LE(64); // SPL token account: amount at byte 64
   }
 
   /** Create a USDC table: the buy-in (default 0.5 USDC) moves to the escrow, the host gets 24 CHIP. */

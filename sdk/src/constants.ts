@@ -19,8 +19,8 @@ export const DEVNET = {
  * Mainnet, checked live 2026-12-21 by scripts/mainnet-check.ts (mainnet-check-results.json):
  * mainnet-tee (and mainnet-tee-as) report identity MTEWG…xzo, the same TEE validator as devnet, and
  * serve the same 16 oracle feed accounts, fresh; the router answers getRoutes. MagicBlock's mainnet
- * base RPC returned 403 (regional block) from the dev machine, so `NEXT_PUBLIC_BASE_RPC` /
- * `MARKET_HOLDEM_BASE_RPC` can point the base layer at another mainnet RPC.
+ * base RPC returned 403 (regional block) from the dev machine, so `NEXT_PUBLIC_MAINNET_RPC` (and
+ * `NEXT_PUBLIC_MAINNET_BROWSER_RPC`) can point the base layer at another mainnet RPC.
  */
 export const MAINNET = {
   baseRpc: "https://rpc.magicblock.app/mainnet",
@@ -35,10 +35,6 @@ export const GENESIS: Record<Cluster, string> = {
   mainnet: "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
 };
 
-/**
- * The cluster this build talks to: `NEXT_PUBLIC_CLUSTER` (app, inlined at build time) or
- * `MARKET_HOLDEM_CLUSTER` (scripts). Anything but "mainnet" means devnet.
- */
 // Read as literal `process.env.NEXT_PUBLIC_*` so Next.js inlines them into the browser bundle
 // (an indirect `env.X` read is left as-is and is undefined in the browser).
 const read = (f: () => string | undefined) => {
@@ -48,18 +44,23 @@ const read = (f: () => string | undefined) => {
     return undefined; // no `process` at all
   }
 };
-const PUBLIC_CLUSTER = read(() => process.env.NEXT_PUBLIC_CLUSTER);
-// in the browser, NEXT_PUBLIC_BROWSER_RPC wins: some RPCs serve servers but refuse browser origins
-const PUBLIC_BASE_RPC =
-  (typeof window !== "undefined" ? read(() => process.env.NEXT_PUBLIC_BROWSER_RPC) : undefined) || read(() => process.env.NEXT_PUBLIC_BASE_RPC);
-export const CLUSTER: Cluster = (() => {
-  const v = PUBLIC_CLUSTER ?? (typeof process !== "undefined" ? process.env.MARKET_HOLDEM_CLUSTER : undefined);
-  return v === "mainnet" ? "mainnet" : "devnet";
-})();
+// Per-network base RPCs, each set on its own; a site serving both networks configures each one.
+// In the browser the *_BROWSER_RPC value wins: some RPCs serve servers but refuse browser origins.
+const browser = typeof window !== "undefined";
+const RPC_OVERRIDE: Record<Cluster, string | undefined> = {
+  mainnet: (browser ? read(() => process.env.NEXT_PUBLIC_MAINNET_BROWSER_RPC) : undefined) || read(() => process.env.NEXT_PUBLIC_MAINNET_RPC),
+  devnet: (browser ? read(() => process.env.NEXT_PUBLIC_DEVNET_BROWSER_RPC) : undefined) || read(() => process.env.NEXT_PUBLIC_DEVNET_RPC),
+};
+/**
+ * The cluster a script talks to by default (`MARKET_HOLDEM_CLUSTER`). The web app never uses it:
+ * it names the network of every client it makes (app/lib/net.ts).
+ */
+export const CLUSTER: Cluster = read(() => process.env.MARKET_HOLDEM_CLUSTER) === "mainnet" ? "mainnet" : "devnet";
 
-/** Endpoints for `cluster`, with an optional base-RPC override from the environment. */
+/** Endpoints for `cluster`, with that cluster's own base-RPC override from the environment. */
 export function endpointsFor(cluster: Cluster = CLUSTER) {
-  const base = PUBLIC_BASE_RPC ?? (typeof process !== "undefined" ? process.env.MARKET_HOLDEM_BASE_RPC : undefined);
+  // scripts: MARKET_HOLDEM_BASE_RPC belongs to their MARKET_HOLDEM_CLUSTER only
+  const base = RPC_OVERRIDE[cluster] ?? (cluster === CLUSTER ? read(() => process.env.MARKET_HOLDEM_BASE_RPC) : undefined);
   const ep = cluster === "mainnet" ? MAINNET : DEVNET;
   return { ...ep, baseRpc: base || ep.baseRpc };
 }
