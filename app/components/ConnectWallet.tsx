@@ -2,6 +2,7 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useWallet, Wallet } from "@solana/wallet-adapter-react";
 import { WalletName, WalletReadyState } from "@solana/wallet-adapter-base";
+import { CLUSTER } from "@market-holdem/sdk";
 import { usePlayer } from "@/lib/providers";
 import { LogoMark } from "./Logo";
 
@@ -166,6 +167,7 @@ function ConnectSheet({ onClose, walletError }: { onClose(): void; walletError: 
           </div>
         )}
 
+        {CLUSTER !== "mainnet" && (
         <div className="mt-5 rounded-3xl p-4 text-white relative overflow-hidden tile-lime">
           <div className="font-display text-base font-semibold text-ink-50">Just want to try it?</div>
           <p className="text-xs text-ink-300 mt-1 leading-relaxed">
@@ -181,6 +183,7 @@ function ConnectSheet({ onClose, walletError }: { onClose(): void; walletError: 
             {player?.kind === "burner" ? "Keep using the test wallet" : "Use a test wallet"}
           </button>
         </div>
+        )}
 
       </div>
     </div>

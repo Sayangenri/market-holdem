@@ -4,7 +4,7 @@ import { ConnectionProvider, useWallet, WalletProvider } from "@solana/wallet-ad
 import { WalletError } from "@solana/wallet-adapter-base";
 import { ConnectProvider } from "@/components/ConnectWallet";
 import { Keypair, PublicKey, Transaction, VersionedTransaction } from "@solana/web3.js";
-import { endpointsFor, keypairWallet, MarketHoldemClient, WalletSigner } from "@market-holdem/sdk";
+import { CLUSTER, endpointsFor, keypairWallet, MarketHoldemClient, WalletSigner } from "@market-holdem/sdk";
 import { currentSponsor } from "./sponsor";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { burner, teeTokenStore } from "./storage";
@@ -53,13 +53,15 @@ function PlayerProvider({ children }: { children: ReactNode }) {
   const [burnerKp, setBurnerKp] = useState<Keypair | null>(null);
 
   useEffect(() => {
-    const on = burner.enabled();
+    // the browser test wallet is devnet-only: never hold real money in localStorage
+    const on = CLUSTER !== "mainnet" && burner.enabled();
     setBurnerOn(on);
     if (on) setBurnerKp(burner.load() ?? burner.create());
   }, []);
 
   const setBurner = useCallback(
     (on: boolean) => {
+      if (on && CLUSTER === "mainnet") return;
       burner.setEnabled(on);
       setBurnerOn(on);
       if (on) {

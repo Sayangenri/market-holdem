@@ -329,9 +329,9 @@ export class MarketHoldemClient {
   }
 
   /** Tables owned by the program on base (waiting, settled, cancelled). In-game tables are delegated. */
-  async listBaseTables(): Promise<TableState[]> {
+  async listBaseTables(conn: Connection = this.base): Promise<TableState[]> {
     const disc = (idlJson as any).accounts.find((a: any) => a.name === "Table").discriminator as number[];
-    const accs = await this.base.getProgramAccounts(PROGRAM_ID, {
+    const accs = await conn.getProgramAccounts(PROGRAM_ID, {
       commitment: "confirmed",
       filters: [{ memcmp: { offset: 0, bytes: Buffer.from(disc).toString("base64"), encoding: "base64" } as any }],
     });

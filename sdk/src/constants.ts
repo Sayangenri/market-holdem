@@ -39,16 +39,27 @@ export const GENESIS: Record<Cluster, string> = {
  * The cluster this build talks to: `NEXT_PUBLIC_CLUSTER` (app, inlined at build time) or
  * `MARKET_HOLDEM_CLUSTER` (scripts). Anything but "mainnet" means devnet.
  */
+// Read as literal `process.env.NEXT_PUBLIC_*` so Next.js inlines them into the browser bundle
+// (an indirect `env.X` read is left as-is and is undefined in the browser).
+const read = (f: () => string | undefined) => {
+  try {
+    return f();
+  } catch {
+    return undefined; // no `process` at all
+  }
+};
+const PUBLIC_CLUSTER = read(() => process.env.NEXT_PUBLIC_CLUSTER);
+// in the browser, NEXT_PUBLIC_BROWSER_RPC wins: some RPCs serve servers but refuse browser origins
+const PUBLIC_BASE_RPC =
+  (typeof window !== "undefined" ? read(() => process.env.NEXT_PUBLIC_BROWSER_RPC) : undefined) || read(() => process.env.NEXT_PUBLIC_BASE_RPC);
 export const CLUSTER: Cluster = (() => {
-  const env = typeof process !== "undefined" ? process.env : ({} as Record<string, string | undefined>);
-  const v = env.NEXT_PUBLIC_CLUSTER ?? env.MARKET_HOLDEM_CLUSTER;
+  const v = PUBLIC_CLUSTER ?? (typeof process !== "undefined" ? process.env.MARKET_HOLDEM_CLUSTER : undefined);
   return v === "mainnet" ? "mainnet" : "devnet";
 })();
 
 /** Endpoints for `cluster`, with an optional base-RPC override from the environment. */
 export function endpointsFor(cluster: Cluster = CLUSTER) {
-  const env = typeof process !== "undefined" ? process.env : ({} as Record<string, string | undefined>);
-  const base = env.NEXT_PUBLIC_BASE_RPC ?? env.MARKET_HOLDEM_BASE_RPC;
+  const base = PUBLIC_BASE_RPC ?? (typeof process !== "undefined" ? process.env.MARKET_HOLDEM_BASE_RPC : undefined);
   const ep = cluster === "mainnet" ? MAINNET : DEVNET;
   return { ...ep, baseRpc: base || ep.baseRpc };
 }

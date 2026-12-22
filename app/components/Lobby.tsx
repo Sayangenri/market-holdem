@@ -1,8 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { LAMPORTS_PER_SOL } from "@solana/web3.js";
-import { ConfigState, DEFAULT_USDC_BUY_IN, DEMO_BUY_IN, formatUsdc, TableKind, TableState, TOKENS } from "@market-holdem/sdk";
+import { Connection, LAMPORTS_PER_SOL } from "@solana/web3.js";
+import { CLUSTER, ConfigState, DEFAULT_USDC_BUY_IN, DEMO_BUY_IN, formatUsdc, TableKind, TableState, TOKENS } from "@market-holdem/sdk";
 import { usePlayer } from "@/lib/providers";
 import { botFund, botsAllowed, createTable, DEALER_FUND, joinTable, playVsBots, teeSignIn } from "@/lib/game";
 import { useSponsored } from "@/lib/sponsor";
@@ -14,8 +14,10 @@ import { Hero, Ticker } from "./Hero";
 import { HowToPlay } from "./HowToPlay";
 import { useBalance, useUsdc } from "./Header";
 
+/** Real money: no practice tables (they cost real SOL), no faucets. */
+const LIVE = CLUSTER === "mainnet";
 type Mode = "practice" | "usdc";
-const MODES: { mode: Mode; kind: TableKind; title: string; tag: string; blurb: string }[] = [
+const ALL_MODES: { mode: Mode; kind: TableKind; title: string; tag: string; blurb: string }[] = [
   { mode: "practice", kind: "demo", title: "Practice", tag: "Free", blurb: "You vs 3 bots with demo credits. Learn the game in a few minutes." },
   {
     mode: "usdc",
@@ -25,16 +27,19 @@ const MODES: { mode: Mode; kind: TableKind; title: string; tag: string; blurb: s
     blurb: "24 chips each, winner takes the pot, everyone claims their USDC after. Open seats fill automatically after a few seconds.",
   },
 ];
+const MODES = LIVE ? ALL_MODES.filter((m) => m.mode === "usdc") : ALL_MODES;
 const LENGTHS = [
   { secs: 60, label: "1 min" },
   { secs: 180, label: "3 min" },
   { secs: 300, label: "5 min" },
 ];
-const FILTERS: { v: TableKind | "all"; label: string }[] = [
-  { v: "all", label: "All" },
-  { v: "usdc", label: "USDC" },
-  { v: "demo", label: "Practice" },
-];
+const FILTERS: { v: TableKind | "all"; label: string }[] = LIVE
+  ? [{ v: "all", label: "All" }]
+  : [
+      { v: "all", label: "All" },
+      { v: "usdc", label: "USDC" },
+      { v: "demo", label: "Practice" },
+    ];
 const KIND_BADGE: Record<TableKind, string> = { usdc: "USDC", sol: "SOL", demo: "Practice" };
 
 export function Lobby() {
@@ -43,7 +48,7 @@ export function Lobby() {
   const router = useRouter();
   const { bal, refresh: refreshBal } = useBalance();
   const { usdc } = useUsdc();
-  const [mode, setMode] = useState<Mode>("practice");
+  const [mode, setMode] = useState<Mode>(LIVE ? "usdc" : "practice");
   const kind = MODES.find((m) => m.mode === mode)!.kind;
   const [config, setConfig] = useState<ConfigState | null>(null);
   useEffect(() => {
@@ -55,7 +60,7 @@ export function Lobby() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const m = q.get("mode");
-    if (m === "usdc" || m === "practice") setMode(m);
+    if (m === "usdc" || (m === "practice" && !LIVE)) setMode(m);
     const n = Number(q.get("secs"));
     if (LENGTHS.some((l) => l.secs === n)) setSecs(n);
   }, []);
@@ -70,7 +75,9 @@ export function Lobby() {
     let stop = false;
     const run = async () => {
       while (!stop) {
-        const t = await reader.listBaseTables().catch(() => null);
+        // mainnet: free RPCs refuse this scan from browsers, so the site's server runs it (/api/tables)
+        const scan = LIVE ? new Connection(`${window.location.origin}/api/tables`, "confirmed") : undefined;
+        const t = await reader.listBaseTables(scan).catch(() => null);
         // SOL tables are no longer offered; the program still supports them
         if (!stop && t) setOpen(t.filter((x) => x.kind !== "sol" && x.phaseName === "Waiting" && x.seatCount < 4).sort((a, b) => b.createdAt - a.createdAt));
         await new Promise((r) => setTimeout(r, 10_000));
@@ -192,7 +199,7 @@ export function Lobby() {
                   <Check ok label="Network fees covered by Market Hold'em" />
                 ) : (
                   <Check ok={solOk} label={`SOL for fees${withBots ? " and bots" : ""} · ${bal === null ? "…" : (bal / LAMPORTS_PER_SOL).toFixed(3)} / ${(solNeeded / LAMPORTS_PER_SOL).toFixed(3)}`}>
-                    {!solOk && (
+                    {!solOk && !LIVE && (
                       <button onClick={airdrop} disabled={dropping} className="text-xs text-accent hover:underline disabled:opacity-50">
                         {dropping ? "Requesting…" : "Get 1 free"}
                       </button>
@@ -212,7 +219,9 @@ export function Lobby() {
             </ul>
             )}
             {player && kind === "usdc" && !usdcOk && (
-              <p className="text-[11px] text-ink-400 mt-1.5 ml-6">Send USDC from Circle&apos;s faucet to your address, then come back. It updates by itself.</p>
+              <p className="text-[11px] text-ink-400 mt-1.5 ml-6">
+                {LIVE ? "Add at least 0.5 USDC to this wallet, then come back. It updates by itself." : "Send USDC from Circle\u2019s faucet to your address, then come back. It updates by itself."}
+              </p>
             )}
             {paused && <div className="mt-3 text-xs text-down">New USDC games are paused by the operator. Waiting tables can still be cancelled for a full refund.</div>}
 
@@ -320,7 +329,9 @@ export function Lobby() {
 function friendly(e: any) {
   const m = `${e?.message ?? e} ${(e?.logs ?? []).join(" ")}`;
   if (/reject|denied|cancel/i.test(m)) return "You declined the request in your wallet.";
-  if (/insufficient lamports|insufficient funds|0x1\b/i.test(m)) return "Not enough SOL for network fees. Use “Get 1 free SOL” at the top of the page, then try again.";
+  if (/insufficient lamports|insufficient funds|0x1\b/i.test(m)) return LIVE
+      ? "Not enough SOL for network fees. Add a little SOL to your wallet, then try again."
+      : "Not enough SOL for network fees. Use “Get 1 free SOL” at the top of the page, then try again.";
   if (/Paused/.test(m)) return "New games are paused right now.";
   if (/TableFull/.test(m)) return "That table just filled up. Pick another or start your own.";
   if (/AlreadySeated/.test(m)) return "You're already at that table.";

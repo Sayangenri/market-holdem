@@ -3,7 +3,7 @@ import { useSponsored } from "@/lib/sponsor";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
-import { formatUsdc } from "@market-holdem/sdk";
+import { CLUSTER, formatUsdc } from "@market-holdem/sdk";
 import { usePlayer } from "@/lib/providers";
 import { explorerAddr, short } from "@/lib/format";
 import { useConnect } from "./ConnectWallet";
@@ -167,7 +167,7 @@ export function Header() {
                     <div className="num text-sm font-semibold">{usdc === null ? "…" : formatUsdc(usdc)}</div>
                   </div>
                 </div>
-                <MenuItem onClick={airdrop} disabled={dropping}>{dropping ? "Requesting SOL…" : "Get 1 SOL (free)"}</MenuItem>
+                {CLUSTER !== "mainnet" && <MenuItem onClick={airdrop} disabled={dropping}>{dropping ? "Requesting SOL…" : "Get 1 SOL (free)"}</MenuItem>}
                 <MenuItem onClick={copy}>{copied ? "Copied ✓" : "Copy address"}</MenuItem>
                 <MenuItem href={explorerAddr(player.pubkey)}>View on Solana Explorer ↗</MenuItem>
                 <MenuItem onClick={() => (setMenu(false), open())}>Switch wallet</MenuItem>
@@ -195,9 +195,13 @@ export function Header() {
       {player && lowSol && (
         <div className="border-t border-down/30 bg-down/10 text-center text-xs text-ink-100 py-1.5 px-4">
           You need a little SOL for network fees.{" "}
-          <button onClick={airdrop} disabled={dropping} className="underline text-ink-50">
-            {dropping ? "Requesting…" : "Get 1 free SOL"}
-          </button>
+          {CLUSTER === "mainnet" ? (
+            "Add some to this wallet to start a game."
+          ) : (
+            <button onClick={airdrop} disabled={dropping} className="underline text-ink-50">
+              {dropping ? "Requesting…" : "Get 1 free SOL"}
+            </button>
+          )}
         </div>
       )}
     </header>
